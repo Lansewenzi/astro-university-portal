@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线入学申请 - 博雅科技学院</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="header-placeholder"></div>
+
+    <section class="page-banner" style="background-image: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');">
+        <div class="page-banner-overlay"></div>
+        <div class="container banner-content">
+            <h1>在线入学申请系统</h1>
+            <p style="color: rgba(255,255,255,0.8); margin-top: 10px;">Online Application System</p>
+        </div>
+    </section>
+
+    <div class="breadcrumb-section">
+        <div class="container">
+            <ul class="breadcrumb">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="admissions.html">招生就业</a></li>
+                <li>在线申请</li>
+            </ul>
+        </div>
+    </div>
+
+    <section class="section">
+        <div class="container" style="max-width: 800px;">
+            
+            <div class="alert-box">
+                <i class="fas fa-info-circle"></i>
+                <p><strong>注意：</strong> 2024年秋季入学申请截止日期为 2024年6月30日。请确保填写信息的真实性。</p>
+            </div>
+
+            <form id="applicationForm" class="apply-form">
+                
+                <div class="form-section">
+                    <h3 class="form-title"><i class="far fa-user"></i> 个人基本信息</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>中文姓名 <span class="required">*</span></label>
+                            <input type="text" placeholder="请输入您的真实姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label>出生日期 <span class="required">*</span></label>
+                            <input type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>性别 <span class="required">*</span></label>
+                            <select>
+                                <option>请选择</option>
+                                <option>男</option>
+                                <option>女</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>身份证/护照号 <span class="required">*</span></label>
+                            <input type="text" placeholder="请输入证件号码" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>联系邮箱 <span class="required">*</span></label>
+                            <input type="email" placeholder="录取通知将发送至此邮箱" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>联系电话 <span class="required">*</span></label>
+                            <input type="tel" placeholder="请输入手机号码" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="form-title"><i class="fas fa-graduation-cap"></i> 申请专业</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>申请层次 <span class="required">*</span></label>
+                            <select id="degreeSelect">
+                                <option value="undergrad">本科生</option>
+                                <option value="grad">研究生</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>意向学院 <span class="required">*</span></label>
+                            <select>
+                                <option>计算机科学与技术学院</option>
+                                <option>人工智能与自动化学院</option>
+                                <option>材料科学与工程学院</option>
+                                <option>经济管理学院</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>个人陈述 (Personal Statement) <span class="required">*</span></label>
+                            <textarea rows="5" placeholder="请简述您的申请理由、学术背景及未来规划（500字以内）" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">提交申请 (Submit)</button>
+                </div>
+            </form>
+
+            <div id="successMessage" class="success-message" style="display: none;">
+                <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+                <h3>申请提交成功！</h3>
+                <p>您的申请编号是：<strong>BIT-2023-8892</strong></p>
+                <p> confirmation email 已发送至您的邮箱，请注意查收。</p>
+                <a href="index.html" class="btn-hero primary" style="margin-top: 20px; color: #fff; background: var(--primary-color);">返回首页</a>
+            </div>
+
+        </div>
+    </section>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="components.js"></script>
+    <script>
+        // 简单的表单提交模拟脚本
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('applicationForm');
+            const successMsg = document.getElementById('successMessage');
+            const submitBtn = document.querySelector('.btn-submit');
+
+            if(form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault(); // 阻止真实的表单提交刷新
+                    
+                    // 1. 按钮变为加载状态
+                    const originalText = submitBtn.innerText;
+                    submitBtn.innerText = '正在处理...';
+                    submitBtn.style.opacity = '0.7';
+                    submitBtn.disabled = true;
+
+                    // 2. 模拟网络请求延迟 (1.5秒)
+                    setTimeout(() => {
+                        // 3. 隐藏表单，显示成功信息
+                        form.style.display = 'none';
+                        document.querySelector('.alert-box').style.display = 'none'; // 隐藏提示
+                        successMsg.style.display = 'block';
+                        
+                        // 滚动到顶部
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }, 1500);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
