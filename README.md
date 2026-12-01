@@ -27,6 +27,8 @@ school_html/
 ├── package.json                 # 项目依赖与 dev / build / preview / check 脚本
 ├── tsconfig.json                # TypeScript 严格配置
 ├── public/
+│   ├── apple-touch-icon.png     # iOS 主屏校徽图标 (180x180)
+│   ├── favicon.ico              # 兼容旧浏览器的 ICO 校徽图标
 │   ├── favicon.svg              # 学院 SVG 校徽图标
 │   └── robots.txt               # 搜索引擎爬虫与 Sitemap 索引声明
 ├── src/

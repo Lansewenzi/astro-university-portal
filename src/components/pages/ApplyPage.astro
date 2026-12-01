@@ -32,7 +32,7 @@ const t = getUi(locale);
     ]}
   />
 
-  <main class="section">
+  <main id="main-content" class="section">
     <div class="container container-narrow">
       <div class="alert-box">
         <Icon name="info-circle" />
@@ -64,7 +64,7 @@ const t = getUi(locale);
               <label for="birthDate">
                 {t.apply.birthDateLabel} <span class="required">*</span>
               </label>
-              <input type="date" id="birthDate" name="birthDate" required />
+              <input type="date" id="birthDate" name="birthDate" min="1950-01-01" max="2015-12-31" required />
             </div>
             <div class="form-group">
               <label for="gender">
@@ -164,6 +164,15 @@ const t = getUi(locale);
               <div id="statementCounter" class="char-counter">0 / 500</div>
             </div>
           </div>
+        </div>
+
+        <div class="form-consent">
+          <label class="consent-label" for="privacyConsent">
+            <input type="checkbox" id="privacyConsent" name="privacyConsent" required />
+            <span>
+              {t.apply.privacyConsentLabel} <span class="required">*</span>
+            </span>
+          </label>
         </div>
 
         <div class="form-actions">

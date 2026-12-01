@@ -102,7 +102,9 @@ const jsonLd = customJsonLd ?? orgJsonLd;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     {
       noIndex ? (
         <meta name="robots" content="noindex, follow" />
@@ -136,6 +138,7 @@ const jsonLd = customJsonLd ?? orgJsonLd;
     }
   </head>
   <body>
+    <a href="#main-content" class="skip-link">{t.nav.skipToMain}</a>
     <Header locale={locale} currentSlug={currentSlug} switchHref={headerSwitchHref} />
     <slot />
     <Footer locale={locale} />

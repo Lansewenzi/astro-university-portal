@@ -33,7 +33,7 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site).toString() : 
 
 const optimizedPortrait = await getImage({
   src: entry.data.image,
-  width: 800,
+  width: 1200,
   format: 'jpeg',
   quality: 80,
 });
@@ -66,7 +66,7 @@ const personJsonLd = {
   currentSlug="faculty"
   title={`${entry.data.name} - ${t.faculty.bannerTitle} - ${t.brand.name}`}
   description={entry.data.shortDesc}
-  ogImage={entry.data.image}
+  ogImage={portraitUrl}
   zhPathOverride={zhPath}
   enPathOverride={enPath}
   hasAlternate={hasAlternate}
@@ -86,7 +86,7 @@ const personJsonLd = {
   <section class="section generic-page-content">
     <div class="container">
       <div class="content-layout-sidebar-right">
-        <main class="page-content-body">
+        <main id="main-content" class="page-content-body">
           <div class="faculty-profile-header">
             <div class="faculty-profile-avatar">
               <Image

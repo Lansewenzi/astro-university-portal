@@ -1124,7 +1124,17 @@ footer {
     border: 1px solid var(--border-color);
     border-right: none;
     border-radius: 4px 0 0 4px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box input:focus-visible {
     outline: none;
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px rgba(0, 80, 158, 0.14);
+}
+
+.search-box:focus-within {
+    border-radius: 4px;
 }
 
 .search-box button {
@@ -1393,10 +1403,38 @@ footer {
     resize: vertical; /* 允许垂直拉伸 */
 }
 
+.form-consent {
+    margin-top: 10px;
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background: var(--light-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+.consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.94rem;
+    color: var(--text-color-dark);
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.consent-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    flex-shrink: 0;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
 /* 提交按钮 */
 .form-actions {
     text-align: center;
-    margin-top: 40px;
+    margin-top: 32px;
 }
 
 .btn-submit {
@@ -2084,4 +2122,37 @@ html[lang="en"] .hero-content h1 {
     background: #b38f30;
     border-color: #b38f30;
     color: var(--white);
+}
+
+/* =========================================
+   无障碍与键盘焦点样式 (Accessibility)
+   ========================================= */
+
+.skip-link {
+    position: fixed;
+    top: -120px;
+    left: 16px;
+    z-index: 3000;
+    padding: 10px 18px;
+    background: var(--primary-color);
+    color: var(--white);
+    border: 2px solid var(--accent-color);
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    transition: top 0.18s ease;
+}
+
+.skip-link:focus {
+    top: 14px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
 }
