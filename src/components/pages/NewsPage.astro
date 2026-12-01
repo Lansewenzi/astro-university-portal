@@ -1,80 +1,195 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import PageBanner from '../PageBanner.astro';
+import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
 import bannerNewsImg from '../../assets/images/banner-news.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { formatNewsDate, getCategoryLabel, getNewsByLocale, getNewsSlug, getNewsUrl } from '../../lib/news';
+import {
+  formatNewsDate,
+  getCategoryLabel,
+  getNewsListUrl,
+  getNewsSlug,
+  getNewsUrl,
+  type NewsEntry,
+  type NewsFilter,
+} from '../../lib/news';
 import '../../styles/pages/news.css';
 
 interface Props {
   locale: Locale;
+  entries: NewsEntry[];
+  activeCategory: NewsFilter;
+  currentPage: number;
+  totalPages: number;
+  hasAlternate: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, entries, activeCategory, currentPage, totalPages, hasAlternate } = Astro.props;
 const t = getUi(locale);
-const entries = await getNewsByLocale(locale);
+
+const isCategory = activeCategory !== 'all';
+const activeCategoryLabel = isCategory ? getCategoryLabel(activeCategory, locale) : null;
+const pageText = `${t.news.pageLabelPrefix}${currentPage}${t.news.pageLabelSuffix}`;
+const pageProgressText = `${pageText}${t.news.pageOfSeparator}${totalPages}${t.news.pageLabelSuffix}`;
+
+const bannerSubtitle =
+  isCategory && currentPage > 1
+    ? `${t.news.categorySubtitlePrefix}${activeCategoryLabel} · ${pageProgressText}`
+    : isCategory
+      ? `${t.news.categorySubtitlePrefix}${activeCategoryLabel}`
+      : currentPage > 1
+        ? pageProgressText
+        : undefined;
+
+const pageTitle =
+  currentPage > 1
+    ? locale === 'zh'
+      ? `${activeCategoryLabel ? `${activeCategoryLabel}（${pageText}） - ` : `${t.news.bannerTitle}（${pageText}） - `}${t.brand.name}`
+      : `${activeCategoryLabel ? `${activeCategoryLabel} (${pageText}) - ` : `${t.news.bannerTitle} (${pageText}) - `}${t.brand.name}`
+    : isCategory
+      ? `${activeCategoryLabel} - ${t.news.title}`
+      : t.news.title;
+
+const breadcrumbs: BreadcrumbItem[] = [{ label: t.nav.home, href: localePath(locale, '') }];
+if (!isCategory && currentPage === 1) {
+  breadcrumbs.push({ label: t.news.breadcrumbCurrent });
+} else if (!isCategory) {
+  breadcrumbs.push({ label: t.news.breadcrumbCurrent, href: getNewsListUrl(locale, 'all', 1) });
+  breadcrumbs.push({ label: pageText });
+} else if (currentPage === 1) {
+  breadcrumbs.push({ label: t.news.breadcrumbCurrent, href: getNewsListUrl(locale, 'all', 1) });
+  breadcrumbs.push({ label: activeCategoryLabel! });
+} else {
+  breadcrumbs.push({ label: t.news.breadcrumbCurrent, href: getNewsListUrl(locale, 'all', 1) });
+  breadcrumbs.push({
+    label: activeCategoryLabel!,
+    href: getNewsListUrl(locale, activeCategory, 1),
+  });
+  breadcrumbs.push({ label: pageText });
+}
+
+const zhPathOverride = getNewsListUrl(
+  'zh',
+  activeCategory,
+  hasAlternate || locale === 'zh' ? currentPage : 1
+);
+const enPathOverride = getNewsListUrl(
+  'en',
+  activeCategory,
+  hasAlternate || locale === 'en' ? currentPage : 1
+);
+const prevUrl =
+  currentPage > 1 ? getNewsListUrl(locale, activeCategory, currentPage - 1) : undefined;
+const nextUrl =
+  currentPage < totalPages ? getNewsListUrl(locale, activeCategory, currentPage + 1) : undefined;
+
+const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 ---
 
 <BaseLayout
   locale={locale}
   currentSlug="news"
-  title={t.news.title}
+  title={pageTitle}
   description={t.news.description}
   ogImage={bannerNewsImg}
+  zhPathOverride={zhPathOverride}
+  enPathOverride={enPathOverride}
+  hasAlternate={hasAlternate}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
 >
   <PageBanner
     title={t.news.bannerTitle}
+    subtitle={bannerSubtitle}
     bannerImage={bannerNewsImg}
-    breadcrumbs={[
-      { label: t.nav.home, href: localePath(locale, '') },
-      { label: t.news.breadcrumbCurrent },
-    ]}
+    breadcrumbs={breadcrumbs}
   />
 
   <section class="section generic-page-content">
     <div class="container">
       <div class="content-layout-sidebar-right">
         <main id="main-content" class="page-content-body">
-          <div id="newsList">
-            {
-              entries.map(entry => {
-                const slug = getNewsSlug(entry.id);
-                const articleUrl = getNewsUrl(locale, slug);
-                const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
-                const categoryLabel = getCategoryLabel(entry.data.category, locale);
-                return (
-                  <article id={slug} class="news-list-item" data-category={entry.data.category}>
-                    <div class="news-list-date">
-                      <span class="day">{dateInfo.day}</span>
-                      <span class="month">{dateInfo.monthLabel}</span>
-                    </div>
-                    <div class="news-list-content">
-                      <h2>
-                        <a href={articleUrl}>{entry.data.title}</a>
-                      </h2>
-                      <div class="meta-info">
-                        {dateInfo.iso} | {t.news.categoryPrefix}
-                        {categoryLabel}
+          {
+            entries.length === 0 ? (
+              <div id="newsEmptyState" class="empty-state">
+                <Icon name="newspaper" />
+                <p>{t.news.emptyText}</p>
+              </div>
+            ) : (
+              <div id="newsList">
+                {entries.map(entry => {
+                  const slug = getNewsSlug(entry.id);
+                  const articleUrl = getNewsUrl(locale, slug);
+                  const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
+                  const categoryLabel = getCategoryLabel(entry.data.category, locale);
+                  return (
+                    <article id={slug} class="news-list-item" data-category={entry.data.category}>
+                      <div class="news-list-date">
+                        <span class="day">{dateInfo.day}</span>
+                        <span class="month">{dateInfo.monthLabel}</span>
                       </div>
-                      <p>{entry.data.excerpt}</p>
-                      <a href={articleUrl} class="news-link news-read-more">
-                        {t.news.readFull} <Icon name="arrow-right" />
-                      </a>
-                    </div>
-                  </article>
-                );
-              })
-            }
-          </div>
+                      <div class="news-list-content">
+                        <h2>
+                          <a href={articleUrl}>{entry.data.title}</a>
+                        </h2>
+                        <div class="meta-info">
+                          {dateInfo.iso} | {t.news.categoryPrefix}
+                          {categoryLabel}
+                        </div>
+                        <p>{entry.data.excerpt}</p>
+                        <a href={articleUrl} class="news-link news-read-more">
+                          {t.news.readFull} <Icon name="arrow-right" />
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )
+          }
 
-          <div id="newsEmptyState" class="empty-state" style="display: none;">
-            <Icon name="newspaper" />
-            <p>{t.news.emptyText}</p>
-          </div>
+          {
+            totalPages > 1 && (
+              <nav class="pagination" aria-label={t.news.paginationAria}>
+                {prevUrl ? (
+                  <a href={prevUrl} class="page-link" rel="prev" aria-label={t.news.prevPage}>
+                    «
+                  </a>
+                ) : (
+                  <span class="page-link disabled" aria-disabled="true">
+                    «
+                  </span>
+                )}
 
-          <div id="newsPagination" class="pagination"></div>
+                {pageNumbers.map(pageNum =>
+                  pageNum === currentPage ? (
+                    <span class="page-link active" aria-current="page">
+                      {pageNum}
+                    </span>
+                  ) : (
+                    <a
+                      href={getNewsListUrl(locale, activeCategory, pageNum)}
+                      class="page-link"
+                      aria-label={`${t.news.pageLabelPrefix}${pageNum}${t.news.pageLabelSuffix}`}
+                    >
+                      {pageNum}
+                    </a>
+                  )
+                )}
+
+                {nextUrl ? (
+                  <a href={nextUrl} class="page-link" rel="next" aria-label={t.news.nextPage}>
+                    »
+                  </a>
+                ) : (
+                  <span class="page-link disabled" aria-disabled="true">
+                    »
+                  </span>
+                )}
+              </nav>
+            )
+          }
         </main>
 
         <aside class="page-sidebar">
@@ -82,21 +197,20 @@ const entries = await getNewsByLocale(locale);
             <h4>{t.news.sidebarTitle}</h4>
             <ul class="sidebar-nav">
               {
-                t.news.categories.map((cat, idx) => (
-                  <li>
-                    <a
-                      href={
-                        cat.key === 'all'
-                          ? localePath(locale, 'news')
-                          : `${localePath(locale, 'news')}?category=${cat.key}`
-                      }
-                      data-filter={cat.key}
-                      class={idx === 0 ? 'active' : undefined}
-                    >
-                      {cat.label}
-                    </a>
-                  </li>
-                ))
+                t.news.categories.map(cat => {
+                  const isActive = cat.key === activeCategory;
+                  return (
+                    <li>
+                      <a
+                        href={getNewsListUrl(locale, cat.key, 1)}
+                        class={isActive ? 'active' : undefined}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        {cat.label}
+                      </a>
+                    </li>
+                  );
+                })
               }
             </ul>
           </div>

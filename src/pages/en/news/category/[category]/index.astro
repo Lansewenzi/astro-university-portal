@@ -1,0 +1,50 @@
+---
+import type { GetStaticPaths } from 'astro';
+import NewsPage from '../../../../../components/pages/NewsPage.astro';
+import {
+  NEWS_CATEGORIES,
+  NEWS_PAGE_SIZE,
+  getNewsByCategory,
+  getNewsTotalPages,
+  type NewsCategory,
+  type NewsEntry,
+} from '../../../../../lib/news';
+
+export const getStaticPaths = (async () => {
+  return Promise.all(
+    NEWS_CATEGORIES.map(async category => {
+      const [entries, otherEntries] = await Promise.all([
+        getNewsByCategory('en', category),
+        getNewsByCategory('zh', category),
+      ]);
+      return {
+        params: { category },
+        props: {
+          category,
+          entries: entries.slice(0, NEWS_PAGE_SIZE),
+          totalPages: getNewsTotalPages(entries.length, NEWS_PAGE_SIZE),
+          hasAlternate: otherEntries.length > 0 || entries.length === 0,
+        },
+      };
+    })
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  category: NewsCategory;
+  entries: NewsEntry[];
+  totalPages: number;
+  hasAlternate: boolean;
+}
+
+const { category, entries, totalPages, hasAlternate } = Astro.props;
+---
+
+<NewsPage
+  locale="en"
+  entries={entries}
+  activeCategory={category}
+  currentPage={1}
+  totalPages={totalPages}
+  hasAlternate={hasAlternate}
+/>

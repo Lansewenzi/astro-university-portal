@@ -211,121 +211,15 @@ function initFacultyPage(): void {
   applyFilter();
 }
 
-function initNewsPage(): void {
-  const newsList = document.getElementById('newsList');
-  if (!newsList) return;
+function initLegacyNewsQueryRedirect(): void {
+  const pathMatch = window.location.pathname.match(/^(\/en)?\/news\/?$/);
+  if (!pathMatch) return;
 
-  const PAGE_SIZE = 3;
-  const articles = Array.from(newsList.querySelectorAll<HTMLElement>('.news-list-item'));
-  const pagination = document.getElementById('newsPagination');
-  const emptyState = document.getElementById('newsEmptyState');
-  const filterLinks = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('.sidebar-nav a[data-filter]')
-  );
+  const category = new URLSearchParams(window.location.search).get('category')?.toLowerCase();
+  if (!category || !['research', 'campus', 'notice', 'media'].includes(category)) return;
 
-  const validFilters = new Set(
-    filterLinks.map(link => (link.dataset.filter || '').toLowerCase()).filter(Boolean)
-  );
-  const initialParam = new URLSearchParams(window.location.search).get('category')?.toLowerCase() ?? 'all';
-  let currentCategory = validFilters.has(initialParam) ? initialParam : 'all';
-  let currentPage = 1;
-
-  const syncActiveFilterLink = () => {
-    filterLinks.forEach(item => {
-      const key = (item.dataset.filter || 'all').toLowerCase();
-      item.classList.toggle('active', key === currentCategory);
-    });
-  };
-
-  const getFilteredArticles = () =>
-    articles.filter(item => {
-      const cat = (item.dataset.category || '').toLowerCase();
-      return currentCategory === 'all' || cat === currentCategory;
-    });
-
-  const renderPagination = (totalPages: number) => {
-    if (!pagination) return;
-    pagination.replaceChildren();
-
-    if (totalPages <= 1) {
-      pagination.style.display = 'none';
-      return;
-    }
-    pagination.style.display = 'flex';
-
-    const createPageBtn = (
-      label: string,
-      targetPage: number,
-      isDisabled: boolean,
-      isActive: boolean
-    ) => {
-      const btn = document.createElement('a');
-      btn.href = '#newsList';
-      btn.className = 'page-link';
-      if (isDisabled) btn.classList.add('disabled');
-      if (isActive) btn.classList.add('active');
-      btn.textContent = label;
-      btn.addEventListener('click', e => {
-        e.preventDefault();
-        if (isDisabled || targetPage === currentPage) return;
-        currentPage = targetPage;
-        renderNews();
-        newsList.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-      return btn;
-    };
-
-    pagination.appendChild(createPageBtn('«', currentPage - 1, currentPage === 1, false));
-    for (let i = 1; i <= totalPages; i += 1) {
-      pagination.appendChild(createPageBtn(String(i), i, false, i === currentPage));
-    }
-    pagination.appendChild(createPageBtn('»', currentPage + 1, currentPage === totalPages, false));
-  };
-
-  const renderNews = () => {
-    const filtered = getFilteredArticles();
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-    if (currentPage > totalPages) currentPage = totalPages;
-
-    const start = (currentPage - 1) * PAGE_SIZE;
-    const end = start + PAGE_SIZE;
-
-    articles.forEach(item => {
-      item.style.display = 'none';
-    });
-
-    filtered.slice(start, end).forEach(item => {
-      item.style.display = 'flex';
-    });
-
-    if (emptyState) {
-      emptyState.style.display = filtered.length === 0 ? 'block' : 'none';
-    }
-
-    renderPagination(totalPages);
-  };
-
-  filterLinks.forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      currentCategory = (link.dataset.filter || 'all').toLowerCase();
-      currentPage = 1;
-      syncActiveFilterLink();
-
-      const nextUrl = new URL(window.location.href);
-      if (currentCategory === 'all') {
-        nextUrl.searchParams.delete('category');
-      } else {
-        nextUrl.searchParams.set('category', currentCategory);
-      }
-      window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}`);
-
-      renderNews();
-    });
-  });
-
-  syncActiveFilterLink();
-  renderNews();
+  const prefix = pathMatch[1] ?? '';
+  window.location.replace(`${prefix}/news/category/${category}/`);
 }
 
 function initApplyForm(): void {
@@ -464,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   initScrollAnimations();
   initFacultyPage();
-  initNewsPage();
+  initLegacyNewsQueryRedirect();
   initApplyForm();
   initSidebarScrollSpy();
 });

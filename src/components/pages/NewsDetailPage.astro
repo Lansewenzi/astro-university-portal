@@ -10,6 +10,7 @@ import { getUi } from '../../i18n/ui';
 import {
   formatNewsDate,
   getCategoryLabel,
+  getNewsListUrl,
   getNewsSlug,
   getNewsUrl,
   type NewsEntry,
@@ -180,11 +181,7 @@ const articleJsonLd = {
                 t.news.categories.map(cat => (
                   <li>
                     <a
-                      href={
-                        cat.key === 'all'
-                          ? localePath(locale, 'news')
-                          : `${localePath(locale, 'news')}?category=${cat.key}`
-                      }
+                      href={getNewsListUrl(locale, cat.key, 1)}
                       class={cat.key === entry.data.category ? 'active' : undefined}
                     >
                       {cat.label}

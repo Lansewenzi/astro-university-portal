@@ -60,10 +60,10 @@ school_html/
 │   │   ├── Icon.astro           # 按需内联 SVG 图标组件
 │   │   ├── PageBanner.astro     # 子页横幅与面包屑组件
 │   │   └── pages/               # 共享双语页面（含 NotFoundPage.astro）、新闻与导师详情视图组件
-│   ├── pages/                   # 中文站路由 (含 /faculty/[slug]/、/news/[slug]/ 与 404.astro)
-│   │   └── en/                  # 英文站路由 (含 /en/faculty/[slug]/、/en/news/[slug]/ 与 404.astro)
+│   ├── pages/                   # 中文站路由 (含 /news/page/[page]/、/news/category/...、详情页与 404.astro)
+│   │   └── en/                  # 英文站路由 (含 /en/news/page/[page]/、/en/news/category/...、详情页与 404.astro)
 │   ├── scripts/
-│   │   └── site.ts              # 移动端抽屉焦点陷阱、滚动动画、ScrollSpy、筛选分页与表单校验
+│   │   └── site.ts              # 移动端抽屉焦点陷阱、滚动动画、ScrollSpy、师资筛选与表单校验
 │   └── styles/
 │       ├── base.css             # 设计变量、排版重置、公共按钮与无障碍样式
 │       ├── layout.css           # 顶部通栏、吸顶/抽屉导航、Footer 与中英文头部适配
@@ -85,7 +85,8 @@ school_html/
 | **师资队伍** | `/faculty/` | `/en/faculty/` | Markdown 内容集合、实时搜索、分类筛选、空状态提示 |
 | **导师简历** | `/faculty/<slug>/` | `/en/faculty/<slug>/` | 独立导师个人主页、`Person` JSON-LD、研究方向与中英文互跳 |
 | **招生就业** | `/admissions/` | `/en/admissions/` | 2026 年重点专业招生计划表、毕业生就业深造质量 |
-| **新闻中心** | `/news/` | `/en/news/` | Markdown 内容集合、分类过滤、前端分页 |
+| **新闻中心** | `/news/`<br>`/news/page/<n>/` | `/en/news/`<br>`/en/news/page/<n>/` | Markdown 内容集合、原生 `paginate()` 静态分页、`rel="prev"/"next"` |
+| **新闻分类** | `/news/category/<cat>/` | `/en/news/category/<cat>/` | 按类别静态拆分并支持独立分页（旧 `?category=` 自动跳转） |
 | **新闻详情** | `/news/<slug>/` | `/en/news/<slug>/` | 独立文章页、`NewsArticle` SEO、上下篇导航与中英文互跳 |
 | **在线申请** | `/apply/` | `/en/apply/` | 原生表单校验、500 字实时计数、模拟提交与动态编号回执 |
 

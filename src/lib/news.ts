@@ -3,6 +3,15 @@ import { localePath, type Locale } from '../i18n/config';
 
 export type NewsEntry = CollectionEntry<'news'>;
 export type NewsCategory = NewsEntry['data']['category'];
+export type NewsFilter = 'all' | NewsCategory;
+
+export const NEWS_PAGE_SIZE = 3;
+export const NEWS_CATEGORIES: readonly NewsCategory[] = [
+  'research',
+  'campus',
+  'notice',
+  'media',
+];
 
 const CATEGORY_LABELS: Record<Locale, Record<NewsCategory, string>> = {
   zh: {
@@ -46,6 +55,34 @@ export async function getNewsByLocale(locale: Locale): Promise<NewsEntry[]> {
   return entries.sort(
     (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
   );
+}
+
+export async function getNewsByCategory(
+  locale: Locale,
+  category: NewsFilter
+): Promise<NewsEntry[]> {
+  const entries = await getNewsByLocale(locale);
+  if (category === 'all') return entries;
+  return entries.filter(entry => entry.data.category === category);
+}
+
+export function getNewsTotalPages(totalItems: number, pageSize = NEWS_PAGE_SIZE): number {
+  return Math.max(1, Math.ceil(totalItems / pageSize));
+}
+
+export function getNewsListUrl(
+  locale: Locale,
+  category: NewsFilter = 'all',
+  page = 1
+): string {
+  const listBase = localePath(locale, 'news');
+  const normalizedBase = listBase.endsWith('/') ? listBase : `${listBase}/`;
+  if (category === 'all') {
+    return page <= 1 ? normalizedBase : `${normalizedBase}page/${page}/`;
+  }
+  return page <= 1
+    ? `${normalizedBase}category/${category}/`
+    : `${normalizedBase}category/${category}/page/${page}/`;
 }
 
 export async function getFeaturedNews(locale: Locale, limit = 3): Promise<NewsEntry[]> {

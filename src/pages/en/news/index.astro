@@ -1,0 +1,17 @@
+---
+import NewsPage from '../../../components/pages/NewsPage.astro';
+import { NEWS_PAGE_SIZE, getNewsByLocale, getNewsTotalPages } from '../../../lib/news';
+
+const allEntries = await getNewsByLocale('en');
+const totalPages = getNewsTotalPages(allEntries.length, NEWS_PAGE_SIZE);
+const pageEntries = allEntries.slice(0, NEWS_PAGE_SIZE);
+---
+
+<NewsPage
+  locale="en"
+  entries={pageEntries}
+  activeCategory="all"
+  currentPage={1}
+  totalPages={totalPages}
+  hasAlternate={true}
+/>

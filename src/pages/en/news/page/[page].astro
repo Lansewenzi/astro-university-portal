@@ -1,0 +1,39 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import NewsPage from '../../../../components/pages/NewsPage.astro';
+import {
+  NEWS_PAGE_SIZE,
+  getNewsByLocale,
+  getNewsTotalPages,
+  type NewsEntry,
+} from '../../../../lib/news';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const [entries, zhEntries] = await Promise.all([
+    getNewsByLocale('en'),
+    getNewsByLocale('zh'),
+  ]);
+  const otherTotalPages = getNewsTotalPages(zhEntries.length, NEWS_PAGE_SIZE);
+
+  return paginate(entries, {
+    pageSize: NEWS_PAGE_SIZE,
+    props: { otherTotalPages },
+  }).filter(route => route.props.page.currentPage > 1);
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<NewsEntry>;
+  otherTotalPages: number;
+}
+
+const { page, otherTotalPages } = Astro.props;
+---
+
+<NewsPage
+  locale="en"
+  entries={page.data}
+  activeCategory="all"
+  currentPage={page.currentPage}
+  totalPages={page.lastPage}
+  hasAlternate={page.currentPage <= otherTotalPages}
+/>
