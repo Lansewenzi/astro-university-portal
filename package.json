@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "verify:dist": "node scripts/verify-dist.mjs",
+    "verify": "npm run check && npm run build && npm run verify:dist"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

@@ -23,8 +23,14 @@
 
 ```text
 school_html/
-├── astro.config.mjs             # Astro 6 静态构建与 zh/en 双语路由配置
-├── package.json                 # 项目依赖与 dev / build / preview / check 脚本
+├── .github/
+│   └── workflows/
+│       ├── ci.yml               # push/PR 自动执行 check + build + verify:dist
+│       └── deploy-pages.yml     # 手动一键构建并部署至 GitHub Pages
+├── astro.config.mjs             # Astro 6 静态构建、SITE_URL 环境变量与双语路由配置
+├── package.json                 # 项目依赖与 dev / build / preview / check / verify 脚本
+├── scripts/
+│   └── verify-dist.mjs          # dist 产物与断链、SEO、预加载、CSS 断点自动化校验脚本
 ├── tsconfig.json                # TypeScript 严格配置
 ├── public/
 │   ├── apple-touch-icon.png     # iOS 主屏校徽图标 (180x180)
@@ -113,12 +119,20 @@ npm run check
 # 构建纯静态产物到 dist/
 npm run build
 
+# 校验构建产物（SEO、Sitemap、唯一 h1、首屏预加载、0 坏链/冗余图、CSS 断点）
+npm run verify:dist
+
+# 一键执行完整质检（类型检查 + 静态构建 + 产物校验）
+npm run verify
+
 # 本地预览构建产物
 npm run preview
 ```
 
-### 静态部署
-执行 `npm run build` 后，直接将生成的 `dist/` 目录部署至 Nginx、Caddy、阿里云 OSS、Cloudflare Pages、Netlify 或 GitHub Pages 等任意静态托管平台即可。
+### 静态部署与 CI/CD 自动化
+- 执行 `npm run build` 后，可直接将生成的 `dist/` 目录部署至 Nginx、Caddy、阿里云 OSS、Cloudflare Pages、Netlify 或 GitHub Pages。
+- **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动运行 `npm ci` -> `npm run verify` 并上传构建产物。
+- **GitHub Pages 一键发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，可通过 Actions 手动触发部署；支持通过仓库变量或触发输入 `SITE_URL` 覆盖正式域名。
 
 ---
 

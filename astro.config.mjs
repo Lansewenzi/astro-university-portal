@@ -92,8 +92,10 @@ function pruneUnusedBuildImages() {
   };
 }
 
+const siteUrl = process.env.SITE_URL || 'https://www.boyatech.edu.cn';
+
 export default defineConfig({
-  site: 'https://www.boyatech.edu.cn',
+  site: siteUrl,
   output: 'static',
   i18n: {
     defaultLocale: 'zh',
