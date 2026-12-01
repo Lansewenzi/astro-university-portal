@@ -1,4 +1,4 @@
-# 🎓 博雅科技学院官方网站 (Boya Institute of Technology)
+# 🎓 Astro University Portal
 
 [![Astro](https://img.shields.io/badge/Astro-6.x-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -22,7 +22,7 @@
 ## 📂 项目结构
 
 ```text
-school_html/
+astro-university-portal/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml               # push/PR 自动执行 check + build + verify:dist
