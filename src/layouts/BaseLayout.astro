@@ -8,6 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getHtmlLang, localePath, type Locale, type PageSlug } from '../i18n/config';
 import { getUi } from '../i18n/ui';
+import { getOptimizedBanner } from '../lib/banner';
 
 interface Props {
   locale: Locale;
@@ -15,6 +16,7 @@ interface Props {
   title: string;
   description: string;
   ogImage?: ImageMetadata | string;
+  preloadImage?: ImageMetadata | string;
   noIndex?: boolean;
   zhPathOverride?: string;
   enPathOverride?: string;
@@ -33,6 +35,7 @@ const {
   title,
   description,
   ogImage = defaultOgImage,
+  preloadImage,
   noIndex = false,
   zhPathOverride,
   enPathOverride,
@@ -79,6 +82,14 @@ if (typeof ogImage === 'string') {
     : optimizedOg.src;
 }
 
+let resolvedPreloadImageUrl: string | undefined;
+if (typeof preloadImage === 'string') {
+  resolvedPreloadImageUrl = preloadImage;
+} else if (preloadImage) {
+  const optimizedBanner = await getOptimizedBanner(preloadImage);
+  resolvedPreloadImageUrl = optimizedBanner.src;
+}
+
 const headerSwitchHref =
   locale === 'zh'
     ? hasAlternate
@@ -120,6 +131,17 @@ const jsonLd = customJsonLd ?? orgJsonLd;
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    {
+      resolvedPreloadImageUrl && (
+        <link
+          rel="preload"
+          as="image"
+          href={resolvedPreloadImageUrl}
+          type={resolvedPreloadImageUrl.endsWith('.webp') ? 'image/webp' : undefined}
+          fetchpriority="high"
+        />
+      )
+    }
     {
       noIndex ? (
         <meta name="robots" content="noindex, follow" />

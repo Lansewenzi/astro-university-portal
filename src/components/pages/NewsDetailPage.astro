@@ -78,6 +78,7 @@ const articleJsonLd = {
   title={`${entry.data.title} - ${t.news.bannerTitle} - ${t.brand.name}`}
   description={entry.data.excerpt}
   ogImage={schemaImageUrl}
+  preloadImage={bannerNewsImg}
   ogType="article"
   publishedTime={entry.data.publishedAt.toISOString()}
   articleSection={categoryLabel}

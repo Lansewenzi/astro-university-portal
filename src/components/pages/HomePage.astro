@@ -1,11 +1,12 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import heroCampusImg from '../../assets/images/hero-campus.jpg';
 import deanWelcomeImg from '../../assets/images/dean-welcome.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
+import { getOptimizedBanner } from '../../lib/banner';
 import { formatNewsDate, getFeaturedNews, getNewsSlug, getNewsUrl } from '../../lib/news';
 import '../../styles/pages/home.css';
 
@@ -16,12 +17,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const featuredNews = await getFeaturedNews(locale, 3);
-const optimizedHero = await getImage({
-  src: heroCampusImg,
-  width: 1600,
-  format: 'webp',
-  quality: 80,
-});
+const optimizedHero = await getOptimizedBanner(heroCampusImg);
 ---
 
 <BaseLayout
@@ -30,6 +26,7 @@ const optimizedHero = await getImage({
   title={t.home.title}
   description={t.home.description}
   ogImage={heroCampusImg}
+  preloadImage={optimizedHero.src}
 >
   <main id="main-content">
     <section class="hero" style={`background-image: url('${optimizedHero.src}');`}>
