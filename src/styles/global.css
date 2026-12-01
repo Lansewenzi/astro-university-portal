@@ -1646,3 +1646,69 @@ h2[id], h3[id], article[id], figure[id], div[id] {
         align-items: flex-start;
     }
 }
+
+
+/* =========================================
+   英文版排版与导航防换行适配 (English Locale)
+   ========================================= */
+
+html[lang="en"] {
+    --font-serif: Georgia, "Times New Roman", "Noto Serif SC", serif;
+}
+
+html[lang="en"] .logo-text h1 {
+    font-size: 1.2rem;
+    letter-spacing: 0.3px;
+}
+
+html[lang="en"] .logo-text p {
+    letter-spacing: 0.5px;
+}
+
+html[lang="en"] .nav-menu ul li {
+    margin-left: 20px;
+}
+
+html[lang="en"] .nav-menu ul li a,
+html[lang="en"] .btn-apply {
+    white-space: nowrap;
+}
+
+html[lang="en"] .btn-apply {
+    margin-left: 22px;
+    padding: 10px 18px;
+}
+
+html[lang="en"] .hero-content h2 {
+    font-size: 3.1rem;
+}
+
+@media (max-width: 1024px) {
+    html[lang="en"] .logo-text h1 {
+        font-size: 1.05rem;
+    }
+    html[lang="en"] .nav-menu ul li {
+        margin-left: 14px;
+    }
+    html[lang="en"] .nav-menu ul li a {
+        font-size: 0.92rem;
+    }
+    html[lang="en"] .btn-apply {
+        margin-left: 14px;
+        padding: 9px 14px;
+        font-size: 0.88rem;
+    }
+}
+
+@media (max-width: 768px) {
+    html[lang="en"] .nav-menu ul li {
+        margin-left: 0;
+    }
+    html[lang="en"] .btn-apply.mobile-hidden {
+        margin: 20px 0 0 0;
+        padding: 12px 20px;
+    }
+    html[lang="en"] .hero-content h2 {
+        font-size: 2rem;
+    }
+}

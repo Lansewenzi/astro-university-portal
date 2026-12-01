@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../PageBanner.astro';
+import { localePath, type Locale, type PageSlug } from '../../i18n/config';
+import { getUi } from '../../i18n/ui';
+import { keyLabs, researchAreas } from '../../data/research';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getUi(locale);
+const labs = keyLabs[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  currentSlug="research"
+  title={t.research.title}
+  description={t.research.description}
+>
+  <PageBanner
+    title={t.research.bannerTitle}
+    bannerImage="https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    breadcrumbs={[
+      { label: t.nav.home, href: localePath(locale, '') },
+      { label: t.research.breadcrumbCurrent },
+    ]}
+  />
+
+  <section class="section generic-page-content">
+    <div class="container">
+      <div class="content-layout-sidebar-right">
+        <main class="page-content-body">
+          <h2 id="overview">{t.research.overviewHeading}</h2>
+          <p>{t.research.overviewBody}</p>
+
+          <h3 id="areas">{t.research.areasHeading}</h3>
+          <div class="research-areas">
+            {
+              researchAreas.map(area => {
+                const content = area[locale];
+                return (
+                  <div class="research-item">
+                    <i class={area.icon}></i>
+                    <div class="text">
+                      <h4>{content.title}</h4>
+                      <p>{content.description}</p>
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          <h3 id="labs">{t.research.labsHeading}</h3>
+          <ul class="styled-list">
+            {labs.map(lab => <li>{lab}</li>)}
+          </ul>
+        </main>
+
+        <aside class="page-sidebar">
+          <div class="sidebar-widget">
+            <h4>{t.research.sidebarTitle}</h4>
+            <ul class="sidebar-nav">
+              {
+                t.research.sidebarLinks.map(item => (
+                  <li>
+                    <a
+                      href={
+                        item.hrefType === 'hash'
+                          ? `#${item.target}`
+                          : localePath(locale, item.target as PageSlug)
+                      }
+                      class={'active' in item && item.active ? 'active' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

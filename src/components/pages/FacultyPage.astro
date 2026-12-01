@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../PageBanner.astro';
+import { localePath, type Locale } from '../../i18n/config';
+import { getUi } from '../../i18n/ui';
+import { facultyList, getFacultyItem } from '../../data/faculty';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getUi(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentSlug="faculty"
+  title={t.faculty.title}
+  description={t.faculty.description}
+>
+  <PageBanner
+    title={t.faculty.bannerTitle}
+    bannerImage="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    breadcrumbs={[
+      { label: t.nav.home, href: localePath(locale, '') },
+      { label: t.faculty.breadcrumbCurrent },
+    ]}
+  />
+
+  <section class="section generic-page-content">
+    <div class="container">
+      <div class="content-layout-sidebar-right">
+        <main class="page-content-body">
+          <h2>{t.faculty.heading}</h2>
+          <p class="lead">{t.faculty.lead}</p>
+
+          <div class="faculty-grid">
+            {
+              facultyList.map(member => {
+                const info = getFacultyItem(member, locale);
+                return (
+                  <div
+                    class="faculty-card"
+                    data-category={member.category}
+                    data-name={info.name}
+                    data-title={info.title}
+                    data-college={info.college}
+                    data-email={member.email}
+                    data-bio={info.bio}
+                  >
+                    <div class="faculty-img">
+                      <img src={member.image} alt={info.name} loading="lazy" />
+                    </div>
+                    <div class="faculty-info">
+                      <h4>{info.name}</h4>
+                      <span class="faculty-title">{info.title}</span>
+                      <p class="faculty-desc">{info.shortDesc}</p>
+                      <button type="button" class="btn-text" data-faculty-modal>
+                        {t.faculty.viewBio} &rarr;
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          <div id="facultyEmptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-user-slash"></i>
+            <p>{t.faculty.emptyText}</p>
+          </div>
+        </main>
+
+        <aside class="page-sidebar">
+          <div class="sidebar-widget">
+            <h4>{t.faculty.searchTitle}</h4>
+            <div class="search-box">
+              <input
+                type="text"
+                id="facultySearchInput"
+                placeholder={t.faculty.searchPlaceholder}
+                aria-label={t.faculty.searchAria}
+              />
+              <button type="button" id="facultySearchBtn" aria-label={t.faculty.searchBtnAria}>
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
+          </div>
+          <div class="sidebar-widget">
+            <h4>{t.faculty.categoryTitle}</h4>
+            <ul class="sidebar-nav">
+              {
+                t.faculty.categories.map((cat, idx) => (
+                  <li>
+                    <a
+                      href="#"
+                      data-filter={cat.key}
+                      class={idx === 0 ? 'active' : undefined}
+                    >
+                      {cat.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div
+    id="facultyModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="modalFacultyName"
+  >
+    <div class="modal-card">
+      <button
+        type="button"
+        id="facultyModalClose"
+        class="modal-close"
+        aria-label={t.faculty.modalCloseAria}
+      >
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="modal-header">
+        <img id="modalFacultyImg" class="modal-avatar" src="" alt="" />
+        <div>
+          <h3 id="modalFacultyName"></h3>
+          <span id="modalFacultyTitle" class="faculty-title"></span>
+          <div id="modalFacultyCollege" class="modal-meta"></div>
+          <div id="modalFacultyEmail" class="modal-meta"></div>
+        </div>
+      </div>
+      <p id="modalFacultyBio" class="modal-bio"></p>
+    </div>
+  </div>
+</BaseLayout>

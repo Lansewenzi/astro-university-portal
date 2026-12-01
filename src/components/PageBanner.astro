@@ -1,0 +1,41 @@
+---
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  bannerImage: string;
+  breadcrumbs: BreadcrumbItem[];
+}
+
+const { title, subtitle, bannerImage, breadcrumbs } = Astro.props;
+---
+
+<section class="page-banner" style={`background-image: url('${bannerImage}');`}>
+  <div class="page-banner-overlay"></div>
+  <div class="container banner-content">
+    <h1>{title}</h1>
+    {subtitle && <p class="banner-subtitle">{subtitle}</p>}
+  </div>
+</section>
+
+<div class="breadcrumb-section">
+  <div class="container">
+    <ul class="breadcrumb">
+      {
+        breadcrumbs.map((crumb, index) => (
+          <li>
+            {crumb.href && index < breadcrumbs.length - 1 ? (
+              <a href={crumb.href}>{crumb.label}</a>
+            ) : (
+              crumb.label
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

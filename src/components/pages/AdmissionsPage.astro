@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../PageBanner.astro';
+import { localePath, type Locale, type PageSlug } from '../../i18n/config';
+import { getUi } from '../../i18n/ui';
+import { admissionPrograms, employmentHighlights } from '../../data/admissions';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getUi(locale);
+const highlights = employmentHighlights[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  currentSlug="admissions"
+  title={t.admissions.title}
+  description={t.admissions.description}
+>
+  <PageBanner
+    title={t.admissions.bannerTitle}
+    bannerImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    breadcrumbs={[
+      { label: t.nav.home, href: localePath(locale, '') },
+      { label: t.admissions.breadcrumbCurrent },
+    ]}
+  />
+
+  <section class="section generic-page-content">
+    <div class="container">
+      <div class="content-layout-sidebar-right">
+        <main class="page-content-body">
+          <h2 id="undergrad">{t.admissions.planHeading}</h2>
+          <p>{t.admissions.planIntro}</p>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  {t.admissions.tableHeaders.map(header => <th>{header}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  admissionPrograms.map(program => {
+                    const row = program[locale];
+                    return (
+                      <tr>
+                        <td>{row.name}</td>
+                        <td>{row.track}</td>
+                        <td>{row.duration}</td>
+                        <td>{program.quota}</td>
+                      </tr>
+                    );
+                  })
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="employment" class="section-subheading-spaced">
+            {t.admissions.employmentHeading}
+          </h2>
+          <p>{t.admissions.employmentIntro}</p>
+
+          <ul class="styled-list">
+            {
+              highlights.map(item => (
+                <li>
+                  <strong>{item.label}</strong>
+                  {item.text}
+                </li>
+              ))
+            }
+          </ul>
+        </main>
+
+        <aside class="page-sidebar">
+          <div class="sidebar-widget">
+            <h4>{t.admissions.sidebarTitle}</h4>
+            <ul class="sidebar-nav">
+              {
+                t.admissions.sidebarLinks.map(item => (
+                  <li>
+                    <a
+                      href={
+                        item.hrefType === 'hash'
+                          ? `#${item.target}`
+                          : localePath(locale, item.target as PageSlug)
+                      }
+                      class={'active' in item && item.active ? 'active' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="sidebar-widget info-widget">
+            <h4>{t.admissions.consultTitle}</h4>
+            <p>{t.admissions.hotline}</p>
+            <p>{t.admissions.email}</p>
+            <a href={localePath(locale, 'apply')} class="btn-full">
+              {t.admissions.applyCta}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,87 @@
+---
+import { getAlternateLocale, getHtmlLang, localePath, type Locale, type PageSlug } from '../i18n/config';
+import { getUi } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  currentSlug: PageSlug;
+}
+
+const { locale, currentSlug } = Astro.props;
+const t = getUi(locale);
+const otherLocale = getAlternateLocale(locale);
+const switchHref = localePath(otherLocale, currentSlug);
+
+const navItems: Array<{ slug: PageSlug; label: string }> = [
+  { slug: '', label: t.nav.home },
+  { slug: 'about', label: t.nav.about },
+  { slug: 'research', label: t.nav.research },
+  { slug: 'faculty', label: t.nav.faculty },
+  { slug: 'admissions', label: t.nav.admissions },
+  { slug: 'news', label: t.nav.news },
+];
+---
+
+<div class="top-bar">
+  <div class="container top-bar-container">
+    <div class="top-info">
+      <span><i class="fas fa-phone-alt"></i> {t.brand.phone}</span>
+      <span><i class="fas fa-envelope"></i> {t.brand.email}</span>
+    </div>
+    <div class="top-links">
+      <a href={localePath(locale, 'faculty')}>{t.nav.facultyPortal}</a> &nbsp;|&nbsp;
+      <a href={localePath(locale, 'admissions')}>{t.nav.studentPortal}</a> &nbsp;|&nbsp;
+      <a
+        href={switchHref}
+        lang={getHtmlLang(otherLocale)}
+        hreflang={getHtmlLang(otherLocale)}
+        aria-label={t.nav.switchLanguageAria}
+      >
+        {t.nav.switchLanguageLabel}
+      </a>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="container nav-container">
+    <a href={localePath(locale, '')} class="logo">
+      <div class="logo-icon">{t.brand.mark}</div>
+      <div class="logo-text">
+        <h1>{t.brand.name}</h1>
+        <p>{t.brand.enName}</p>
+      </div>
+    </a>
+    <button
+      type="button"
+      class="menu-toggle"
+      id="mobile-menu"
+      aria-label={t.nav.menuToggleAria}
+      aria-expanded="false"
+    >
+      <i class="fas fa-bars"></i>
+    </button>
+    <nav class="nav-menu" id="nav-menu">
+      <ul>
+        {
+          navItems.map(item => (
+            <li>
+              <a
+                href={localePath(locale, item.slug)}
+                class={currentSlug === item.slug ? 'active' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        href={localePath(locale, 'apply')}
+        class={`btn-apply mobile-hidden${currentSlug === 'apply' ? ' active' : ''}`}
+      >
+        {t.nav.apply}
+      </a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../PageBanner.astro';
+import { localePath, type Locale } from '../../i18n/config';
+import { getUi } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getUi(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentSlug="apply"
+  title={t.apply.title}
+  description={t.apply.description}
+>
+  <PageBanner
+    title={t.apply.bannerTitle}
+    subtitle={t.apply.bannerSubtitle}
+    bannerImage="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    breadcrumbs={[
+      { label: t.nav.home, href: localePath(locale, '') },
+      { label: t.apply.breadcrumbParent, href: localePath(locale, 'admissions') },
+      { label: t.apply.breadcrumbCurrent },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="alert-box">
+        <i class="fas fa-info-circle"></i>
+        <p>
+          <strong>{t.apply.noticePrefix}</strong>
+          {t.apply.noticeText}
+        </p>
+      </div>
+
+      <form id="applicationForm" class="apply-form">
+        <div class="form-section">
+          <h3 class="form-title">
+            <i class="far fa-user"></i> {t.apply.personalSection}
+          </h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fullName">
+                {t.apply.fullNameLabel} <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                placeholder={t.apply.fullNamePlaceholder}
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="birthDate">
+                {t.apply.birthDateLabel} <span class="required">*</span>
+              </label>
+              <input type="date" id="birthDate" name="birthDate" required />
+            </div>
+            <div class="form-group">
+              <label for="gender">
+                {t.apply.genderLabel} <span class="required">*</span>
+              </label>
+              <select id="gender" name="gender" required>
+                <option value="" disabled selected>{t.apply.genderPlaceholder}</option>
+                {
+                  t.apply.genderOptions.map(opt => (
+                    <option value={opt.value}>{opt.label}</option>
+                  ))
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="idNumber">
+                {t.apply.idNumberLabel} <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="idNumber"
+                name="idNumber"
+                placeholder={t.apply.idNumberPlaceholder}
+                required
+              />
+            </div>
+            <div class="form-group full-width">
+              <label for="email">
+                {t.apply.emailLabel} <span class="required">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder={t.apply.emailPlaceholder}
+                required
+              />
+            </div>
+            <div class="form-group full-width">
+              <label for="phone">
+                {t.apply.phoneLabel} <span class="required">*</span>
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder={t.apply.phonePlaceholder}
+                pattern={'^[+\\d][\\d\\s\\-]{6,19}$'}
+                title={t.apply.phoneTitle}
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="form-title">
+            <i class="fas fa-graduation-cap"></i> {t.apply.programSection}
+          </h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="degreeSelect">
+                {t.apply.degreeLabel} <span class="required">*</span>
+              </label>
+              <select id="degreeSelect" name="degree" required>
+                {
+                  t.apply.degreeOptions.map(opt => (
+                    <option value={opt.value}>{opt.label}</option>
+                  ))
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="collegeSelect">
+                {t.apply.collegeLabel} <span class="required">*</span>
+              </label>
+              <select id="collegeSelect" name="college" required>
+                {
+                  t.apply.collegeOptions.map(opt => (
+                    <option value={opt.value}>{opt.label}</option>
+                  ))
+                }
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="statement">
+                {t.apply.statementLabel} <span class="required">*</span>
+              </label>
+              <textarea
+                id="statement"
+                name="statement"
+                rows="5"
+                maxlength="500"
+                placeholder={t.apply.statementPlaceholder}
+                required
+              ></textarea>
+              <div id="statementCounter" class="char-counter">0 / 500</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-submit">{t.apply.submitBtn}</button>
+        </div>
+      </form>
+
+      <div id="successMessage" class="success-message" style="display: none;">
+        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <h3>{t.apply.successTitle}</h3>
+        <p>
+          {t.apply.successIdPrefix}
+          <strong id="applicationId"></strong>
+        </p>
+        <p>
+          {t.apply.successEmailBefore}
+          <span id="submittedEmail"></span>
+          {t.apply.successEmailAfter}
+        </p>
+        <a href={localePath(locale, '')} class="btn-hero primary btn-return-home">
+          {t.apply.returnHome}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

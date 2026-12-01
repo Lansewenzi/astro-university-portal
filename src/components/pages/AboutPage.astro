@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../PageBanner.astro';
+import { localePath, type Locale } from '../../i18n/config';
+import { getUi } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getUi(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentSlug="about"
+  title={t.about.title}
+  description={t.about.description}
+>
+  <PageBanner
+    title={t.about.bannerTitle}
+    bannerImage="https://images.unsplash.com/photo-1497864149936-d3163f0c0f4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    breadcrumbs={[
+      { label: t.nav.home, href: localePath(locale, '') },
+      { label: t.about.breadcrumbCurrent },
+    ]}
+  />
+
+  <section class="section generic-page-content">
+    <div class="container">
+      <div class="content-layout-sidebar-right">
+        <main class="page-content-body">
+          <h2 id="overview">{t.about.historyHeading}</h2>
+          <p class="lead">{t.about.lead}</p>
+          <p>{t.about.historyP2}</p>
+
+          <h3 id="disciplines">{t.about.disciplinesHeading}</h3>
+          <p>{t.about.disciplinesBody}</p>
+
+          <h3 id="faculty-overview">{t.about.facultyHeading}</h3>
+          <p>{t.about.facultyBody}</p>
+
+          <figure class="content-image" id="campus">
+            <img
+              src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80"
+              alt={t.about.campusAlt}
+              loading="lazy"
+            />
+            <figcaption>{t.about.campusCaption}</figcaption>
+          </figure>
+
+          <h3 id="vision">{t.about.visionHeading}</h3>
+          <p>{t.about.visionBody}</p>
+        </main>
+
+        <aside class="page-sidebar">
+          <div class="sidebar-widget">
+            <h4>{t.about.sidebarTitle}</h4>
+            <ul class="sidebar-nav">
+              {
+                t.about.sidebarLinks.map((item, idx) => (
+                  <li>
+                    <a href={`#${item.id}`} class={idx === 0 ? 'active' : undefined}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="sidebar-widget contact-widget" id="contact">
+            <h4>{t.about.contactTitle}</h4>
+            <p>
+              <i class="fas fa-map-marker-alt"></i>
+              <span>{t.about.addressLabel}{t.brand.shortAddress}</span>
+            </p>
+            <p>
+              <i class="fas fa-phone"></i>
+              <span>{t.about.phoneLabel}{t.brand.phone}</span>
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

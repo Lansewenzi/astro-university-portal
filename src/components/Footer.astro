@@ -1,0 +1,73 @@
+---
+import { localePath, type Locale } from '../i18n/config';
+import { getUi } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getUi(locale);
+---
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-about">
+        <div class="footer-logo">
+          <div class="logo-icon small">{t.brand.mark}</div>
+          <span>{t.brand.name}</span>
+        </div>
+        <p>
+          {t.brand.address}<br />
+          {t.brand.phone}<br />
+          {t.brand.email}
+        </p>
+        <div class="social-icons">
+          <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.wechatAria} title={t.footer.wechatAria}>
+            <i class="fab fa-weixin"></i>
+          </a>
+          <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.weiboAria} title={t.footer.weiboAria}>
+            <i class="fab fa-weibo"></i>
+          </a>
+          <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.linkedinAria} title={t.footer.linkedinAria}>
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>{t.footer.aboutTitle}</h4>
+        <ul>
+          <li><a href={localePath(locale, 'about')}>{t.footer.aboutIntro}</a></li>
+          <li><a href={localePath(locale, 'about', 'disciplines')}>{t.footer.disciplines}</a></li>
+          <li><a href={localePath(locale, 'about', 'faculty-overview')}>{t.footer.facultyOverview}</a></li>
+          <li><a href={localePath(locale, 'about', 'campus')}>{t.footer.campus}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{t.footer.talentTitle}</h4>
+        <ul>
+          <li><a href={localePath(locale, 'admissions', 'undergrad')}>{t.footer.undergrad}</a></li>
+          <li><a href={localePath(locale, 'admissions', 'employment')}>{t.footer.employment}</a></li>
+          <li><a href={localePath(locale, 'research')}>{t.footer.researchLink}</a></li>
+          <li><a href={localePath(locale, 'apply')}>{t.footer.applyLink}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{t.footer.quickTitle}</h4>
+        <ul>
+          <li><a href={localePath(locale, 'faculty')}>{t.footer.facultyDirectory}</a></li>
+          <li><a href={localePath(locale, 'news')}>{t.footer.newsCenter}</a></li>
+          <li><a href={localePath(locale, 'research', 'labs')}>{t.footer.labsLink}</a></li>
+          <li><a href={localePath(locale, 'about', 'contact')}>{t.footer.contactLink}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      <p>
+        {t.brand.copyright} | <a href={localePath(locale, 'about', 'contact')}>{t.footer.contactPolicy}</a> |{' '}
+        <a href={localePath(locale, 'about')}>{t.footer.overviewLink}</a>
+      </p>
+    </div>
+  </div>
+</footer>
