@@ -1,6 +1,96 @@
 // @ts-check
+import { readdir, readFile, stat, unlink } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+
+const RASTER_IMAGE_EXT = /\.(jpe?g|png|webp|avif|gif)$/i;
+const TEXT_ASSET_EXT = /\.(html|css|js|mjs|xml|json|txt|svg)$/i;
+
+/**
+ * Recursively collects full file paths matching `TEXT_ASSET_EXT` within `dirPath`.
+ * @param {string} dirPath
+ * @returns {Promise<string[]>}
+ */
+async function collectTextAssetFiles(dirPath) {
+  const entries = await readdir(dirPath, { withFileTypes: true });
+  /** @type {string[]} */
+  const files = [];
+
+  for (const entry of entries) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await collectTextAssetFiles(fullPath)));
+    } else if (entry.isFile() && TEXT_ASSET_EXT.test(entry.name)) {
+      files.push(fullPath);
+    }
+  }
+
+  return files;
+}
+
+/**
+ * Removes unreferenced raw raster images (such as Content Collection source `.jpg` copies)
+ * from `dist/_astro/` after static build completes.
+ * @returns {import('astro').AstroIntegration}
+ */
+function pruneUnusedBuildImages() {
+  return {
+    name: 'prune-unused-build-images',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const outDir = fileURLToPath(dir);
+        const assetsDir = path.join(outDir, '_astro');
+
+        try {
+          const assetsStat = await stat(assetsDir);
+          if (!assetsStat.isDirectory()) return;
+        } catch {
+          return;
+        }
+
+        const assetEntries = await readdir(assetsDir, { withFileTypes: true });
+        const rasterImages = assetEntries
+          .filter(entry => entry.isFile() && RASTER_IMAGE_EXT.test(entry.name))
+          .map(entry => entry.name);
+
+        if (rasterImages.length === 0) return;
+
+        const textFiles = await collectTextAssetFiles(outDir);
+        const textChunks = await Promise.all(
+          textFiles.map(filePath => readFile(filePath, 'utf8'))
+        );
+        const combinedText = textChunks.join('\n');
+
+        let removedCount = 0;
+        let freedBytes = 0;
+
+        for (const fileName of rasterImages) {
+          if (
+            combinedText.includes(fileName) ||
+            combinedText.includes(encodeURIComponent(fileName))
+          ) {
+            continue;
+          }
+
+          const targetPath = path.join(assetsDir, fileName);
+          const fileStat = await stat(targetPath);
+          await unlink(targetPath);
+          removedCount += 1;
+          freedBytes += fileStat.size;
+        }
+
+        if (removedCount > 0) {
+          const freedKb = (freedBytes / 1024).toFixed(1);
+          logger.info(
+            `Pruned ${removedCount} unreferenced raster image(s) from _astro/ (${freedKb} kB saved).`
+          );
+        }
+      },
+    },
+  };
+}
 
 export default defineConfig({
   site: 'https://www.boyatech.edu.cn',
@@ -23,5 +113,6 @@ export default defineConfig({
         },
       },
     }),
+    pruneUnusedBuildImages(),
   ],
 });

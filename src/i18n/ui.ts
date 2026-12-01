@@ -19,6 +19,7 @@ export const ui = {
       switchLanguageLabel: 'English',
       switchLanguageAria: '切换到英文版本',
       menuToggleAria: '切换导航菜单',
+      mainNavAria: '主导航',
       skipToMain: '跳至正文',
       home: '首页',
       about: '学院概况',
@@ -244,6 +245,15 @@ export const ui = {
       successEmailAfter: '，请注意查收。',
       returnHome: '返回首页',
     },
+    notFound: {
+      title: '页面未找到 (404) - 博雅科技学院',
+      description: '您访问的页面不存在或已被移动，请返回博雅科技学院官方网站首页。',
+      heading: '页面未找到',
+      desc: '抱歉，您访问的页面不存在或已被移除，请检查网址或返回官方网站首页。',
+      secondaryDesc: 'Sorry, the page you are looking for could not be found or has been moved.',
+      primaryLabel: '返回中文首页',
+      secondaryLabel: 'English Home',
+    },
   },
   en: {
     brand: {
@@ -263,6 +273,7 @@ export const ui = {
       switchLanguageLabel: '中文',
       switchLanguageAria: 'Switch to Chinese version',
       menuToggleAria: 'Toggle navigation menu',
+      mainNavAria: 'Primary navigation',
       skipToMain: 'Skip to main content',
       home: 'Home',
       about: 'About',
@@ -487,6 +498,15 @@ export const ui = {
       successEmailBefore: 'A confirmation email has been sent to ',
       successEmailAfter: '. Please check your inbox.',
       returnHome: 'Back to Home',
+    },
+    notFound: {
+      title: 'Page Not Found (404) - Boya Institute of Technology',
+      description: 'The page you requested could not be found or has been moved. Return to the Boya Institute of Technology homepage.',
+      heading: 'Page Not Found',
+      desc: 'Sorry, the page you are looking for could not be found or has been moved. Please check the URL or return to the homepage.',
+      secondaryDesc: '抱歉，您访问的页面不存在或已被移除，请返回中文首页继续浏览。',
+      primaryLabel: 'Back to Home',
+      secondaryLabel: '返回中文首页',
     },
   },
 } as const;

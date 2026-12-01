@@ -10,8 +10,8 @@
     --border-color: #E9ECEF;
     --white: #ffffff;
     
-    /* 字体栈 */
-    --font-serif: "Noto Serif SC", "SimSun", "Songti SC", serif; /* 标题用宋体，强调正式 */
+    /* 字体栈：拉丁/数字优先使用 Georgia，中文标题渐进增强至本地思源宋体与系统高质量宋体（零外部字体体积/CDN 依赖） */
+    --font-serif: Georgia, "Times New Roman", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STZhongsong", "STSong", "SimSun", serif;
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
     
     /* 布局变量 */
@@ -385,7 +385,7 @@ header {
 }
 
 .signature {
-    font-family: cursive; /* 模拟签名，实际项目中建议用图片替代 */
+    font-family: "Kaiti SC", "STKaiti", "KaiTi", Georgia, cursive; /* 模拟签名，实际项目中建议用图片替代 */
     font-size: 1.8rem;
     color: var(--primary-color);
     margin-top: 30px;
@@ -895,12 +895,15 @@ footer {
         flex-direction: column;
         align-items: flex-start;
         padding: 30px;
-        transition: 0.4s ease-in-out;
+        visibility: hidden;
+        transition: left 0.4s ease-in-out, visibility 0s linear 0.4s;
         overflow-y: auto;
     }
 
     .nav-menu.active {
         left: 0; /* 激活时滑入 */
+        visibility: visible;
+        transition: left 0.4s ease-in-out, visibility 0s;
     }
 
     .nav-menu ul {
@@ -922,6 +925,11 @@ footer {
     
     .nav-menu ul li a::after {
         display: none; /* 移动端去掉底部线条 hover */
+    }
+
+    .nav-menu ul li a,
+    .nav-menu .btn-apply {
+        transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
     }
 
     .mobile-hidden {
@@ -1988,7 +1996,7 @@ h2[id], h3[id], article[id], figure[id], div[id] {
    ========================================= */
 
 html[lang="en"] {
-    --font-serif: Georgia, "Times New Roman", "Noto Serif SC", serif;
+    --font-serif: Georgia, "Times New Roman", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", serif;
 }
 
 html[lang="en"] .logo-text .logo-title {
