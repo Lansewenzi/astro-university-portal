@@ -230,9 +230,18 @@ header {
     box-shadow: 0 4px 10px rgba(0,42,92,0.3);
 }
 
+.btn-apply.active {
+    background-color: var(--primary-color);
+    box-shadow: inset 0 -3px 0 var(--accent-color);
+}
+
 /* 移动端菜单Toggle按钮 (默认隐藏) */
 .menu-toggle {
     display: none;
+    background: none;
+    border: none;
+    padding: 4px;
+    line-height: 1;
     font-size: 1.8rem;
     color: var(--primary-color);
     cursor: pointer;
@@ -495,7 +504,7 @@ header {
     font-size: 1.2rem;
     margin-bottom: 15px;
     line-height: 1.45;
-    min-height: 3.6em; /* 保证标题高度一致 */
+    min-height: 2.9em; /* 保证两行标题高度一致 */
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -927,12 +936,8 @@ footer {
         gap: 30px;
         text-align: center;
     }
-    .footer-logo, .contact-widget p {
+    .footer-logo {
         justify-content: center;
-    }
-    .sidebar-widget h4::after {
-        left: 50%;
-        transform: translateX(-50%);
     }
 
     /* Subpage Banner Mobile */
@@ -1015,6 +1020,7 @@ footer {
     width: 140px;
     height: 100%;
     min-height: 180px;
+    flex-shrink: 0;
 }
 
 .faculty-img img {
@@ -1059,6 +1065,17 @@ footer {
     font-size: 0.85rem;
     color: var(--secondary-color);
     font-weight: 600;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: color 0.3s ease;
+}
+
+.btn-text:hover {
+    color: var(--primary-color);
 }
 
 /* Sidebar Search Box */
@@ -1395,5 +1412,237 @@ footer {
     }
     .btn-submit {
         width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .faculty-card {
+        flex-direction: column;
+    }
+    .faculty-img {
+        width: 100%;
+        height: 220px;
+        min-height: 0;
+    }
+}
+
+/* =========================================
+   锚点偏移、滚动动画与新增交互组件样式
+   ========================================= */
+
+h2[id], h3[id], article[id], figure[id], div[id] {
+    scroll-margin-top: calc(var(--header-height) + 20px);
+}
+
+/* 滚动进场动画 */
+.animate-on-scroll,
+.animate-fade-in-left,
+.animate-fade-in-right {
+    opacity: 0;
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+
+.animate-on-scroll {
+    transform: translateY(30px);
+}
+
+.animate-fade-in-left {
+    transform: translateX(-30px);
+}
+
+.animate-fade-in-right {
+    transform: translateX(30px);
+}
+
+.animate-on-scroll.visible,
+.animate-fade-in-left.visible,
+.animate-fade-in-right.visible {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .animate-on-scroll,
+    .animate-fade-in-left,
+    .animate-fade-in-right {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* 辅助工具类（替代原 HTML 内联样式） */
+.banner-subtitle {
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 10px;
+}
+
+.container-narrow {
+    max-width: 800px;
+}
+
+.section-subheading-spaced {
+    margin-top: 50px;
+}
+
+.btn-return-home {
+    margin-top: 20px;
+    color: #fff;
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    display: inline-block;
+}
+
+.btn-return-home:hover {
+    background: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: #fff;
+}
+
+.char-counter {
+    font-size: 0.85rem;
+    color: #777;
+    text-align: right;
+    margin-top: 6px;
+}
+
+/* 空状态提示 */
+.empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    margin-top: 20px;
+    background: var(--light-bg);
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    color: var(--text-color-light);
+}
+
+.empty-state i {
+    font-size: 2.2rem;
+    color: var(--secondary-color);
+    margin-bottom: 12px;
+    display: block;
+}
+
+/* 新闻全文展开交互 */
+.news-full-text {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--light-bg);
+    border-left: 3px solid var(--accent-color);
+    border-radius: 0 4px 4px 0;
+    color: var(--text-color-dark);
+    font-size: 0.95rem;
+    line-height: 1.75;
+}
+
+.news-full-text.expanded {
+    display: block;
+}
+
+.news-toggle-btn {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 师资简历轻量弹窗 */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 2000;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal-card {
+    background: var(--white);
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    position: relative;
+    padding: 32px;
+}
+
+.modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: var(--light-bg);
+    color: var(--text-color-dark);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.modal-close:hover {
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.modal-header {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.modal-header h3 {
+    color: var(--primary-color);
+    font-size: 1.45rem;
+    margin-bottom: 6px;
+}
+
+.modal-meta {
+    font-size: 0.9rem;
+    color: var(--text-color-light);
+    margin-top: 4px;
+}
+
+.modal-bio {
+    color: var(--text-color-dark);
+    line-height: 1.8;
+    font-size: 0.98rem;
+}
+
+@media (max-width: 540px) {
+    .modal-card {
+        padding: 24px 20px;
+    }
+    .modal-header {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }

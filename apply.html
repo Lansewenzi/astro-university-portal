@@ -15,7 +15,7 @@
         <div class="page-banner-overlay"></div>
         <div class="container banner-content">
             <h1>在线入学申请系统</h1>
-            <p style="color: rgba(255,255,255,0.8); margin-top: 10px;">Online Application System</p>
+            <p class="banner-subtitle">Online Application System</p>
         </div>
     </section>
 
@@ -30,11 +30,11 @@
     </div>
 
     <section class="section">
-        <div class="container" style="max-width: 800px;">
+        <div class="container container-narrow">
             
             <div class="alert-box">
                 <i class="fas fa-info-circle"></i>
-                <p><strong>注意：</strong> 2024年秋季入学申请截止日期为 2024年6月30日。请确保填写信息的真实性。</p>
+                <p><strong>注意：</strong> 2027年秋季入学申请截止日期为 2027年6月30日。请确保填写信息的真实性。</p>
             </div>
 
             <form id="applicationForm" class="apply-form">
@@ -43,32 +43,32 @@
                     <h3 class="form-title"><i class="far fa-user"></i> 个人基本信息</h3>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>中文姓名 <span class="required">*</span></label>
-                            <input type="text" placeholder="请输入您的真实姓名" required>
+                            <label for="fullName">中文姓名 <span class="required">*</span></label>
+                            <input type="text" id="fullName" name="fullName" placeholder="请输入您的真实姓名" required>
                         </div>
                         <div class="form-group">
-                            <label>出生日期 <span class="required">*</span></label>
-                            <input type="date" required>
+                            <label for="birthDate">出生日期 <span class="required">*</span></label>
+                            <input type="date" id="birthDate" name="birthDate" required>
                         </div>
                         <div class="form-group">
-                            <label>性别 <span class="required">*</span></label>
-                            <select>
-                                <option>请选择</option>
-                                <option>男</option>
-                                <option>女</option>
+                            <label for="gender">性别 <span class="required">*</span></label>
+                            <select id="gender" name="gender" required>
+                                <option value="" disabled selected>请选择</option>
+                                <option value="male">男</option>
+                                <option value="female">女</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>身份证/护照号 <span class="required">*</span></label>
-                            <input type="text" placeholder="请输入证件号码" required>
+                            <label for="idNumber">身份证/护照号 <span class="required">*</span></label>
+                            <input type="text" id="idNumber" name="idNumber" placeholder="请输入证件号码" required>
                         </div>
                         <div class="form-group full-width">
-                            <label>联系邮箱 <span class="required">*</span></label>
-                            <input type="email" placeholder="录取通知将发送至此邮箱" required>
+                            <label for="email">联系邮箱 <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" placeholder="录取通知将发送至此邮箱" required>
                         </div>
                         <div class="form-group full-width">
-                            <label>联系电话 <span class="required">*</span></label>
-                            <input type="tel" placeholder="请输入手机号码" required>
+                            <label for="phone">联系电话 <span class="required">*</span></label>
+                            <input type="tel" id="phone" name="phone" placeholder="请输入手机号码" pattern="^[+\d][\d\s\-]{6,19}$" title="请输入有效的联系电话" required>
                         </div>
                     </div>
                 </div>
@@ -77,24 +77,25 @@
                     <h3 class="form-title"><i class="fas fa-graduation-cap"></i> 申请专业</h3>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>申请层次 <span class="required">*</span></label>
-                            <select id="degreeSelect">
+                            <label for="degreeSelect">申请层次 <span class="required">*</span></label>
+                            <select id="degreeSelect" name="degree" required>
                                 <option value="undergrad">本科生</option>
                                 <option value="grad">研究生</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>意向学院 <span class="required">*</span></label>
-                            <select>
-                                <option>计算机科学与技术学院</option>
-                                <option>人工智能与自动化学院</option>
-                                <option>材料科学与工程学院</option>
-                                <option>经济管理学院</option>
+                            <label for="collegeSelect">意向学院 <span class="required">*</span></label>
+                            <select id="collegeSelect" name="college" required>
+                                <option value="cs">计算机科学与技术学院</option>
+                                <option value="ai">人工智能与自动化学院</option>
+                                <option value="materials">材料科学与工程学院</option>
+                                <option value="economics">经济管理学院</option>
                             </select>
                         </div>
                         <div class="form-group full-width">
-                            <label>个人陈述 (Personal Statement) <span class="required">*</span></label>
-                            <textarea rows="5" placeholder="请简述您的申请理由、学术背景及未来规划（500字以内）" required></textarea>
+                            <label for="statement">个人陈述 (Personal Statement) <span class="required">*</span></label>
+                            <textarea id="statement" name="statement" rows="5" maxlength="500" placeholder="请简述您的申请理由、学术背景及未来规划（500字以内）" required></textarea>
+                            <div id="statementCounter" class="char-counter">0 / 500</div>
                         </div>
                     </div>
                 </div>
@@ -107,9 +108,9 @@
             <div id="successMessage" class="success-message" style="display: none;">
                 <div class="success-icon"><i class="fas fa-check-circle"></i></div>
                 <h3>申请提交成功！</h3>
-                <p>您的申请编号是：<strong>BIT-2023-8892</strong></p>
-                <p> confirmation email 已发送至您的邮箱，请注意查收。</p>
-                <a href="index.html" class="btn-hero primary" style="margin-top: 20px; color: #fff; background: var(--primary-color);">返回首页</a>
+                <p>您的申请编号是：<strong id="applicationId"></strong></p>
+                <p>确认邮件已发送至您的邮箱 <span id="submittedEmail"></span>，请注意查收。</p>
+                <a href="index.html" class="btn-hero primary btn-return-home">返回首页</a>
             </div>
 
         </div>
@@ -118,36 +119,6 @@
     <div id="footer-placeholder"></div>
 
     <script src="components.js"></script>
-    <script>
-        // 简单的表单提交模拟脚本
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('applicationForm');
-            const successMsg = document.getElementById('successMessage');
-            const submitBtn = document.querySelector('.btn-submit');
-
-            if(form) {
-                form.addEventListener('submit', (e) => {
-                    e.preventDefault(); // 阻止真实的表单提交刷新
-                    
-                    // 1. 按钮变为加载状态
-                    const originalText = submitBtn.innerText;
-                    submitBtn.innerText = '正在处理...';
-                    submitBtn.style.opacity = '0.7';
-                    submitBtn.disabled = true;
-
-                    // 2. 模拟网络请求延迟 (1.5秒)
-                    setTimeout(() => {
-                        // 3. 隐藏表单，显示成功信息
-                        form.style.display = 'none';
-                        document.querySelector('.alert-box').style.display = 'none'; // 隐藏提示
-                        successMsg.style.display = 'block';
-                        
-                        // 滚动到顶部
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }, 1500);
-                });
-            }
-        });
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
