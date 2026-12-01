@@ -59,13 +59,16 @@ school_html/
 │   │   ├── Footer.astro         # 全局页脚
 │   │   ├── Icon.astro           # 按需内联 SVG 图标组件
 │   │   ├── PageBanner.astro     # 子页横幅与面包屑组件
-│   │   └── pages/               # 共享双语页面、新闻与导师详情视图组件
+│   │   └── pages/               # 共享双语页面（含 NotFoundPage.astro）、新闻与导师详情视图组件
 │   ├── pages/                   # 中文站路由 (含 /faculty/[slug]/、/news/[slug]/ 与 404.astro)
-│   │   └── en/                  # 英文站路由 (含 /en/faculty/[slug]/、/en/news/[slug]/)
+│   │   └── en/                  # 英文站路由 (含 /en/faculty/[slug]/、/en/news/[slug]/ 与 404.astro)
 │   ├── scripts/
-│   │   └── site.ts              # 移动端抽屉、滚动动画、师资检索/筛选、新闻分页、申请表单校验
+│   │   └── site.ts              # 移动端抽屉焦点陷阱、滚动动画、ScrollSpy、筛选分页与表单校验
 │   └── styles/
-│       └── global.css           # 全局样式表（含 html[lang="en"] 英文排版适配）
+│       ├── base.css             # 设计变量、排版重置、公共按钮与无障碍样式
+│       ├── layout.css           # 顶部通栏、吸顶/抽屉导航、Footer 与中英文头部适配
+│       ├── subpages.css         # 子页横幅、面包屑、双栏布局与侧边栏组件样式
+│       └── pages/               # 按页面/路由按需加载的模块化样式表（home/news/faculty/detail/apply/404 等）
 ├── LICENSE                      # MIT 开源协议
 └── README.md                    # 项目说明文档
 ```

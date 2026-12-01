@@ -1,0 +1,243 @@
+/* =========================================
+   基础变量、排版重置与全局工具类 (Base Styles)
+   ========================================= */
+
+:root {
+    /* 配色方案调整：保持深沉，加入科技感 */
+    --primary-color: #002A5C; /* 深海蓝：科技、权威 */
+    --secondary-color: #00509E; /* 明亮蓝：活力 */
+    --accent-color: #CBA135;   /* 哑光金：尊贵、历史感 (比之前的亮金更内敛) */
+    --text-color-dark: #222222;
+    --text-color-light: #555555;
+    --light-bg: #F8F9FA;
+    --border-color: #E9ECEF;
+    --white: #ffffff;
+
+    /* 字体栈：拉丁/数字优先使用 Georgia，中文标题渐进增强至本地思源宋体与系统高质量宋体（零外部字体体积/CDN 依赖） */
+    --font-serif: Georgia, "Times New Roman", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STZhongsong", "STSong", "SimSun", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+    /* 布局变量 */
+    --container-width: 1200px;
+    --header-height: 80px;
+}
+
+html[lang="en"] {
+    --font-serif: Georgia, "Times New Roman", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", serif;
+}
+
+/* Reset & Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--text-color-light);
+    line-height: 1.7;
+    background-color: var(--white);
+    font-size: 16px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+}
+
+ul {
+    list-style: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    color: var(--text-color-dark);
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+/* --- 通用工具类 Layout Utilities --- */
+.container {
+    width: var(--container-width);
+    max-width: 92%;
+    margin: 0 auto;
+}
+
+.container-narrow {
+    max-width: 800px;
+}
+
+.section {
+    padding: 80px 0;
+}
+
+.section-title {
+    font-size: 2.25rem;
+    color: var(--primary-color);
+    margin-bottom: 30px;
+    position: relative;
+    display: inline-block;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -12px;
+    width: 50px;
+    height: 3px;
+    background-color: var(--accent-color);
+}
+
+.lead {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text-color-dark);
+    margin-bottom: 25px;
+}
+
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+}
+
+/* 跨页面共用按钮与链接样式 */
+.btn-hero {
+    padding: 14px 35px;
+    border: 2px solid var(--white);
+    color: var(--white);
+    font-size: 1rem;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-hero:hover {
+    background: var(--white);
+    color: var(--primary-color);
+}
+
+.btn-hero.primary {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--primary-color);
+}
+
+.btn-hero.primary:hover {
+    background: #b38f30;
+    border-color: #b38f30;
+    color: var(--white);
+}
+
+.news-link {
+    font-size: 0.9rem;
+    color: var(--secondary-color);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+}
+
+.news-link .icon {
+    margin-left: 6px;
+    font-size: 0.85rem;
+    transition: transform 0.3s;
+}
+
+.news-link:hover .icon {
+    transform: translateX(4px);
+}
+
+/* 锚点定位偏移与滚动进场动画 */
+h2[id], h3[id], article[id], figure[id], div[id] {
+    scroll-margin-top: calc(var(--header-height) + 20px);
+}
+
+.animate-on-scroll,
+.animate-fade-in-left,
+.animate-fade-in-right {
+    opacity: 0;
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+
+.animate-on-scroll {
+    transform: translateY(30px);
+}
+
+.animate-fade-in-left {
+    transform: translateX(-30px);
+}
+
+.animate-fade-in-right {
+    transform: translateX(30px);
+}
+
+.animate-on-scroll.visible,
+.animate-fade-in-left.visible,
+.animate-fade-in-right.visible {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .animate-on-scroll,
+    .animate-fade-in-left,
+    .animate-fade-in-right {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* 无障碍与键盘焦点样式 (Accessibility) */
+.skip-link {
+    position: fixed;
+    top: -120px;
+    left: 16px;
+    z-index: 3000;
+    padding: 10px 18px;
+    background: var(--primary-color);
+    color: var(--white);
+    border: 2px solid var(--accent-color);
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    transition: top 0.18s ease;
+}
+
+.skip-link:focus {
+    top: 14px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* 响应式断点 */
+@media (max-width: 1024px) {
+    .container {
+        width: 95%;
+    }
+}
+
+@media (max-width: 768px) {
+    .btn-hero {
+        width: 100%;
+    }
+}

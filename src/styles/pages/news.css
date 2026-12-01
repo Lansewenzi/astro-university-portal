@@ -1,0 +1,112 @@
+/* =========================================
+   新闻中心列表与分页样式 (News List & Pagination)
+   ========================================= */
+
+.news-list-item {
+    display: flex;
+    padding-bottom: 30px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.news-list-date {
+    background: var(--light-bg);
+    width: 70px;
+    height: 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 4px;
+    margin-right: 25px;
+    flex-shrink: 0;
+    color: var(--primary-color);
+}
+
+.news-list-date .day {
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.news-list-date .month {
+    font-size: 0.8rem;
+    margin-top: 5px;
+}
+
+.page-content-body .news-list-content h2,
+.page-content-body .news-list-content h3 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+    padding-bottom: 0;
+    border-bottom: none;
+    color: var(--text-color-dark);
+}
+
+.news-list-content h2 a:hover,
+.news-list-content h3 a:hover {
+    color: var(--secondary-color);
+}
+
+.news-read-more {
+    margin-top: 6px;
+}
+
+.meta-info {
+    font-size: 0.85rem;
+    color: #999;
+    margin-bottom: 12px;
+}
+
+/* 分页器 */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+}
+
+.page-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    margin: 0 5px;
+    border-radius: 4px;
+    color: var(--text-color-dark);
+}
+
+.page-link:hover, .page-link.active {
+    background-color: var(--primary-color);
+    color: #fff;
+    border-color: var(--primary-color);
+}
+
+.page-link.disabled {
+    color: #ccc;
+    pointer-events: none;
+}
+
+/* 响应式断点 */
+@media (max-width: 768px) {
+    .news-list-item {
+        flex-direction: column;
+    }
+
+    .news-list-date {
+        flex-direction: row;
+        width: auto;
+        height: auto;
+        padding: 5px 10px;
+        background: transparent;
+        margin-bottom: 10px;
+        justify-content: flex-start;
+        align-items: baseline;
+    }
+
+    .news-list-date .day {
+        font-size: 1.2rem;
+        margin-right: 5px;
+    }
+}

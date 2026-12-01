@@ -1,0 +1,67 @@
+/* =========================================
+   404 页面样式 (Not Found Page)
+   ========================================= */
+
+.not-found-section {
+    padding: 90px 0;
+    text-align: center;
+    background-color: var(--light-bg);
+}
+
+.not-found-card {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--white);
+    padding: 56px 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.not-found-code {
+    font-family: var(--font-sans);
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent-color);
+    margin-bottom: 16px;
+}
+
+.not-found-card h1 {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 18px;
+}
+
+.not-found-desc {
+    color: var(--text-color-light);
+    margin-bottom: 10px;
+}
+
+.not-found-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.not-found-actions .btn-hero {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.not-found-actions .btn-hero:hover {
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.not-found-actions .btn-hero.primary {
+    border-color: var(--accent-color);
+}
+
+.not-found-actions .btn-hero.primary:hover {
+    background: #b38f30;
+    border-color: #b38f30;
+    color: var(--white);
+}
