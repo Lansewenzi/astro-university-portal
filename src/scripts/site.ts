@@ -259,7 +259,7 @@ function initApplyForm(): void {
 
     const year = new Date().getFullYear();
     const serial = Math.floor(1000 + Math.random() * 9000);
-    const appId = `BIT-${year}-${serial}`;
+    const appId = `GIT-${year}-${serial}`;
     const userEmail = emailInput ? emailInput.value.trim() : '';
 
     window.setTimeout(() => {

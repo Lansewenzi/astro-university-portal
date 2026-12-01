@@ -4,7 +4,7 @@ locale: "zh"
 category: "overseas"
 title: "副教授 / 系主任"
 college: "材料科学与工程学院"
-email: "yqli@boyatech.edu.cn"
+email: "yqli@gewutech.edu.cn"
 office: "材料实验楼 B座 312室"
 shortDesc: "材料科学专家，专注于纳米材料在新能源领域的应用研究。"
 researchAreas:
@@ -22,7 +22,7 @@ order: 2
 
 ## 教育与工作经历
 
-- **2020年 — 至今**：博雅科技学院 材料科学与工程学院 副教授、系主任
+- **2020年 — 至今**：格物科技学院 材料科学与工程学院 副教授、系主任
 - **2017年 — 2020年**：新加坡国立大学（NUS）材料科学与工程系 博士后研究员
 - **2012年 — 2017年**：帝国理工学院（Imperial College London）材料系 博士
 

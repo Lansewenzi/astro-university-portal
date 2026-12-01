@@ -92,7 +92,7 @@ function pruneUnusedBuildImages() {
   };
 }
 
-const siteUrl = process.env.SITE_URL || 'https://www.boyatech.edu.cn';
+const siteUrl = process.env.SITE_URL || 'https://www.gewutech.edu.cn';
 
 export default defineConfig({
   site: siteUrl,

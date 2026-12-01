@@ -5,13 +5,13 @@
 [![i18n](https://img.shields.io/badge/i18n-zh%20%2F%20en-success?style=flat-square)](#双语路由架构)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-> **博学慎思，雅正创新** —— 基于 Astro 6 构建的中英双语高校门户静态站点。
+> **格物致知，明德创新** —— 基于 Astro 6 构建的中英双语高校门户静态站点。
 
 ---
 
 ## 📖 项目简介
 
-**博雅科技学院（Boya Institute of Technology，BIT）官方网站**已从早期纯静态 HTML 模版平滑升级为 **Astro 6 纯静态站点架构（`output: 'static'`）**：
+**格物科技学院（Gewu Institute of Technology，GIT）官方网站**已从早期纯静态 HTML 模版平滑升级为 **Astro 6 纯静态站点架构（`output: 'static'`）**：
 
 - **编译期静态直出**：Header、Footer、导航高亮与多语言内容在构建时直接渲染进 HTML，彻底消除首屏布局偏移与运行时拼接闪烁。
 - **原生双语独立目录（`/` + `/en/`）**：基于 Astro 内置 `i18n` 路由策略，中文站位于根目录 `/`，英文站位于 `/en/`，并自动生成规范的 `canonical`、`hreflang`（`zh-CN` / `en` / `x-default`）、Open Graph / Twitter Card、`CollegeOrUniversity` JSON-LD 结构化数据、`sitemap-index.xml`、`robots.txt` 与双语 `404` 页面。

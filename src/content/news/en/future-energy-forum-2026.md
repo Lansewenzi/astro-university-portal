@@ -1,16 +1,16 @@
 ---
-title: "BIT Hosts the 2026 International Forum on Future Energy & Sustainability"
+title: "GIT Hosts the 2026 International Forum on Future Energy & Sustainability"
 locale: "en"
 category: "research"
 publishedAt: 2026-11-08
-excerpt: "Scholars from over ten countries convened at BIT to discuss clean-energy innovation toward carbon neutrality."
+excerpt: "Scholars from over ten countries convened at GIT to discuss clean-energy innovation toward carbon neutrality."
 author: "Office of Research / School of Materials Science"
 image: "../../../assets/images/news-energy-forum.jpg"
 imageAlt: "International academic forum"
 featured: true
 ---
 
-From November 6 to 8, Boya Institute of Technology hosted the **2026 International Forum on Future Energy & Sustainability**, bringing together nearly one hundred energy materials scientists and power-systems researchers from China, Germany, Singapore, Switzerland, and beyond.
+From November 6 to 8, Gewu Institute of Technology hosted the **2026 International Forum on Future Energy & Sustainability**, bringing together nearly one hundred energy materials scientists and power-systems researchers from China, Germany, Singapore, Switzerland, and beyond.
 
 ## Key Themes & Plenary Sessions
 
@@ -22,4 +22,4 @@ Centered on clean-energy conversion and high-safety grid storage toward carbon n
 
 ## Lab Tours & Global Partnerships
 
-Visiting scholars toured BIT's Key Laboratory of Advanced Energy Materials & Devices and signed three memoranda of understanding on visiting-scholar exchanges and joint clean-energy research grants.
+Visiting scholars toured GIT's Key Laboratory of Advanced Energy Materials & Devices and signed three memoranda of understanding on visiting-scholar exchanges and joint clean-energy research grants.

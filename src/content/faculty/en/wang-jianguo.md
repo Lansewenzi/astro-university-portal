@@ -4,7 +4,7 @@ locale: "en"
 category: "academician"
 title: "Honorary Chair Professor / CAE Academician"
 college: "School of Computer Science & Technology"
-email: "jgwang@boyatech.edu.cn"
+email: "jgwang@gewutech.edu.cn"
 office: "Academician Workstation, Room 201"
 shortDesc: "Member of the Chinese Academy of Engineering and pioneer in telecommunications."
 researchAreas:
@@ -18,11 +18,11 @@ order: 3
 
 ## Biography
 
-Prof. Wang Jianguo is a Member of the Chinese Academy of Engineering (CAE) and Honorary Chair Professor at Boya Institute of Technology. Renowned for his foundational work in broadband wireless systems and space-air-ground integrated networking, he has led multiple national major science and technology infrastructure programs.
+Prof. Wang Jianguo is a Member of the Chinese Academy of Engineering (CAE) and Honorary Chair Professor at Gewu Institute of Technology. Renowned for his foundational work in broadband wireless systems and space-air-ground integrated networking, he has led multiple national major science and technology infrastructure programs.
 
 ## Education & Academic Appointments
 
-- **2019 — Present**: Honorary Chair Professor, Boya Institute of Technology
+- **2019 — Present**: Honorary Chair Professor, Gewu Institute of Technology
 - **2015**: Elected Member, Chinese Academy of Engineering (Division of Information & Electronic Engineering)
 - **1998 — 2019**: Director & Chief Scientist, National Key Laboratory of Telecommunications
 - **1988 — 1993**: Ph.D. in Communications & Information Systems, Beijing University of Posts and Telecommunications

@@ -1,16 +1,16 @@
 ---
-title: "BIT AI Lab Achieves Breakthrough in Energy-Efficient Neural Network Algorithms"
+title: "GIT AI Lab Achieves Breakthrough in Energy-Efficient Neural Network Algorithms"
 locale: "en"
 category: "research"
 publishedAt: 2026-11-15
-excerpt: "Published in Nature Machine Intelligence, the study marks a major milestone for BIT in foundational AI research."
+excerpt: "Published in Nature Machine Intelligence, the study marks a major milestone for GIT in foundational AI research."
 author: "School of AI & Automation"
 image: "../../../assets/images/news-ai-lab.jpg"
 imageAlt: "Artificial intelligence neural networks"
 featured: true
 ---
 
-Researchers from the Intelligent Perception Lab at BIT's School of AI & Automation have achieved a major breakthrough in low-power neural network inference, publishing their full-length findings in *Nature Machine Intelligence*.
+Researchers from the Intelligent Perception Lab at GIT's School of AI & Automation have achieved a major breakthrough in low-power neural network inference, publishing their full-length findings in *Nature Machine Intelligence*.
 
 ## Background & Key Innovations
 

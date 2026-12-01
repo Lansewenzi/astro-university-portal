@@ -18,7 +18,7 @@ const CATEGORY_LABELS: Record<Locale, Record<NewsCategory, string>> = {
     research: '学术科研',
     campus: '校园生活',
     notice: '通知公告',
-    media: '媒体博雅',
+    media: '媒体格物',
   },
   en: {
     research: 'Research',

@@ -9,7 +9,7 @@ author: "Office of Admissions"
 
 Dear Prospective Students and Families,
 
-Boya Institute of Technology's online admissions portal for **Fall 2027** undergraduate and graduate enrollment is now open. We warmly welcome aspiring engineers, researchers, and innovators from around the world to apply.
+Gewu Institute of Technology's online admissions portal for **Fall 2027** undergraduate and graduate enrollment is now open. We warmly welcome aspiring engineers, researchers, and innovators from around the world to apply.
 
 ## Key Dates
 
@@ -21,4 +21,4 @@ Boya Institute of Technology's online admissions portal for **Fall 2027** underg
 
 1. Visit the **Apply Now** page in the main navigation bar to enter your personal details, degree level, and intended school.
 2. Include a focused Personal Statement (up to 500 characters) highlighting your academic background, engineering projects, and future goals.
-3. For admissions inquiries, call **+86 (10) 8888-1234** or email `zs@boyatech.edu.cn`.
+3. For admissions inquiries, call **+86 (10) 8888-1234** or email `zs@gewutech.edu.cn`.

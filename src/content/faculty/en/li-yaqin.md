@@ -4,7 +4,7 @@ locale: "en"
 category: "overseas"
 title: "Associate Professor / Department Chair"
 college: "School of Materials Science & Engineering"
-email: "yqli@boyatech.edu.cn"
+email: "yqli@gewutech.edu.cn"
 office: "Materials Lab Building B, Room 312"
 shortDesc: "Materials scientist focusing on nanomaterials for clean energy storage applications."
 researchAreas:
@@ -18,11 +18,11 @@ order: 2
 
 ## Biography
 
-Dr. Li Yaqin is Associate Professor and Chair of the Department of New Energy Materials at BIT's School of Materials Science & Engineering, and a recipient of provincial overseas young talent honors. Her research bridges nanoscale interface engineering and next-generation electrochemical energy storage.
+Dr. Li Yaqin is Associate Professor and Chair of the Department of New Energy Materials at GIT's School of Materials Science & Engineering, and a recipient of provincial overseas young talent honors. Her research bridges nanoscale interface engineering and next-generation electrochemical energy storage.
 
 ## Education & Academic Appointments
 
-- **2020 — Present**: Associate Professor & Department Chair, Boya Institute of Technology
+- **2020 — Present**: Associate Professor & Department Chair, Gewu Institute of Technology
 - **2017 — 2020**: Postdoctoral Research Fellow, Department of Materials Science & Engineering, National University of Singapore (NUS)
 - **2012 — 2017**: Ph.D. in Materials Science, Imperial College London
 

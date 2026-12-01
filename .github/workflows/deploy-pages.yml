@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       site_url:
-        description: Optional canonical site URL (defaults to vars.SITE_URL or https://www.boyatech.edu.cn)
+        description: Optional canonical site URL (defaults to vars.SITE_URL or https://www.gewutech.edu.cn)
         required: false
         type: string
 
@@ -40,7 +40,7 @@ jobs:
 
       - name: Build static site
         env:
-          SITE_URL: ${{ inputs.site_url || vars.SITE_URL || 'https://www.boyatech.edu.cn' }}
+          SITE_URL: ${{ inputs.site_url || vars.SITE_URL || 'https://www.gewutech.edu.cn' }}
         run: npm run build
 
       - name: Verify built output invariants
