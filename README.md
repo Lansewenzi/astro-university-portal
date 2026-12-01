@@ -35,8 +35,7 @@ astro-university-portal/
 ├── public/
 │   ├── apple-touch-icon.png     # iOS 主屏校徽图标 (180x180)
 │   ├── favicon.ico              # 兼容旧浏览器的 ICO 校徽图标
-│   ├── favicon.svg              # 学院 SVG 校徽图标
-│   └── robots.txt               # 搜索引擎爬虫与 Sitemap 索引声明
+│   └── favicon.svg              # 学院 SVG 校徽图标
 ├── src/
 │   ├── assets/
 │   │   └── images/              # 本地校园、师资、横幅与新闻图片（经 astro:assets 优化）
@@ -66,7 +65,7 @@ astro-university-portal/
 │   │   ├── Icon.astro           # 按需内联 SVG 图标组件
 │   │   ├── PageBanner.astro     # 子页横幅与面包屑组件
 │   │   └── pages/               # 共享双语页面（含 NotFoundPage.astro）、新闻与导师详情视图组件
-│   ├── pages/                   # 中文站路由 (含 /news/page/[page]/、/news/category/...、详情页与 404.astro)
+│   ├── pages/                   # 中文站路由 (含 /news/page/[page]/、/news/category/...、详情页、robots.txt.ts 与 404.astro)
 │   │   └── en/                  # 英文站路由 (含 /en/news/page/[page]/、/en/news/category/...、详情页与 404.astro)
 │   ├── scripts/
 │   │   └── site.ts              # 移动端抽屉焦点陷阱、滚动动画、ScrollSpy、师资筛选与表单校验
@@ -132,7 +131,7 @@ npm run preview
 ### 静态部署与 CI/CD 自动化
 - 执行 `npm run build` 后，可直接将生成的 `dist/` 目录部署至 Nginx、Caddy、阿里云 OSS、Cloudflare Pages、Netlify 或 GitHub Pages。
 - **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动运行 `npm ci` -> `npm run verify` 并上传构建产物。
-- **GitHub Pages 一键发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，可通过 Actions 手动触发部署；支持通过仓库变量或触发输入 `SITE_URL` 覆盖正式域名。
+- **GitHub Pages 一键发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，可通过 Actions 手动触发部署；默认自动适配仓库 Pages 地址与子路径（如 `/astro-university-portal`），也支持通过 `SITE_URL` / `BASE_PATH` 覆盖正式域名或挂载路径。
 
 ---
 
@@ -148,7 +147,7 @@ npm run preview
 | **招生计划与实验室** | `src/data/admissions.ts`<br>`src/data/research.ts` | 增删表格行、研究方向卡片与实验室条目 |
 | **替换演示图片** | `src/assets/images/` | 同名覆盖原图即可自动重新优化为 WebP，无需改代码 |
 | **品牌配色与样式** | `src/styles/base.css` 及 `src/styles/` | 在 `base.css` 顶部 `:root` 调整主题色与字体栈变量 |
-| **更换正式域名** | `astro.config.mjs`、`public/robots.txt` | 或构建时通过环境变量 `SITE_URL` 指定正式域名 |
+| **更换正式域名 / 子路径** | `astro.config.mjs`、`src/pages/robots.txt.ts` | 或构建时通过环境变量 `SITE_URL`、`BASE_PATH` 指定正式域名与挂载子路径 |
 
 ### 新增新闻 / 导师简明步骤
 1. 将配图或头像放入 `src/assets/images/`。

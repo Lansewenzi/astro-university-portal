@@ -92,10 +92,27 @@ function pruneUnusedBuildImages() {
   };
 }
 
-const siteUrl = process.env.SITE_URL || 'https://www.gewutech.edu.cn';
+/**
+ * Normalizes a base path to `'/'` or `'/segment'`.
+ * @param {string | undefined} rawBase
+ * @returns {string}
+ */
+function normalizeBasePath(rawBase) {
+  const trimmed = (rawBase ?? '').trim().replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}` : '/';
+}
+
+const rawSiteUrl = (process.env.SITE_URL || 'https://www.gewutech.edu.cn').trim();
+const parsedSiteUrl = new URL(rawSiteUrl);
+const siteOrigin = parsedSiteUrl.origin;
+const rawEnvBase = (process.env.BASE_PATH ?? '').trim();
+const basePath = rawEnvBase
+  ? normalizeBasePath(rawEnvBase)
+  : normalizeBasePath(parsedSiteUrl.pathname);
 
 export default defineConfig({
-  site: siteUrl,
+  site: siteOrigin,
+  base: basePath,
   output: 'static',
   i18n: {
     defaultLocale: 'zh',

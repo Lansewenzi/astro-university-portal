@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAlternateLocale, getHtmlLang, localePath, type Locale, type PageSlug } from '../../i18n/config';
+import { getAlternateLocale, getBasePrefix, getHtmlLang, localePath, type Locale, type PageSlug } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import '../../styles/pages/not-found.css';
 
@@ -30,6 +30,7 @@ const navSlugs: Array<{
 
 const enShell = enUi
   ? {
+      basePrefix: getBasePrefix(),
       title: enUi.notFound.title,
       skipToMain: enUi.nav.skipToMain,
       menuToggleAria: enUi.nav.menuToggleAria,
@@ -142,7 +143,14 @@ const enShell = enUi
     enShell && (
       <script is:inline define:vars={{ enShell }}>
         (() => {
-          if (!/^\/en(\/|$)/.test(window.location.pathname)) return;
+          let pathname = window.location.pathname;
+          if (enShell.basePrefix) {
+            if (pathname !== enShell.basePrefix && !pathname.startsWith(`${enShell.basePrefix}/`)) {
+              return;
+            }
+            pathname = pathname.slice(enShell.basePrefix.length) || '/';
+          }
+          if (!/^\/en(\/|$)/.test(pathname)) return;
 
           document.documentElement.lang = 'en';
           document.title = enShell.title;

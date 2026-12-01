@@ -95,6 +95,8 @@ function initMobileMenu(): void {
 }
 
 function initScrollAnimations(): void {
+  document.documentElement.dataset.revealReady = '1';
+
   const animatedElements = document.querySelectorAll<HTMLElement>(
     '.animate-on-scroll, .animate-fade-in-left, .animate-fade-in-right'
   );
@@ -117,7 +119,13 @@ function initScrollAnimations(): void {
     { threshold: 0.1 }
   );
 
-  animatedElements.forEach(el => scrollObserver.observe(el));
+  animatedElements.forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      el.classList.add('visible');
+    } else {
+      scrollObserver.observe(el);
+    }
+  });
 }
 
 function initFacultyPage(): void {
@@ -211,15 +219,27 @@ function initFacultyPage(): void {
   applyFilter();
 }
 
+function getBasePrefix(): string {
+  const trimmed = (import.meta.env.BASE_URL ?? '/').replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}` : '';
+}
+
 function initLegacyNewsQueryRedirect(): void {
-  const pathMatch = window.location.pathname.match(/^(\/en)?\/news\/?$/);
+  const basePrefix = getBasePrefix();
+  let pathname = window.location.pathname;
+  if (basePrefix) {
+    if (pathname !== basePrefix && !pathname.startsWith(`${basePrefix}/`)) return;
+    pathname = pathname.slice(basePrefix.length) || '/';
+  }
+
+  const pathMatch = pathname.match(/^(\/en)?\/news\/?$/);
   if (!pathMatch) return;
 
   const category = new URLSearchParams(window.location.search).get('category')?.toLowerCase();
   if (!category || !['research', 'campus', 'notice', 'media'].includes(category)) return;
 
   const prefix = pathMatch[1] ?? '';
-  window.location.replace(`${prefix}/news/category/${category}/`);
+  window.location.replace(`${basePrefix}${prefix}/news/category/${category}/`);
 }
 
 function initApplyForm(): void {
@@ -296,8 +316,32 @@ function initSidebarScrollSpy(): void {
 
   const setActive = (activeId: string) => {
     entries.forEach(entry => {
-      entry.link.classList.toggle('active', entry.id === activeId);
+      const isActive = entry.id === activeId;
+      entry.link.classList.toggle('active', isActive);
+      if (isActive) {
+        entry.link.setAttribute('aria-current', 'location');
+      } else {
+        entry.link.removeAttribute('aria-current');
+      }
     });
+  };
+
+  let lockedId: string | null = null;
+  let lockTimer: number | null = null;
+
+  const clearLock = () => {
+    lockedId = null;
+    if (lockTimer !== null) {
+      window.clearTimeout(lockTimer);
+      lockTimer = null;
+    }
+  };
+
+  const lockActive = (id: string) => {
+    clearLock();
+    lockedId = id;
+    setActive(id);
+    lockTimer = window.setTimeout(clearLock, 800);
   };
 
   const getHeaderOffset = () => {
@@ -306,9 +350,13 @@ function initSidebarScrollSpy(): void {
   };
 
   const updateActiveOnScroll = () => {
-    const atBottom =
-      window.innerHeight + Math.ceil(window.scrollY) >=
-      document.documentElement.scrollHeight - 2;
+    if (lockedId !== null) return;
+
+    const maxScrollY = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const atBottom = maxScrollY > 2 && Math.ceil(window.scrollY) >= maxScrollY - 2;
     if (atBottom) {
       setActive(entries[entries.length - 1].id);
       return;
@@ -327,28 +375,39 @@ function initSidebarScrollSpy(): void {
   };
 
   let ticking = false;
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        updateActiveOnScroll();
-        ticking = false;
-      });
-    },
-    { passive: true }
-  );
+  const scheduleUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(() => {
+      updateActiveOnScroll();
+      ticking = false;
+    });
+  };
+
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate, { passive: true });
+  window.addEventListener('wheel', clearLock, { passive: true });
+  window.addEventListener('touchstart', clearLock, { passive: true });
+  if ('onscrollend' in window) {
+    window.addEventListener('scrollend', clearLock, { passive: true });
+  }
+
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash ? window.location.hash.slice(1) : '';
+    if (hash && entries.some(entry => entry.id === hash)) {
+      lockActive(hash);
+    }
+  });
 
   entries.forEach(entry => {
     entry.link.addEventListener('click', () => {
-      setActive(entry.id);
+      lockActive(entry.id);
     });
   });
 
   const initialHash = window.location.hash ? window.location.hash.slice(1) : '';
   if (initialHash && entries.some(entry => entry.id === initialHash)) {
-    setActive(initialHash);
+    lockActive(initialHash);
   } else {
     updateActiveOnScroll();
   }

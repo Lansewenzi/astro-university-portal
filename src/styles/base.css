@@ -160,28 +160,28 @@ h2[id], h3[id], article[id], figure[id], div[id] {
     scroll-margin-top: calc(var(--header-height) + 20px);
 }
 
-.animate-on-scroll,
-.animate-fade-in-left,
-.animate-fade-in-right {
+html.js-reveal .animate-on-scroll,
+html.js-reveal .animate-fade-in-left,
+html.js-reveal .animate-fade-in-right {
     opacity: 0;
     transition: opacity 0.7s ease-out, transform 0.7s ease-out;
 }
 
-.animate-on-scroll {
+html.js-reveal .animate-on-scroll {
     transform: translateY(30px);
 }
 
-.animate-fade-in-left {
+html.js-reveal .animate-fade-in-left {
     transform: translateX(-30px);
 }
 
-.animate-fade-in-right {
+html.js-reveal .animate-fade-in-right {
     transform: translateX(30px);
 }
 
-.animate-on-scroll.visible,
-.animate-fade-in-left.visible,
-.animate-fade-in-right.visible {
+html.js-reveal .animate-on-scroll.visible,
+html.js-reveal .animate-fade-in-left.visible,
+html.js-reveal .animate-fade-in-right.visible {
     opacity: 1;
     transform: translate(0, 0);
 }
@@ -192,7 +192,10 @@ h2[id], h3[id], article[id], figure[id], div[id] {
     }
     .animate-on-scroll,
     .animate-fade-in-left,
-    .animate-fade-in-right {
+    .animate-fade-in-right,
+    html.js-reveal .animate-on-scroll,
+    html.js-reveal .animate-fade-in-left,
+    html.js-reveal .animate-fade-in-right {
         opacity: 1;
         transform: none;
         transition: none;

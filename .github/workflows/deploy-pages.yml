@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       site_url:
-        description: Optional canonical site URL (defaults to vars.SITE_URL or https://www.gewutech.edu.cn)
+        description: Optional canonical site URL (defaults to Pages origin or https://www.gewutech.edu.cn)
+        required: false
+        type: string
+      base_path:
+        description: Optional deployment base path (defaults to Pages base_path or /)
         required: false
         type: string
 
@@ -35,19 +39,53 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Resolve deployment URL and base path
+        shell: bash
+        env:
+          INPUT_SITE_URL: ${{ inputs.site_url }}
+          VAR_SITE_URL: ${{ vars.SITE_URL }}
+          INPUT_BASE_PATH: ${{ inputs.base_path }}
+          VAR_BASE_PATH: ${{ vars.BASE_PATH }}
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          if [ -n "$INPUT_SITE_URL" ]; then
+            SITE_URL="$INPUT_SITE_URL"
+          elif [ -n "$VAR_SITE_URL" ]; then
+            SITE_URL="$VAR_SITE_URL"
+          elif [ -n "$PAGES_ORIGIN" ]; then
+            SITE_URL="$PAGES_ORIGIN"
+          else
+            SITE_URL="https://www.gewutech.edu.cn"
+          fi
+
+          if [ -n "$INPUT_BASE_PATH" ]; then
+            BASE_PATH="$INPUT_BASE_PATH"
+          elif [ -n "$VAR_BASE_PATH" ]; then
+            BASE_PATH="$VAR_BASE_PATH"
+          elif [ -z "$INPUT_SITE_URL" ] && [ -z "$VAR_SITE_URL" ] && [ -n "$PAGES_BASE_PATH" ]; then
+            BASE_PATH="$PAGES_BASE_PATH"
+          else
+            BASE_PATH=""
+          fi
+
+          {
+            echo "SITE_URL=$SITE_URL"
+            echo "BASE_PATH=$BASE_PATH"
+          } >> "$GITHUB_ENV"
+
       - name: Run Astro & TypeScript checks
         run: npm run check
 
       - name: Build static site
-        env:
-          SITE_URL: ${{ inputs.site_url || vars.SITE_URL || 'https://www.gewutech.edu.cn' }}
         run: npm run build
 
       - name: Verify built output invariants
         run: npm run verify:dist
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

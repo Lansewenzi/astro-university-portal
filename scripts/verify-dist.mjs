@@ -28,6 +28,25 @@ const BANNED_THIRD_PARTY_ORIGINS = [
 ];
 
 /**
+ * Normalizes a base path to `'/'` or `'/segment'`.
+ * @param {string | undefined} rawBase
+ * @returns {string}
+ */
+function normalizeBasePath(rawBase) {
+  const trimmed = (rawBase ?? '').trim().replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}` : '/';
+}
+
+const rawSiteUrl = (process.env.SITE_URL || 'https://www.gewutech.edu.cn').trim();
+const parsedSiteUrl = new URL(rawSiteUrl);
+const siteOrigin = parsedSiteUrl.origin;
+const rawEnvBase = (process.env.BASE_PATH ?? '').trim();
+const basePath = rawEnvBase
+  ? normalizeBasePath(rawEnvBase)
+  : normalizeBasePath(parsedSiteUrl.pathname);
+const basePrefix = basePath === '/' ? '' : basePath;
+
+/**
  * Recursively collects full file paths under `dirPath`.
  * @param {string} dirPath
  * @returns {Promise<string[]>}
@@ -188,17 +207,26 @@ async function main() {
       const [pathWithoutQueryAndHash, hashFragment] = rawHref.split('#', 2);
       const cleanPath = pathWithoutQueryAndHash.split('?')[0];
 
-      if (
-        cleanPath.startsWith('/_astro/') ||
-        cleanPath === '/favicon.ico' ||
-        cleanPath === '/favicon.svg' ||
-        cleanPath === '/apple-touch-icon.png'
-      ) {
-        continue;
-      }
-
+      let distPath = cleanPath;
       if (cleanPath.startsWith('/')) {
-        assert(validPaths.has(cleanPath), `${relPath} has broken internal link: ${rawHref}`);
+        if (basePrefix) {
+          assert(
+            cleanPath === basePrefix || cleanPath.startsWith(`${basePrefix}/`),
+            `${relPath} has root-relative link missing base prefix (${basePrefix}): ${rawHref}`
+          );
+          distPath = cleanPath.slice(basePrefix.length) || '/';
+        }
+
+        if (
+          distPath.startsWith('/_astro/') ||
+          distPath === '/favicon.ico' ||
+          distPath === '/favicon.svg' ||
+          distPath === '/apple-touch-icon.png'
+        ) {
+          continue;
+        }
+
+        assert(validPaths.has(distPath), `${relPath} has broken internal link: ${rawHref}`);
       }
 
       if (hashFragment) {
@@ -206,7 +234,7 @@ async function main() {
           cleanPath === ''
             ? relPath
             : cleanPath.startsWith('/')
-              ? cleanPath
+              ? distPath
               : `${baseDir}${cleanPath}`;
         const targetIds = idsByPath.get(targetKey);
         assert(
@@ -217,7 +245,14 @@ async function main() {
     }
   }
 
-  // 3. Sitemap integrity
+  // 3. Robots & Sitemap integrity
+  const robotsTxt = await readFile(path.join(distDir, 'robots.txt'), 'utf8');
+  const expectedSitemapLine = `Sitemap: ${siteOrigin}${basePrefix}/sitemap-index.xml`;
+  assert(
+    robotsTxt.includes(expectedSitemapLine),
+    `dist/robots.txt is missing expected Sitemap directive: ${expectedSitemapLine}`
+  );
+
   const sitemapXml = await readFile(path.join(distDir, 'sitemap-0.xml'), 'utf8');
   assert(!sitemapXml.includes('/404'), 'dist/sitemap-0.xml must exclude /404 routes.');
   const sitemapLocCount = Array.from(sitemapXml.matchAll(/<loc>/g)).length;

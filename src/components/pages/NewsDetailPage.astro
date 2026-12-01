@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
 import bannerNewsImg from '../../assets/images/banner-news.jpg';
-import { getHtmlLang, localePath, type Locale } from '../../i18n/config';
+import { getHtmlLang, localePath, withBase, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import {
   formatNewsDate,
@@ -67,7 +67,7 @@ const articleJsonLd = {
   publisher: {
     '@type': 'CollegeOrUniversity',
     name: t.brand.name,
-    url: Astro.site ? Astro.site.toString() : undefined,
+    url: Astro.site ? new URL(withBase(''), Astro.site).toString() : undefined,
   },
 };
 ---

@@ -14,6 +14,20 @@ export type PageSlug =
 export const DEFAULT_LOCALE: Locale = 'zh';
 export const SUPPORTED_LOCALES: readonly Locale[] = ['zh', 'en'];
 
+export function getBasePath(): string {
+  const trimmed = (import.meta.env.BASE_URL ?? '/').replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}/` : '/';
+}
+
+export function getBasePrefix(): string {
+  const trimmed = (import.meta.env.BASE_URL ?? '/').replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}` : '';
+}
+
+export function withBase(path: string): string {
+  return `${getBasePath()}${path.replace(/^\/+/, '')}`;
+}
+
 export function getHtmlLang(locale: Locale): string {
   return locale === 'en' ? 'en' : 'zh-CN';
 }

@@ -6,7 +6,7 @@ import '../styles/base.css';
 import '../styles/layout.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getHtmlLang, localePath, type Locale, type PageSlug } from '../i18n/config';
+import { getHtmlLang, localePath, withBase, type Locale, type PageSlug } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 import { getOptimizedBanner } from '../lib/banner';
 
@@ -128,9 +128,25 @@ const jsonLd = customJsonLd ?? orgJsonLd;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script is:inline>
+      (() => {
+        if (
+          'IntersectionObserver' in window &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          const root = document.documentElement;
+          root.classList.add('js-reveal');
+          window.setTimeout(() => {
+            if (root.dataset.revealReady !== '1') {
+              root.classList.remove('js-reveal');
+            }
+          }, 2500);
+        }
+      })();
+    </script>
+    <link rel="icon" href={withBase('favicon.ico')} sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('apple-touch-icon.png')} />
     {
       resolvedPreloadImageUrl && (
         <link
