@@ -5,7 +5,7 @@ category: "research"
 publishedAt: 2026-11-08
 excerpt: "来自全球十余个国家的专家学者齐聚博雅，共同探讨碳中和背景下的能源技术革新路径。"
 author: "科研处 / 材料科学与工程学院"
-image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+image: "../../../assets/images/news-energy-forum.jpg"
 imageAlt: "2026未来能源与可持续发展国际论坛现场"
 featured: true
 ---

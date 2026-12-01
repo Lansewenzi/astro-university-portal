@@ -1,4 +1,9 @@
+import type { ImageMetadata } from 'astro';
 import type { Locale } from '../i18n/config';
+import facultyZhangImg from '../assets/images/faculty-zhang.jpg';
+import facultyLiImg from '../assets/images/faculty-li.jpg';
+import facultyWangImg from '../assets/images/faculty-wang.jpg';
+import facultyZhaoImg from '../assets/images/faculty-zhao.jpg';
 
 export type FacultyCategory = 'academician' | 'distinguished' | 'overseas';
 
@@ -13,7 +18,7 @@ export interface FacultyLocalizedContent {
 export interface FacultyMember {
   id: string;
   category: FacultyCategory;
-  image: string;
+  image: ImageMetadata;
   email: string;
   zh: FacultyLocalizedContent;
   en: FacultyLocalizedContent;
@@ -23,8 +28,7 @@ export const facultyList: FacultyMember[] = [
   {
     id: 'zhang-wenyuan',
     category: 'distinguished',
-    image:
-      'https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60',
+    image: facultyZhangImg,
     email: 'wyzhang@boyatech.edu.cn',
     zh: {
       name: '张文远 博士',
@@ -44,8 +48,7 @@ export const facultyList: FacultyMember[] = [
   {
     id: 'li-yaqin',
     category: 'overseas',
-    image:
-      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60',
+    image: facultyLiImg,
     email: 'yqli@boyatech.edu.cn',
     zh: {
       name: '李雅琴 博士',
@@ -65,8 +68,7 @@ export const facultyList: FacultyMember[] = [
   {
     id: 'wang-jianguo',
     category: 'academician',
-    image:
-      'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60',
+    image: facultyWangImg,
     email: 'jgwang@boyatech.edu.cn',
     zh: {
       name: '王建国 院士',
@@ -86,8 +88,7 @@ export const facultyList: FacultyMember[] = [
   {
     id: 'zhao-bo',
     category: 'overseas',
-    image:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60',
+    image: facultyZhaoImg,
     email: 'bzhao@boyatech.edu.cn',
     zh: {
       name: '赵博 博士',

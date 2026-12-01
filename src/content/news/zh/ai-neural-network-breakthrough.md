@@ -5,7 +5,7 @@ category: "research"
 publishedAt: 2026-11-15
 excerpt: "该成果已在国际顶级期刊《Nature Machine Intelligence》发表，标志着我院在AI基础研究领域迈上新台阶。"
 author: "人工智能与自动化学院"
-image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+image: "../../../assets/images/news-ai-lab.jpg"
 imageAlt: "人工智能神经网络研究视觉图"
 featured: true
 ---

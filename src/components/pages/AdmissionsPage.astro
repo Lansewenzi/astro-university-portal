@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBanner from '../PageBanner.astro';
+import bannerAdmissionsImg from '../../assets/images/banner-admissions.jpg';
 import { localePath, type Locale, type PageSlug } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import { admissionPrograms, employmentHighlights } from '../../data/admissions';
@@ -12,8 +13,6 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const highlights = employmentHighlights[locale];
-const BANNER_IMAGE =
-  'https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -21,11 +20,11 @@ const BANNER_IMAGE =
   currentSlug="admissions"
   title={t.admissions.title}
   description={t.admissions.description}
-  ogImage={BANNER_IMAGE}
+  ogImage={bannerAdmissionsImg}
 >
   <PageBanner
     title={t.admissions.bannerTitle}
-    bannerImage={BANNER_IMAGE}
+    bannerImage={bannerAdmissionsImg}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.admissions.breadcrumbCurrent },

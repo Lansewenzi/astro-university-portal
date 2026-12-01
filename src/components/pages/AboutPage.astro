@@ -1,7 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
+import bannerAboutImg from '../../assets/images/banner-about.jpg';
+import campusLibraryImg from '../../assets/images/campus-library.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 
@@ -11,8 +14,6 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
-const BANNER_IMAGE =
-  'https://images.unsplash.com/photo-1497864149936-d3163f0c0f4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -20,11 +21,11 @@ const BANNER_IMAGE =
   currentSlug="about"
   title={t.about.title}
   description={t.about.description}
-  ogImage={BANNER_IMAGE}
+  ogImage={bannerAboutImg}
 >
   <PageBanner
     title={t.about.bannerTitle}
-    bannerImage={BANNER_IMAGE}
+    bannerImage={bannerAboutImg}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.about.breadcrumbCurrent },
@@ -46,8 +47,11 @@ const BANNER_IMAGE =
           <p>{t.about.facultyBody}</p>
 
           <figure class="content-image" id="campus">
-            <img
-              src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80"
+            <Image
+              src={campusLibraryImg}
+              width={1000}
+              format="webp"
+              quality={82}
               alt={t.about.campusAlt}
               loading="lazy"
             />

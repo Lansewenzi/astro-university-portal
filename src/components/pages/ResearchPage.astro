@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
+import bannerResearchImg from '../../assets/images/banner-research.jpg';
 import { localePath, type Locale, type PageSlug } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import { keyLabs, researchAreas } from '../../data/research';
@@ -13,8 +14,6 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const labs = keyLabs[locale];
-const BANNER_IMAGE =
-  'https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -22,11 +21,11 @@ const BANNER_IMAGE =
   currentSlug="research"
   title={t.research.title}
   description={t.research.description}
-  ogImage={BANNER_IMAGE}
+  ogImage={bannerResearchImg}
 >
   <PageBanner
     title={t.research.bannerTitle}
-    bannerImage={BANNER_IMAGE}
+    bannerImage={bannerResearchImg}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.research.breadcrumbCurrent },

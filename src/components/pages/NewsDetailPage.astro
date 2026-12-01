@@ -1,8 +1,10 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
+import bannerNewsImg from '../../assets/images/banner-news.jpg';
 import { getHtmlLang, localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import {
@@ -32,9 +34,17 @@ const enPath = getNewsUrl('en', slug);
 const currentPath = locale === 'en' ? enPath : zhPath;
 const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site).toString() : currentPath;
 
-const NEWS_BANNER_IMAGE =
-  'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
-const coverImage = entry.data.image ?? NEWS_BANNER_IMAGE;
+const coverImage = entry.data.image ?? bannerNewsImg;
+const optimizedSchemaImage = await getImage({
+  src: coverImage,
+  width: 1200,
+  format: 'jpeg',
+  quality: 80,
+});
+const schemaImageUrl = Astro.site
+  ? new URL(optimizedSchemaImage.src, Astro.site).toString()
+  : optimizedSchemaImage.src;
+
 const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
 const categoryLabel = getCategoryLabel(entry.data.category, locale);
 
@@ -47,7 +57,7 @@ const articleJsonLd = {
   articleSection: categoryLabel,
   inLanguage: getHtmlLang(locale),
   mainEntityOfPage: canonicalUrl,
-  image: [coverImage],
+  image: [schemaImageUrl],
   author: {
     '@type': 'Organization',
     name: entry.data.author,
@@ -77,7 +87,7 @@ const articleJsonLd = {
   <PageBanner
     title={t.news.bannerTitle}
     headingTag="p"
-    bannerImage={NEWS_BANNER_IMAGE}
+    bannerImage={bannerNewsImg}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.news.breadcrumbCurrent, href: localePath(locale, 'news') },
@@ -105,8 +115,11 @@ const articleJsonLd = {
             {
               entry.data.image && (
                 <figure class="article-cover">
-                  <img
+                  <Image
                     src={entry.data.image}
+                    width={960}
+                    format="webp"
+                    quality={82}
                     alt={entry.data.imageAlt || entry.data.title}
                   />
                 </figure>

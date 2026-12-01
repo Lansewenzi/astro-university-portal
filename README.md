@@ -15,7 +15,7 @@
 
 - **编译期静态直出**：Header、Footer、导航高亮与多语言内容在构建时直接渲染进 HTML，彻底消除首屏布局偏移与运行时拼接闪烁。
 - **原生双语独立目录（`/` + `/en/`）**：基于 Astro 内置 `i18n` 路由策略，中文站位于根目录 `/`，英文站位于 `/en/`，并自动生成规范的 `canonical`、`hreflang`（`zh-CN` / `en` / `x-default`）、Open Graph / Twitter Card、`CollegeOrUniversity` JSON-LD 结构化数据、`sitemap-index.xml`、`robots.txt` 与双语 `404` 页面。
-- **零外部字体与按需内联 SVG**：全站图标采用按需内联 SVG 组件（`Icon.astro`）及 SVG 校徽 Favicon，彻底移除第三方字体 CSS CDN 与整包字体文件请求。
+- **零外部字体、零外链图片与按需内联 SVG**：全站图标采用按需内联 SVG 组件（`Icon.astro`）及 SVG 校徽 Favicon；所有校园、师资与新闻图片均本地存放于 `src/assets/images/` 并经由 `astro:assets` 在构建期转为 WebP/JPEG，实现 100% 离线可用与零外部资源请求。
 
 ---
 
@@ -30,6 +30,8 @@ school_html/
 │   ├── favicon.svg              # 学院 SVG 校徽图标
 │   └── robots.txt               # 搜索引擎爬虫与 Sitemap 索引声明
 ├── src/
+│   ├── assets/
+│   │   └── images/              # 本地校园、师资、横幅与新闻图片（经 astro:assets 优化）
 │   ├── content.config.ts        # Astro 6 Content Collections Schema (news)
 │   ├── content/
 │   │   └── news/

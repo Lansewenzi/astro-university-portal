@@ -5,7 +5,7 @@ category: "media"
 publishedAt: 2026-11-01
 excerpt: "双方将在5G应用、云计算人才培养等方面展开深度合作，探索产教融合新模式。"
 author: "党委宣传部 / 校企合作办公室"
-image: "https://images.unsplash.com/photo-1564981797816-1043664bf78d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+image: "../../../assets/images/news-huawei-coop.jpg"
 imageAlt: "校企战略合作签约现场"
 featured: true
 ---

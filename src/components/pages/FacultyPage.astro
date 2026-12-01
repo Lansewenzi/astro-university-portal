@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
+import bannerFacultyImg from '../../assets/images/banner-faculty.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import { facultyList, getFacultyItem } from '../../data/faculty';
@@ -12,8 +14,6 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
-const BANNER_IMAGE =
-  'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -21,11 +21,11 @@ const BANNER_IMAGE =
   currentSlug="faculty"
   title={t.faculty.title}
   description={t.faculty.description}
-  ogImage={BANNER_IMAGE}
+  ogImage={bannerFacultyImg}
 >
   <PageBanner
     title={t.faculty.bannerTitle}
-    bannerImage={BANNER_IMAGE}
+    bannerImage={bannerFacultyImg}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.faculty.breadcrumbCurrent },
@@ -54,7 +54,14 @@ const BANNER_IMAGE =
                     data-bio={info.bio}
                   >
                     <div class="faculty-img">
-                      <img src={member.image} alt={info.name} loading="lazy" />
+                      <Image
+                        src={member.image}
+                        width={400}
+                        format="webp"
+                        quality={80}
+                        alt={info.name}
+                        loading="lazy"
+                      />
                     </div>
                     <div class="faculty-info">
                       <h4>{info.name}</h4>

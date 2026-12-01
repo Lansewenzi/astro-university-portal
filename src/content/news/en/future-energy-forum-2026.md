@@ -5,7 +5,7 @@ category: "research"
 publishedAt: 2026-11-08
 excerpt: "Scholars from over ten countries convened at BIT to discuss clean-energy innovation toward carbon neutrality."
 author: "Office of Research / School of Materials Science"
-image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+image: "../../../assets/images/news-energy-forum.jpg"
 imageAlt: "International academic forum"
 featured: true
 ---

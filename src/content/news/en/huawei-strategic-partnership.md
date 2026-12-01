@@ -5,7 +5,7 @@ category: "media"
 publishedAt: 2026-11-01
 excerpt: "Both sides will deepen collaboration on 5G applications and cloud engineering talent cultivation."
 author: "Office of Communications & Industry Partnerships"
-image: "https://images.unsplash.com/photo-1564981797816-1043664bf78d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+image: "../../../assets/images/news-huawei-coop.jpg"
 imageAlt: "University-industry partnership"
 featured: true
 ---

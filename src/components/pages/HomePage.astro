@@ -1,6 +1,9 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
+import heroCampusImg from '../../assets/images/hero-campus.jpg';
+import deanWelcomeImg from '../../assets/images/dean-welcome.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import { formatNewsDate, getFeaturedNews, getNewsSlug, getNewsUrl } from '../../lib/news';
@@ -12,8 +15,12 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const featuredNews = await getFeaturedNews(locale, 3);
-const HERO_OG_IMAGE =
-  'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
+const optimizedHero = await getImage({
+  src: heroCampusImg,
+  width: 1600,
+  format: 'webp',
+  quality: 80,
+});
 ---
 
 <BaseLayout
@@ -21,10 +28,10 @@ const HERO_OG_IMAGE =
   currentSlug=""
   title={t.home.title}
   description={t.home.description}
-  ogImage={HERO_OG_IMAGE}
+  ogImage={heroCampusImg}
 >
   <main>
-    <section class="hero">
+    <section class="hero" style={`background-image: url('${optimizedHero.src}');`}>
       <div class="hero-overlay"></div>
       <div class="hero-content">
         <h1>{t.home.heroTitle}</h1>
@@ -52,8 +59,11 @@ const HERO_OG_IMAGE =
             <div class="title-role">{t.home.deanRole}</div>
           </div>
           <div class="welcome-img-box animate-fade-in-right">
-            <img
-              src="https://images.unsplash.com/photo-1557425955-df376b5903c8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80"
+            <Image
+              src={deanWelcomeImg}
+              width={900}
+              format="webp"
+              quality={82}
               alt={t.home.deanImgAlt}
               class="welcome-img"
               loading="lazy"
@@ -95,14 +105,19 @@ const HERO_OG_IMAGE =
               const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
               return (
                 <div class="news-card">
-                  <div class="news-img-wrapper">
-                    <img
-                      src={entry.data.image}
-                      alt={entry.data.imageAlt || entry.data.title}
-                      class="news-img"
-                      loading="lazy"
-                    />
-                  </div>
+                  {entry.data.image && (
+                    <div class="news-img-wrapper">
+                      <Image
+                        src={entry.data.image}
+                        width={640}
+                        format="webp"
+                        quality={80}
+                        alt={entry.data.imageAlt || entry.data.title}
+                        class="news-img"
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
                   <div class="news-content">
                     <span class="news-date">{dateInfo.formatted}</span>
                     <h4>

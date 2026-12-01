@@ -5,7 +5,7 @@ category: "research"
 publishedAt: 2026-11-15
 excerpt: "Published in Nature Machine Intelligence, the study marks a major milestone for BIT in foundational AI research."
 author: "School of AI & Automation"
-image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+image: "../../../assets/images/news-ai-lab.jpg"
 imageAlt: "Artificial intelligence neural networks"
 featured: true
 ---
