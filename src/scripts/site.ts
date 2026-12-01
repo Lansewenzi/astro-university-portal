@@ -73,7 +73,6 @@ function initFacultyPage(): void {
   const grid = document.querySelector<HTMLElement>('.faculty-grid');
   if (!grid) return;
 
-  const strings = clientStrings[getClientLocale()];
   const cards = Array.from(grid.querySelectorAll<HTMLElement>('.faculty-card'));
   const searchInput = document.getElementById('facultySearchInput') as HTMLInputElement | null;
   const searchBtn = document.getElementById('facultySearchBtn');
@@ -82,16 +81,19 @@ function initFacultyPage(): void {
   );
   const emptyState = document.getElementById('facultyEmptyState');
 
-  const modal = document.getElementById('facultyModal');
-  const modalClose = document.getElementById('facultyModalClose');
-  const modalImg = document.getElementById('modalFacultyImg') as HTMLImageElement | null;
-  const modalName = document.getElementById('modalFacultyName');
-  const modalTitle = document.getElementById('modalFacultyTitle');
-  const modalCollege = document.getElementById('modalFacultyCollege');
-  const modalEmail = document.getElementById('modalFacultyEmail');
-  const modalBio = document.getElementById('modalFacultyBio');
+  const validFilters = new Set(
+    filterLinks.map(link => (link.dataset.filter || '').toLowerCase()).filter(Boolean)
+  );
+  const initialParam =
+    new URLSearchParams(window.location.search).get('category')?.toLowerCase() ?? 'all';
+  let currentFilter = validFilters.has(initialParam) ? initialParam : 'all';
 
-  let currentFilter = 'all';
+  const syncActiveFilterLink = () => {
+    filterLinks.forEach(item => {
+      const key = (item.dataset.filter || 'all').toLowerCase();
+      item.classList.toggle('active', key === currentFilter);
+    });
+  };
 
   const applyFilter = () => {
     const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
@@ -103,6 +105,7 @@ function initFacultyPage(): void {
         card.dataset.name || '',
         card.dataset.title || '',
         card.dataset.college || '',
+        card.dataset.areas || '',
         card.textContent || '',
       ]
         .join(' ')
@@ -139,59 +142,22 @@ function initFacultyPage(): void {
     link.addEventListener('click', e => {
       e.preventDefault();
       currentFilter = (link.dataset.filter || 'all').toLowerCase();
-      filterLinks.forEach(item => item.classList.remove('active'));
-      link.classList.add('active');
+      syncActiveFilterLink();
+
+      const nextUrl = new URL(window.location.href);
+      if (currentFilter === 'all') {
+        nextUrl.searchParams.delete('category');
+      } else {
+        nextUrl.searchParams.set('category', currentFilter);
+      }
+      window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}`);
+
       applyFilter();
     });
   });
 
-  const openFacultyModal = (card: HTMLElement) => {
-    if (!modal) return;
-    const imgEl = card.querySelector<HTMLImageElement>('.faculty-img img');
-    if (modalImg) {
-      modalImg.src = card.dataset.img || imgEl?.src || '';
-      modalImg.alt = card.dataset.name || strings.facultyImgAlt;
-    }
-    if (modalName) modalName.textContent = card.dataset.name || '';
-    if (modalTitle) modalTitle.textContent = card.dataset.title || '';
-    if (modalCollege) {
-      modalCollege.textContent = card.dataset.college
-        ? `${strings.departmentLabel}${card.dataset.college}`
-        : '';
-    }
-    if (modalEmail) {
-      modalEmail.textContent = card.dataset.email
-        ? `${strings.emailLabel}${card.dataset.email}`
-        : '';
-    }
-    if (modalBio) modalBio.textContent = card.dataset.bio || '';
-
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    modalClose?.focus();
-  };
-
-  const closeFacultyModal = () => {
-    if (!modal || !modal.classList.contains('open')) return;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  };
-
-  cards.forEach(card => {
-    const btn = card.querySelector<HTMLElement>('[data-faculty-modal]');
-    btn?.addEventListener('click', () => openFacultyModal(card));
-  });
-
-  modalClose?.addEventListener('click', closeFacultyModal);
-  modal?.addEventListener('click', e => {
-    if (e.target === modal) closeFacultyModal();
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeFacultyModal();
-  });
+  syncActiveFilterLink();
+  applyFilter();
 }
 
 function initNewsPage(): void {

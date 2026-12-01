@@ -18,4 +18,22 @@ const news = defineCollection({
     }),
 });
 
-export const collections = { news };
+const faculty = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/faculty' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      locale: z.enum(['zh', 'en']),
+      category: z.enum(['academician', 'distinguished', 'overseas']),
+      title: z.string(),
+      college: z.string(),
+      email: z.email(),
+      office: z.string(),
+      shortDesc: z.string(),
+      researchAreas: z.array(z.string()),
+      image: image(),
+      order: z.number().int().default(100),
+    }),
+});
+
+export const collections = { news, faculty };

@@ -6,7 +6,7 @@ import PageBanner from '../PageBanner.astro';
 import bannerFacultyImg from '../../assets/images/banner-faculty.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { facultyList, getFacultyItem } from '../../data/faculty';
+import { getFacultyByLocale, getFacultySlug, getFacultyUrl } from '../../lib/faculty';
 
 interface Props {
   locale: Locale;
@@ -14,6 +14,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
+const facultyEntries = await getFacultyByLocale(locale);
 ---
 
 <BaseLayout
@@ -41,35 +42,37 @@ const t = getUi(locale);
 
           <div class="faculty-grid">
             {
-              facultyList.map(member => {
-                const info = getFacultyItem(member, locale);
+              facultyEntries.map(entry => {
+                const slug = getFacultySlug(entry.id);
+                const profileUrl = getFacultyUrl(locale, slug);
                 return (
                   <div
                     class="faculty-card"
-                    data-category={member.category}
-                    data-name={info.name}
-                    data-title={info.title}
-                    data-college={info.college}
-                    data-email={member.email}
-                    data-bio={info.bio}
+                    data-category={entry.data.category}
+                    data-name={entry.data.name}
+                    data-title={entry.data.title}
+                    data-college={entry.data.college}
+                    data-areas={entry.data.researchAreas.join(' ')}
                   >
-                    <div class="faculty-img">
+                    <a href={profileUrl} class="faculty-img">
                       <Image
-                        src={member.image}
+                        src={entry.data.image}
                         width={400}
                         format="webp"
                         quality={80}
-                        alt={info.name}
+                        alt={entry.data.name}
                         loading="lazy"
                       />
-                    </div>
+                    </a>
                     <div class="faculty-info">
-                      <h4>{info.name}</h4>
-                      <span class="faculty-title">{info.title}</span>
-                      <p class="faculty-desc">{info.shortDesc}</p>
-                      <button type="button" class="btn-text" data-faculty-modal>
+                      <h4>
+                        <a href={profileUrl}>{entry.data.name}</a>
+                      </h4>
+                      <span class="faculty-title">{entry.data.title}</span>
+                      <p class="faculty-desc">{entry.data.shortDesc}</p>
+                      <a href={profileUrl} class="btn-text">
                         {t.faculty.viewBio} &rarr;
-                      </button>
+                      </a>
                     </div>
                   </div>
                 );
@@ -105,7 +108,11 @@ const t = getUi(locale);
                 t.faculty.categories.map((cat, idx) => (
                   <li>
                     <a
-                      href="#"
+                      href={
+                        cat.key === 'all'
+                          ? localePath(locale, 'faculty')
+                          : `${localePath(locale, 'faculty')}?category=${cat.key}`
+                      }
                       data-filter={cat.key}
                       class={idx === 0 ? 'active' : undefined}
                     >
@@ -120,34 +127,4 @@ const t = getUi(locale);
       </div>
     </div>
   </section>
-
-  <div
-    id="facultyModal"
-    class="modal-overlay"
-    role="dialog"
-    aria-modal="true"
-    aria-hidden="true"
-    aria-labelledby="modalFacultyName"
-  >
-    <div class="modal-card">
-      <button
-        type="button"
-        id="facultyModalClose"
-        class="modal-close"
-        aria-label={t.faculty.modalCloseAria}
-      >
-        <Icon name="close" />
-      </button>
-      <div class="modal-header">
-        <img id="modalFacultyImg" class="modal-avatar" src="" alt="" />
-        <div>
-          <h3 id="modalFacultyName"></h3>
-          <span id="modalFacultyTitle" class="faculty-title"></span>
-          <div id="modalFacultyCollege" class="modal-meta"></div>
-          <div id="modalFacultyEmail" class="modal-meta"></div>
-        </div>
-      </div>
-      <p id="modalFacultyBio" class="modal-bio"></p>
-    </div>
-  </div>
 </BaseLayout>

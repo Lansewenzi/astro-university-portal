@@ -32,12 +32,16 @@ school_html/
 ├── src/
 │   ├── assets/
 │   │   └── images/              # 本地校园、师资、横幅与新闻图片（经 astro:assets 优化）
-│   ├── content.config.ts        # Astro 6 Content Collections Schema (news)
+│   ├── content.config.ts        # Astro 6 Content Collections Schema (news, faculty)
 │   ├── content/
+│   │   ├── faculty/
+│   │   │   ├── zh/              # 中文 Markdown 导师简历
+│   │   │   └── en/              # 英文 Markdown 导师简历
 │   │   └── news/
 │   │       ├── zh/              # 中文 Markdown 新闻文章
 │   │       └── en/              # 英文 Markdown 新闻文章
 │   ├── lib/
+│   │   ├── faculty.ts           # 师资集合查询、排序与双语链接工具
 │   │   └── news.ts              # 新闻集合查询、排序、日期与双语链接工具
 │   ├── i18n/
 │   │   ├── config.ts            # Locale 类型、路由拼接 (localePath) 与 htmlLang 工具
@@ -45,7 +49,6 @@ school_html/
 │   │   └── ui.ts                # 全站 UI 文案中英双语字典
 │   ├── data/
 │   │   ├── admissions.ts        # 招生计划与就业质量双语数据
-│   │   ├── faculty.ts           # 师资名录与简历双语数据
 │   │   └── research.ts          # 科研领域与重点实验室双语数据
 │   ├── layouts/
 │   │   └── BaseLayout.astro     # 全局文档骨架、SEO/OG/hreflang/JSON-LD
@@ -54,11 +57,11 @@ school_html/
 │   │   ├── Footer.astro         # 全局页脚
 │   │   ├── Icon.astro           # 按需内联 SVG 图标组件
 │   │   ├── PageBanner.astro     # 子页横幅与面包屑组件
-│   │   └── pages/               # 共享双语页面与新闻详情视图组件
-│   ├── pages/                   # 中文站路由 (含 /news/[slug]/ 与 404.astro)
-│   │   └── en/                  # 英文站路由 (含 /en/news/[slug]/)
+│   │   └── pages/               # 共享双语页面、新闻与导师详情视图组件
+│   ├── pages/                   # 中文站路由 (含 /faculty/[slug]/、/news/[slug]/ 与 404.astro)
+│   │   └── en/                  # 英文站路由 (含 /en/faculty/[slug]/、/en/news/[slug]/)
 │   ├── scripts/
-│   │   └── site.ts              # 移动端抽屉、滚动动画、师资搜索/弹窗、新闻分页/展开、申请表单校验
+│   │   └── site.ts              # 移动端抽屉、滚动动画、师资检索/筛选、新闻分页、申请表单校验
 │   └── styles/
 │       └── global.css           # 全局样式表（含 html[lang="en"] 英文排版适配）
 ├── LICENSE                      # MIT 开源协议
@@ -74,7 +77,8 @@ school_html/
 | **首页** | `/` | `/en/` | Hero 巨幕、院长致辞、办学统计数据、科研动态卡片 |
 | **学院概况** | `/about/` | `/en/about/` | 历史沿革、学科特色、师资概况、校园图景、侧边锚点与联系方式 |
 | **学术研究** | `/research/` | `/en/research/` | 科研经费概况、重点研究领域、省部级重点实验室 |
-| **师资队伍** | `/faculty/` | `/en/faculty/` | 实时搜索、分类筛选、空状态提示、教师简历弹窗 |
+| **师资队伍** | `/faculty/` | `/en/faculty/` | Markdown 内容集合、实时搜索、分类筛选、空状态提示 |
+| **导师简历** | `/faculty/<slug>/` | `/en/faculty/<slug>/` | 独立导师个人主页、`Person` JSON-LD、研究方向与中英文互跳 |
 | **招生就业** | `/admissions/` | `/en/admissions/` | 2026 年重点专业招生计划表、毕业生就业深造质量 |
 | **新闻中心** | `/news/` | `/en/news/` | Markdown 内容集合、分类过滤、前端分页 |
 | **新闻详情** | `/news/<slug>/` | `/en/news/<slug>/` | 独立文章页、`NewsArticle` SEO、上下篇导航与中英文互跳 |

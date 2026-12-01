@@ -1,0 +1,191 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import PageBanner from '../PageBanner.astro';
+import bannerFacultyImg from '../../assets/images/banner-faculty.jpg';
+import { getHtmlLang, localePath, type Locale } from '../../i18n/config';
+import { getUi } from '../../i18n/ui';
+import {
+  getFacultyCategoryLabel,
+  getFacultySlug,
+  getFacultyUrl,
+  type FacultyEntry,
+} from '../../lib/faculty';
+
+interface Props {
+  locale: Locale;
+  entry: FacultyEntry;
+  otherFaculty: FacultyEntry[];
+  hasAlternate: boolean;
+}
+
+const { locale, entry, otherFaculty, hasAlternate } = Astro.props;
+const t = getUi(locale);
+const { Content } = await render(entry);
+
+const slug = getFacultySlug(entry.id);
+const zhPath = getFacultyUrl('zh', slug);
+const enPath = getFacultyUrl('en', slug);
+const currentPath = locale === 'en' ? enPath : zhPath;
+const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site).toString() : currentPath;
+
+const optimizedPortrait = await getImage({
+  src: entry.data.image,
+  width: 800,
+  format: 'jpeg',
+  quality: 80,
+});
+const portraitUrl = Astro.site
+  ? new URL(optimizedPortrait.src, Astro.site).toString()
+  : optimizedPortrait.src;
+
+const categoryLabel = getFacultyCategoryLabel(entry.data.category, locale);
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: entry.data.name,
+  jobTitle: entry.data.title,
+  description: entry.data.shortDesc,
+  email: `mailto:${entry.data.email}`,
+  image: portraitUrl,
+  url: canonicalUrl,
+  inLanguage: getHtmlLang(locale),
+  worksFor: {
+    '@type': 'CollegeOrUniversity',
+    name: `${t.brand.name} - ${entry.data.college}`,
+  },
+  knowsAbout: entry.data.researchAreas,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  currentSlug="faculty"
+  title={`${entry.data.name} - ${t.faculty.bannerTitle} - ${t.brand.name}`}
+  description={entry.data.shortDesc}
+  ogImage={entry.data.image}
+  zhPathOverride={zhPath}
+  enPathOverride={enPath}
+  hasAlternate={hasAlternate}
+  customJsonLd={personJsonLd}
+>
+  <PageBanner
+    title={t.faculty.bannerTitle}
+    headingTag="p"
+    bannerImage={bannerFacultyImg}
+    breadcrumbs={[
+      { label: t.nav.home, href: localePath(locale, '') },
+      { label: t.faculty.breadcrumbCurrent, href: localePath(locale, 'faculty') },
+      { label: entry.data.name },
+    ]}
+  />
+
+  <section class="section generic-page-content">
+    <div class="container">
+      <div class="content-layout-sidebar-right">
+        <main class="page-content-body">
+          <div class="faculty-profile-header">
+            <div class="faculty-profile-avatar">
+              <Image
+                src={entry.data.image}
+                width={320}
+                format="webp"
+                quality={85}
+                alt={entry.data.name}
+              />
+            </div>
+            <div class="faculty-profile-info">
+              <span class="category-badge">{categoryLabel}</span>
+              <h1>{entry.data.name}</h1>
+              <div class="faculty-profile-title">{entry.data.title}</div>
+              <div class="faculty-profile-meta">
+                <p>
+                  <strong>{t.faculty.departmentLabel}</strong>
+                  {entry.data.college}
+                </p>
+                <p>
+                  <Icon name="map-pin" />
+                  <span>
+                    <strong>{t.faculty.officeLabel}</strong>
+                    {entry.data.office}
+                  </span>
+                </p>
+                <p>
+                  <Icon name="envelope" />
+                  <span>
+                    <strong>{t.faculty.emailLabel}</strong>
+                    <a href={`mailto:${entry.data.email}`}>{entry.data.email}</a>
+                  </span>
+                </p>
+              </div>
+              <div class="research-tags" aria-label={t.faculty.researchTagsLabel}>
+                {entry.data.researchAreas.map(area => <span class="research-tag">{area}</span>)}
+              </div>
+            </div>
+          </div>
+
+          <div class="article-prose">
+            <Content />
+          </div>
+
+          <div class="article-back-wrap">
+            <a href={localePath(locale, 'faculty')} class="article-back-link">
+              <Icon name="arrow-left" /> {t.faculty.backToList}
+            </a>
+          </div>
+        </main>
+
+        <aside class="page-sidebar">
+          <div class="sidebar-widget">
+            <h4>{t.faculty.categoryTitle}</h4>
+            <ul class="sidebar-nav">
+              {
+                t.faculty.categories.map(cat => (
+                  <li>
+                    <a
+                      href={
+                        cat.key === 'all'
+                          ? localePath(locale, 'faculty')
+                          : `${localePath(locale, 'faculty')}?category=${cat.key}`
+                      }
+                      class={cat.key === entry.data.category ? 'active' : undefined}
+                    >
+                      {cat.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="sidebar-widget">
+            <h4>{t.faculty.otherFacultyTitle}</h4>
+            <ul class="faculty-sidebar-list">
+              {
+                otherFaculty.map(member => (
+                  <li>
+                    <a href={getFacultyUrl(locale, getFacultySlug(member.id))}>
+                      <span class="faculty-sidebar-name">{member.data.name}</span>
+                      <span class="faculty-sidebar-title">{member.data.title}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="sidebar-widget info-widget">
+            <h4>{t.faculty.joinTeamTitle}</h4>
+            <p>{t.faculty.joinTeamDesc}</p>
+            <a href={localePath(locale, 'apply')} class="btn-full">
+              {t.faculty.applyCta}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
