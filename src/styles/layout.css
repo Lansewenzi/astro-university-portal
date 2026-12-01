@@ -16,7 +16,7 @@
     align-items: center;
 }
 
-.top-info span {
+.top-info a {
     margin-right: 25px;
     display: inline-flex;
     align-items: center;
@@ -27,6 +27,7 @@
     color: var(--accent-color);
 }
 
+.top-info a:hover,
 .top-links a:hover {
     color: var(--accent-color);
 }
@@ -214,9 +215,21 @@ footer {
     font-weight: bold;
 }
 
-.footer-about p {
+.footer-motto {
+    color: #CBD5E1;
+    font-family: var(--font-serif);
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+}
+
+.footer-contact {
     line-height: 1.8;
     margin-bottom: 25px;
+}
+
+.footer-contact a:hover {
+    color: var(--accent-color);
+    text-decoration: underline;
 }
 
 .social-icons a {
@@ -327,8 +340,48 @@ html[lang="en"] .btn-apply {
     }
 
     /* Header Mobile View */
+    .logo {
+        min-width: 0;
+    }
+
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+        margin-right: 10px;
+        flex-shrink: 0;
+    }
+
+    .logo-text {
+        min-width: 0;
+    }
+
+    .logo-text .logo-title {
+        font-size: 1.25rem;
+        letter-spacing: 0.5px;
+    }
+
+    .logo-text p {
+        font-size: 0.68rem;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    html[lang="en"] .logo-text .logo-title {
+        font-size: 0.96rem;
+        letter-spacing: 0.1px;
+        line-height: 1.2;
+    }
+
+    html[lang="en"] .logo-text p {
+        font-size: 0.68rem;
+    }
+
     .menu-toggle {
         display: block;
+        flex-shrink: 0;
     }
 
     .nav-menu {
@@ -337,6 +390,7 @@ html[lang="en"] .btn-apply {
         left: -100%;
         width: 100%;
         height: calc(100vh - var(--header-height));
+        height: calc(100dvh - var(--header-height));
         background: var(--white);
         flex-direction: column;
         align-items: flex-start;
@@ -378,7 +432,7 @@ html[lang="en"] .btn-apply {
         transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
     }
 
-    .mobile-hidden {
+    .nav-menu .btn-apply {
         display: block;
         margin: 20px 0 0 0;
         width: 100%;
@@ -388,7 +442,7 @@ html[lang="en"] .btn-apply {
     html[lang="en"] .nav-menu ul li {
         margin-left: 0;
     }
-    html[lang="en"] .btn-apply.mobile-hidden {
+    html[lang="en"] .nav-menu .btn-apply {
         margin: 20px 0 0 0;
         padding: 12px 20px;
     }

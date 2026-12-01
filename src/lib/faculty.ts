@@ -1,21 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { localePath, type Locale } from '../i18n/config';
+import { getUi } from '../i18n/ui';
 
 export type FacultyEntry = CollectionEntry<'faculty'>;
 export type FacultyCategory = FacultyEntry['data']['category'];
-
-const CATEGORY_LABELS: Record<Locale, Record<FacultyCategory, string>> = {
-  zh: {
-    academician: '院士风采',
-    distinguished: '特聘教授',
-    overseas: '海外名师',
-  },
-  en: {
-    academician: 'Academicians',
-    distinguished: 'Distinguished Professors',
-    overseas: 'Global Scholars',
-  },
-};
 
 export function getFacultySlug(id: string): string {
   return id
@@ -45,5 +33,7 @@ export async function hasFacultyTranslation(locale: Locale, slug: string): Promi
 }
 
 export function getFacultyCategoryLabel(category: FacultyCategory, locale: Locale): string {
-  return CATEGORY_LABELS[locale][category];
+  return (
+    getUi(locale).faculty.categories.find(item => item.key === category)?.label ?? category
+  );
 }

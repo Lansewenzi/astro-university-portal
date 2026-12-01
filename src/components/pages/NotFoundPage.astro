@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAlternateLocale, getBasePrefix, getHtmlLang, localePath, type Locale, type PageSlug } from '../../i18n/config';
+import { getAlternateLocale, getBasePrefix, getHtmlLang, localePath, toTelHref, type Locale, type PageSlug } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import '../../styles/pages/not-found.css';
 
@@ -40,8 +40,11 @@ const enShell = enUi
         mark: enUi.brand.mark,
         name: enUi.brand.name,
         enName: enUi.brand.enName,
+        motto: enUi.brand.motto,
         phone: enUi.brand.phone,
+        phoneHref: toTelHref(enUi.brand.phone),
         email: enUi.brand.email,
+        emailHref: `mailto:${enUi.brand.email}`,
         address: enUi.brand.address,
       },
       homeHref: localePath('en', ''),
@@ -199,9 +202,15 @@ const enShell = enUi
               const skipLink = document.querySelector('.skip-link');
               if (skipLink) skipLink.textContent = enShell.skipToMain;
 
-              const topInfoSpans = document.querySelectorAll('.top-info > span');
-              setIconText(topInfoSpans[0], enShell.brand.phone);
-              setIconText(topInfoSpans[1], enShell.brand.email);
+              const topInfoLinks = document.querySelectorAll('.top-info > a');
+              if (topInfoLinks[0]) {
+                topInfoLinks[0].setAttribute('href', enShell.brand.phoneHref);
+                setIconText(topInfoLinks[0], enShell.brand.phone);
+              }
+              if (topInfoLinks[1]) {
+                topInfoLinks[1].setAttribute('href', enShell.brand.emailHref);
+                setIconText(topInfoLinks[1], enShell.brand.email);
+              }
 
               const topLinks = document.querySelectorAll('.top-links a');
               enShell.topLinks.forEach((item, idx) => {
@@ -282,14 +291,23 @@ const enShell = enUi
                 if (footerMark) footerMark.textContent = enShell.brand.mark;
                 if (footerBrandName) footerBrandName.textContent = enShell.brand.name;
 
-                const footerContact = footer.querySelector('.footer-about > p');
+                const footerMotto = footer.querySelector('.footer-motto');
+                if (footerMotto) footerMotto.textContent = enShell.brand.motto;
+
+                const footerContact = footer.querySelector('.footer-about > p.footer-contact');
                 if (footerContact) {
                   footerContact.textContent = '';
                   footerContact.appendChild(document.createTextNode(enShell.brand.address));
                   footerContact.appendChild(document.createElement('br'));
-                  footerContact.appendChild(document.createTextNode(enShell.brand.phone));
+                  const phoneLink = document.createElement('a');
+                  phoneLink.setAttribute('href', enShell.brand.phoneHref);
+                  phoneLink.textContent = enShell.brand.phone;
+                  footerContact.appendChild(phoneLink);
                   footerContact.appendChild(document.createElement('br'));
-                  footerContact.appendChild(document.createTextNode(enShell.brand.email));
+                  const emailLink = document.createElement('a');
+                  emailLink.setAttribute('href', enShell.brand.emailHref);
+                  emailLink.textContent = enShell.brand.email;
+                  footerContact.appendChild(emailLink);
                 }
 
                 const socialLinks = footer.querySelectorAll('.social-icons a');

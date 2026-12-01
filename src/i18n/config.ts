@@ -42,3 +42,7 @@ export function localePath(locale: Locale, slug: PageSlug, hash?: string): strin
   const cleanHash = hash.startsWith('#') ? hash.slice(1) : hash;
   return `${base}#${cleanHash}`;
 }
+
+export function toTelHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}

@@ -71,6 +71,10 @@ html[lang="en"] .hero-content h1 {
     text-align: justify;
 }
 
+html[lang="en"] .welcome-text p {
+    text-align: left;
+}
+
 .welcome-img-box {
     position: relative;
 }
@@ -89,6 +93,7 @@ html[lang="en"] .hero-content h1 {
 .welcome-img {
     width: 100%;
     height: auto;
+    aspect-ratio: 3 / 2;
     max-height: 500px;
     object-fit: cover;
     border-radius: 2px;

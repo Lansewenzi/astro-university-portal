@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { localePath, type Locale } from '../i18n/config';
+import { localePath, toTelHref, type Locale } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
 interface Props {
@@ -19,10 +19,11 @@ const t = getUi(locale);
           <div class="logo-icon small">{t.brand.mark}</div>
           <span>{t.brand.name}</span>
         </div>
-        <p>
+        <p class="footer-motto">{t.brand.motto}</p>
+        <p class="footer-contact">
           {t.brand.address}<br />
-          {t.brand.phone}<br />
-          {t.brand.email}
+          <a href={toTelHref(t.brand.phone)}>{t.brand.phone}</a><br />
+          <a href={`mailto:${t.brand.email}`}>{t.brand.email}</a>
         </p>
         <div class="social-icons">
           <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.wechatAria} title={t.footer.wechatAria}>

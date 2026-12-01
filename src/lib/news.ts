@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { localePath, type Locale } from '../i18n/config';
+import { getUi } from '../i18n/ui';
 
 export type NewsEntry = CollectionEntry<'news'>;
 export type NewsCategory = NewsEntry['data']['category'];
@@ -12,21 +13,6 @@ export const NEWS_CATEGORIES: readonly NewsCategory[] = [
   'notice',
   'media',
 ];
-
-const CATEGORY_LABELS: Record<Locale, Record<NewsCategory, string>> = {
-  zh: {
-    research: '学术科研',
-    campus: '校园生活',
-    notice: '通知公告',
-    media: '媒体格物',
-  },
-  en: {
-    research: 'Research',
-    campus: 'Campus Life',
-    notice: 'Notices',
-    media: 'Media',
-  },
-};
 
 const EN_MONTHS = [
   'Jan',
@@ -134,5 +120,7 @@ export function formatNewsDate(date: Date, locale: Locale) {
 }
 
 export function getCategoryLabel(category: NewsCategory, locale: Locale): string {
-  return CATEGORY_LABELS[locale][category];
+  return (
+    getUi(locale).news.categories.find(item => item.key === category)?.label ?? category
+  );
 }

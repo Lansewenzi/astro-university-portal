@@ -19,10 +19,18 @@ function initMobileMenu(): void {
     return [menuToggle, ...navFocusables];
   };
 
-  const openMenu = () => {
+  const syncMenuGeometry = () => {
     const bottom = header ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) : 80;
+    const heightExpr =
+      typeof CSS !== 'undefined' && CSS.supports('height', '100dvh')
+        ? `calc(100dvh - ${bottom}px)`
+        : `calc(100vh - ${bottom}px)`;
     navMenu.style.top = `${bottom}px`;
-    navMenu.style.height = `calc(100vh - ${bottom}px)`;
+    navMenu.style.height = heightExpr;
+  };
+
+  const openMenu = () => {
+    syncMenuGeometry();
     navMenu.classList.add('active');
     menuToggle.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
@@ -58,11 +66,17 @@ function initMobileMenu(): void {
     link.addEventListener('click', () => closeMenu(false));
   });
 
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 768 && navMenu.classList.contains('active')) {
+  const handleViewportChange = () => {
+    if (!navMenu.classList.contains('active')) return;
+    if (window.innerWidth > 768) {
       closeMenu(false);
+    } else {
+      syncMenuGeometry();
     }
-  });
+  };
+
+  window.addEventListener('resize', handleViewportChange);
+  window.addEventListener('orientationchange', handleViewportChange);
 
   document.addEventListener('keydown', e => {
     if (!navMenu.classList.contains('active')) return;

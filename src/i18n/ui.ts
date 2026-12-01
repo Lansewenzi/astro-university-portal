@@ -1,12 +1,15 @@
 import type { Locale } from './config';
 
+const ZH_MOTTO = '格物致知，明德创新';
+const EN_MOTTO = 'Inquiry, Knowledge, Virtue, Innovation';
+
 export const ui = {
   zh: {
     brand: {
       mark: '格',
       name: '格物科技学院',
       enName: 'Gewu Institute of Technology',
-      motto: '格物致知，明德创新',
+      motto: ZH_MOTTO,
       phone: '(010) 8888-9999',
       email: 'info@gewutech.edu.cn',
       address: '中国 北京市海淀区 科技园路 88 号',
@@ -84,7 +87,7 @@ export const ui = {
       breadcrumbCurrent: '学院概况',
       historyHeading: '历史沿革与发展愿景',
       lead: '格物科技学院（Gewu Institute of Technology，简称GIT）成立于1998年，是一所以工学为主体，理、管、文协调发展的多科性研究型学院。',
-      historyP2: '学院秉承“格物致知，明德创新”的校训，始终站在科技发展前沿，致力于为国家战略需求和区域经济发展培养高素质创新人才。经过数十年的发展，学院已成为我国重要的高层次人才培养基地和科学研究基地。',
+      historyP2: `学院秉承“${ZH_MOTTO}”的校训，始终站在科技发展前沿，致力于为国家战略需求和区域经济发展培养高素质创新人才。经过数十年的发展，学院已成为我国重要的高层次人才培养基地和科学研究基地。`,
       disciplinesHeading: '学科特色',
       disciplinesBody: '学院现设有计算机科学与技术学院、人工智能与自动化学院、材料科学与工程学院等8个二级学院。拥有3个国家级重点学科，5个省部级重点实验室。在人工智能、新能源材料、智能制造等领域具有较强的学术影响力和鲜明的办学特色。',
       facultyHeading: '师资力量',
@@ -171,8 +174,10 @@ export const ui = {
         { hrefType: 'page', target: 'apply', label: '在线入学申请' },
       ],
       consultTitle: '招生咨询',
-      hotline: '热线：(010) 8888-1234',
-      email: '邮箱：zs@gewutech.edu.cn',
+      hotlineLabel: '热线：',
+      hotlineNumber: '(010) 8888-1234',
+      emailLabel: '邮箱：',
+      emailAddress: 'zs@gewutech.edu.cn',
       applyCta: '立即在线申请',
     },
     news: {
@@ -269,7 +274,7 @@ export const ui = {
       mark: 'G',
       name: 'Gewu Institute of Technology',
       enName: '格物科技学院 · Est. 1998',
-      motto: 'Inquiry, Knowledge, Virtue, Innovation',
+      motto: EN_MOTTO,
       phone: '+86 (10) 8888-9999',
       email: 'info@gewutech.edu.cn',
       address: '88 Science Park Road, Haidian District, Beijing, China',
@@ -347,7 +352,7 @@ export const ui = {
       breadcrumbCurrent: 'About',
       historyHeading: 'History & Vision',
       lead: 'Founded in 1998, Gewu Institute of Technology (GIT) is a multidisciplinary research institute centered on engineering, complemented by science, management, and the humanities.',
-      historyP2: 'Guided by our motto "Inquiry, Knowledge, Virtue, Innovation," GIT stands at the forefront of scientific discovery and regional industrial development, serving as a premier base for high-level talent cultivation and research.',
+      historyP2: `Guided by our motto "${EN_MOTTO}," GIT stands at the forefront of scientific discovery and regional industrial development, serving as a premier base for high-level talent cultivation and research.`,
       disciplinesHeading: 'Academic Strengths',
       disciplinesBody: 'GIT comprises eight schools, including Computer Science and Technology, Artificial Intelligence and Automation, and Materials Science and Engineering. With three national key disciplines and five ministerial/provincial laboratories, the institute holds strong academic influence in AI, new energy materials, and intelligent manufacturing.',
       facultyHeading: 'Faculty Excellence',
@@ -434,8 +439,10 @@ export const ui = {
         { hrefType: 'page', target: 'apply', label: 'Online Application' },
       ],
       consultTitle: 'Admissions Office',
-      hotline: 'Hotline: +86 (10) 8888-1234',
-      email: 'Email: zs@gewutech.edu.cn',
+      hotlineLabel: 'Hotline: ',
+      hotlineNumber: '+86 (10) 8888-1234',
+      emailLabel: 'Email: ',
+      emailAddress: 'zs@gewutech.edu.cn',
       applyCta: 'Apply Online Now',
     },
     news: {

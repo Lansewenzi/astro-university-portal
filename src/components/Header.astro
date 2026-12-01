@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { getAlternateLocale, getHtmlLang, localePath, type Locale, type PageSlug } from '../i18n/config';
+import { getAlternateLocale, getHtmlLang, localePath, toTelHref, type Locale, type PageSlug } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
 interface Props {
@@ -27,8 +27,8 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
 <div class="top-bar">
   <div class="container top-bar-container">
     <div class="top-info">
-      <span><Icon name="phone" /> {t.brand.phone}</span>
-      <span><Icon name="envelope" /> {t.brand.email}</span>
+      <a href={toTelHref(t.brand.phone)}><Icon name="phone" /> {t.brand.phone}</a>
+      <a href={`mailto:${t.brand.email}`}><Icon name="envelope" /> {t.brand.email}</a>
     </div>
     <div class="top-links">
       <a href={localePath(locale, 'faculty')}>{t.nav.facultyPortal}</a> &nbsp;|&nbsp;
@@ -82,7 +82,7 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
       </ul>
       <a
         href={localePath(locale, 'apply')}
-        class={`btn-apply mobile-hidden${currentSlug === 'apply' ? ' active' : ''}`}
+        class={`btn-apply${currentSlug === 'apply' ? ' active' : ''}`}
       >
         {t.nav.apply}
       </a>

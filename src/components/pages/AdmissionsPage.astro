@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBanner from '../PageBanner.astro';
 import bannerAdmissionsImg from '../../assets/images/banner-admissions.jpg';
-import { localePath, type Locale, type PageSlug } from '../../i18n/config';
+import { localePath, toTelHref, type Locale, type PageSlug } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import { admissionPrograms, employmentHighlights } from '../../data/admissions';
 import '../../styles/pages/admissions.css';
@@ -107,8 +107,14 @@ const highlights = employmentHighlights[locale];
           </div>
           <div class="sidebar-widget info-widget">
             <h2>{t.admissions.consultTitle}</h2>
-            <p>{t.admissions.hotline}</p>
-            <p>{t.admissions.email}</p>
+            <p>
+              {t.admissions.hotlineLabel}
+              <a href={toTelHref(t.admissions.hotlineNumber)}>{t.admissions.hotlineNumber}</a>
+            </p>
+            <p>
+              {t.admissions.emailLabel}
+              <a href={`mailto:${t.admissions.emailAddress}`}>{t.admissions.emailAddress}</a>
+            </p>
             <a href={localePath(locale, 'apply')} class="btn-full">
               {t.admissions.applyCta}
             </a>

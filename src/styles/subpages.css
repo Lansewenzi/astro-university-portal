@@ -95,6 +95,10 @@
     text-align: justify;
 }
 
+html[lang="en"] .page-content-body p {
+    text-align: left;
+}
+
 /* 内容图片样式 */
 .content-image {
     margin: 30px 0;
@@ -103,6 +107,8 @@
 .content-image img {
     width: 100%;
     height: auto;
+    aspect-ratio: 1000 / 655;
+    object-fit: cover;
     border-radius: 4px;
     box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
@@ -187,6 +193,17 @@
     margin-top: 5px;
 }
 
+.contact-widget a,
+.info-widget p a {
+    color: var(--secondary-color);
+    text-decoration: underline;
+}
+
+.contact-widget a:hover,
+.info-widget p a:hover {
+    color: var(--primary-color);
+}
+
 /* 共享子页面内容与工具样式 */
 .styled-list {
     margin-top: 20px;
@@ -228,6 +245,11 @@
     border: 1px dashed var(--border-color);
     border-radius: 6px;
     color: var(--text-color-light);
+}
+
+.page-content-body .empty-state p {
+    text-align: center;
+    margin-bottom: 0;
 }
 
 .empty-state .icon {

@@ -44,12 +44,14 @@
     justify-content: center;
 }
 
-.faculty-info h3 {
-    margin-bottom: 5px;
+.page-content-body .faculty-info h3 {
+    font-size: 1.15rem;
+    line-height: 1.35;
+    margin: 0 0 6px;
     color: var(--primary-color);
 }
 
-.faculty-info h3 a:hover {
+.page-content-body .faculty-info h3 a:hover {
     color: var(--secondary-color);
 }
 
@@ -62,12 +64,13 @@
     text-transform: uppercase;
 }
 
-.faculty-desc {
+.page-content-body .faculty-desc {
     font-size: 0.9rem;
-    line-height: 1.5;
-    margin-bottom: 15px;
+    line-height: 1.55;
+    margin: 0 0 14px;
+    text-align: left;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -111,10 +114,6 @@
     z-index: 1;
     border-color: var(--secondary-color);
     box-shadow: 0 0 0 3px rgba(0, 80, 158, 0.14);
-}
-
-.search-box:focus-within {
-    border-radius: 4px;
 }
 
 .search-box button {
