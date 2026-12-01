@@ -136,6 +136,27 @@ npm run preview
 
 ---
 
+## 📝 内容维护指南
+
+日常更新文字、图片、新闻或导师信息时，无需修改路由或页面脚本，按下方对照关系编辑后运行 `npm run verify` 校验即可：
+
+| 修改目标 | 编辑位置 | 说明 |
+| :--- | :--- | :--- |
+| **文案与联系方式** | `src/i18n/ui.ts` | 修改 `zh` / `en` 下对应文案（导航、页脚、致辞、概况、表单提示等） |
+| **发布 / 编辑新闻** | `src/content/news/zh/*.md`<br>`src/content/news/en/*.md` | 中英文使用相同文件名即可自动关联互跳，分页与分类页自动生成 |
+| **新增 / 编辑导师** | `src/content/faculty/zh/*.md`<br>`src/content/faculty/en/*.md` | 按 `order` 排序；`category` 可选 `academician` / `distinguished` / `overseas` |
+| **招生计划与实验室** | `src/data/admissions.ts`<br>`src/data/research.ts` | 增删表格行、研究方向卡片与实验室条目 |
+| **替换演示图片** | `src/assets/images/` | 同名覆盖原图即可自动重新优化为 WebP，无需改代码 |
+| **品牌配色与样式** | `src/styles/base.css` 及 `src/styles/` | 在 `base.css` 顶部 `:root` 调整主题色与字体栈变量 |
+| **更换正式域名** | `astro.config.mjs`、`public/robots.txt` | 或构建时通过环境变量 `SITE_URL` 指定正式域名 |
+
+### 新增新闻 / 导师简明步骤
+1. 将配图或头像放入 `src/assets/images/`。
+2. 在 `src/content/news/{zh,en}/` 或 `src/content/faculty/{zh,en}/` 创建同名 `.md` 文件（参考同目录下已有文章或简历的 Frontmatter 字段格式，如 `category`、`publishedAt`、`image` 等）。
+3. 本地执行 `npm run dev` 实时预览，确认后运行 `npm run verify`（看到 `[verify:dist] PASS` 即表明结构、图片与链接全部有效）。
+
+---
+
 ## 📄 开源协议
 
 本项目基于 [MIT License](LICENSE) 开源。
