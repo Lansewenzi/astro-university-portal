@@ -7,6 +7,8 @@
     --primary-color: #002A5C; /* 深海蓝：科技、权威 */
     --secondary-color: #00509E; /* 明亮蓝：活力 */
     --accent-color: #CBA135;   /* 哑光金：尊贵、历史感 (比之前的亮金更内敛) */
+    --accent-text: #826313;    /* 深哑光金：浅底文本专用，满足 WCAG AA 对比度 */
+    --muted-text: #666666;     /* 辅助说明文本色：满足浅底 WCAG AA 对比度 */
     --text-color-dark: #222222;
     --text-color-light: #555555;
     --light-bg: #F8F9FA;
@@ -132,9 +134,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-hero.primary:hover {
-    background: #b38f30;
-    border-color: #b38f30;
-    color: var(--white);
+    background: #D9B44A;
+    border-color: #D9B44A;
+    color: var(--primary-color);
 }
 
 .news-link {
@@ -203,6 +205,18 @@ html.js-reveal .animate-fade-in-right.visible {
 }
 
 /* 无障碍与键盘焦点样式 (Accessibility) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .skip-link {
     position: fixed;
     top: -120px;

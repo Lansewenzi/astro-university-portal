@@ -29,6 +29,7 @@ const facultyEntries = await getFacultyByLocale(locale);
   <PageBanner
     title={t.faculty.bannerTitle}
     bannerImage={bannerFacultyImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.faculty.breadcrumbCurrent },
@@ -41,6 +42,7 @@ const facultyEntries = await getFacultyByLocale(locale);
         <main id="main-content" class="page-content-body">
           <h2>{t.faculty.heading}</h2>
           <p class="lead">{t.faculty.lead}</p>
+          <p id="facultyFilterStatus" class="sr-only" aria-live="polite" aria-atomic="true"></p>
 
           <div class="faculty-grid">
             {
@@ -55,6 +57,7 @@ const facultyEntries = await getFacultyByLocale(locale);
                     data-title={entry.data.title}
                     data-college={entry.data.college}
                     data-areas={entry.data.researchAreas.join(' ')}
+                    data-desc={entry.data.shortDesc}
                   >
                     <a href={profileUrl} class="faculty-img">
                       <Image
@@ -67,9 +70,9 @@ const facultyEntries = await getFacultyByLocale(locale);
                       />
                     </a>
                     <div class="faculty-info">
-                      <h4>
+                      <h3>
                         <a href={profileUrl}>{entry.data.name}</a>
-                      </h4>
+                      </h3>
                       <span class="faculty-title">{entry.data.title}</span>
                       <p class="faculty-desc">{entry.data.shortDesc}</p>
                       <a href={profileUrl} class="btn-text">
@@ -82,7 +85,7 @@ const facultyEntries = await getFacultyByLocale(locale);
             }
           </div>
 
-          <div id="facultyEmptyState" class="empty-state" style="display: none;">
+          <div id="facultyEmptyState" class="empty-state" role="status" aria-live="polite" style="display: none;">
             <Icon name="user-slash" />
             <p>{t.faculty.emptyText}</p>
           </div>
@@ -90,13 +93,14 @@ const facultyEntries = await getFacultyByLocale(locale);
 
         <aside class="page-sidebar">
           <div class="sidebar-widget">
-            <h4>{t.faculty.searchTitle}</h4>
+            <h2>{t.faculty.searchTitle}</h2>
             <div class="search-box">
               <input
                 type="text"
                 id="facultySearchInput"
                 placeholder={t.faculty.searchPlaceholder}
                 aria-label={t.faculty.searchAria}
+                autocomplete="off"
               />
               <button type="button" id="facultySearchBtn" aria-label={t.faculty.searchBtnAria}>
                 <Icon name="search" />
@@ -104,7 +108,7 @@ const facultyEntries = await getFacultyByLocale(locale);
             </div>
           </div>
           <div class="sidebar-widget">
-            <h4>{t.faculty.categoryTitle}</h4>
+            <h2>{t.faculty.categoryTitle}</h2>
             <ul class="sidebar-nav">
               {
                 t.faculty.categories.map((cat, idx) => (
@@ -117,6 +121,7 @@ const facultyEntries = await getFacultyByLocale(locale);
                       }
                       data-filter={cat.key}
                       class={idx === 0 ? 'active' : undefined}
+                      aria-current={idx === 0 ? 'true' : undefined}
                     >
                       {cat.label}
                     </a>

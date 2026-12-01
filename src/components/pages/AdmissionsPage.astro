@@ -27,6 +27,7 @@ const highlights = employmentHighlights[locale];
   <PageBanner
     title={t.admissions.bannerTitle}
     bannerImage={bannerAdmissionsImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.admissions.breadcrumbCurrent },
@@ -44,7 +45,7 @@ const highlights = employmentHighlights[locale];
             <table class="data-table">
               <thead>
                 <tr>
-                  {t.admissions.tableHeaders.map(header => <th>{header}</th>)}
+                  {t.admissions.tableHeaders.map(header => <th scope="col">{header}</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -84,7 +85,7 @@ const highlights = employmentHighlights[locale];
 
         <aside class="page-sidebar">
           <div class="sidebar-widget">
-            <h4>{t.admissions.sidebarTitle}</h4>
+            <h2>{t.admissions.sidebarTitle}</h2>
             <ul class="sidebar-nav">
               {
                 t.admissions.sidebarLinks.map(item => (
@@ -105,7 +106,7 @@ const highlights = employmentHighlights[locale];
             </ul>
           </div>
           <div class="sidebar-widget info-widget">
-            <h4>{t.admissions.consultTitle}</h4>
+            <h2>{t.admissions.consultTitle}</h2>
             <p>{t.admissions.hotline}</p>
             <p>{t.admissions.email}</p>
             <a href={localePath(locale, 'apply')} class="btn-full">

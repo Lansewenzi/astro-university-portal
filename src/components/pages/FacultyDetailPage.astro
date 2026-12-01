@@ -78,6 +78,7 @@ const personJsonLd = {
     title={t.faculty.bannerTitle}
     headingTag="p"
     bannerImage={bannerFacultyImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.faculty.breadcrumbCurrent, href: localePath(locale, 'faculty') },
@@ -142,7 +143,7 @@ const personJsonLd = {
 
         <aside class="page-sidebar">
           <div class="sidebar-widget">
-            <h4>{t.faculty.categoryTitle}</h4>
+            <h2>{t.faculty.categoryTitle}</h2>
             <ul class="sidebar-nav">
               {
                 t.faculty.categories.map(cat => (
@@ -164,7 +165,7 @@ const personJsonLd = {
           </div>
 
           <div class="sidebar-widget">
-            <h4>{t.faculty.otherFacultyTitle}</h4>
+            <h2>{t.faculty.otherFacultyTitle}</h2>
             <ul class="faculty-sidebar-list">
               {
                 otherFaculty.map(member => (
@@ -180,7 +181,7 @@ const personJsonLd = {
           </div>
 
           <div class="sidebar-widget info-widget">
-            <h4>{t.faculty.joinTeamTitle}</h4>
+            <h2>{t.faculty.joinTeamTitle}</h2>
             <p>{t.faculty.joinTeamDesc}</p>
             <a href={localePath(locale, 'apply')} class="btn-full">
               {t.faculty.applyCta}

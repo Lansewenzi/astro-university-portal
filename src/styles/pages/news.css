@@ -54,7 +54,7 @@
 
 .meta-info {
     font-size: 0.85rem;
-    color: #999;
+    color: var(--muted-text);
     margin-bottom: 12px;
 }
 

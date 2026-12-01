@@ -27,6 +27,7 @@ const t = getUi(locale);
   <PageBanner
     title={t.about.bannerTitle}
     bannerImage={bannerAboutImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.about.breadcrumbCurrent },
@@ -65,7 +66,7 @@ const t = getUi(locale);
 
         <aside class="page-sidebar">
           <div class="sidebar-widget">
-            <h4>{t.about.sidebarTitle}</h4>
+            <h2>{t.about.sidebarTitle}</h2>
             <ul class="sidebar-nav">
               {
                 t.about.sidebarLinks.map((item, idx) => (
@@ -79,7 +80,7 @@ const t = getUi(locale);
             </ul>
           </div>
           <div class="sidebar-widget contact-widget" id="contact">
-            <h4>{t.about.contactTitle}</h4>
+            <h2>{t.about.contactTitle}</h2>
             <p>
               <Icon name="map-pin" />
               <span>{t.about.addressLabel}{t.brand.shortAddress}</span>

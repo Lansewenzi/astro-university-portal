@@ -14,10 +14,18 @@ interface Props {
   subtitle?: string;
   bannerImage: ImageMetadata;
   breadcrumbs: BreadcrumbItem[];
+  breadcrumbAria?: string;
   headingTag?: 'h1' | 'p';
 }
 
-const { title, subtitle, bannerImage, breadcrumbs, headingTag = 'h1' } = Astro.props;
+const {
+  title,
+  subtitle,
+  bannerImage,
+  breadcrumbs,
+  breadcrumbAria = 'Breadcrumb',
+  headingTag = 'h1',
+} = Astro.props;
 const optimizedBanner = await getOptimizedBanner(bannerImage);
 ---
 
@@ -29,16 +37,18 @@ const optimizedBanner = await getOptimizedBanner(bannerImage);
   </div>
 </section>
 
-<div class="breadcrumb-section">
+<nav class="breadcrumb-section" aria-label={breadcrumbAria}>
   <div class="container">
-    <ul class="breadcrumb">
+    <ol class="breadcrumb">
       {
         breadcrumbs.map((crumb, index) => (
           <li>
             {crumb.href && index < breadcrumbs.length - 1 ? (
               <a href={crumb.href}>{crumb.label}</a>
             ) : (
-              <span>{crumb.label}</span>
+              <span aria-current={index === breadcrumbs.length - 1 ? 'page' : undefined}>
+                {crumb.label}
+              </span>
             )}
             {index < breadcrumbs.length - 1 && (
               <Icon name="chevron-right" class="breadcrumb-sep" />
@@ -46,6 +56,6 @@ const optimizedBanner = await getOptimizedBanner(bannerImage);
           </li>
         ))
       }
-    </ul>
+    </ol>
   </div>
-</div>
+</nav>

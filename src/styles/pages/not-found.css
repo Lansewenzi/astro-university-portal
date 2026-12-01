@@ -2,6 +2,10 @@
    404 页面样式 (Not Found Page)
    ========================================= */
 
+html.en-404-syncing body {
+    visibility: hidden;
+}
+
 .not-found-section {
     padding: 90px 0;
     text-align: center;
@@ -23,7 +27,7 @@
     font-size: 4.5rem;
     font-weight: 800;
     line-height: 1;
-    color: var(--accent-color);
+    color: var(--accent-text);
     margin-bottom: 16px;
 }
 
@@ -61,7 +65,7 @@
 }
 
 .not-found-actions .btn-hero.primary:hover {
-    background: #b38f30;
-    border-color: #b38f30;
-    color: var(--white);
+    background: #D9B44A;
+    border-color: #D9B44A;
+    color: var(--primary-color);
 }

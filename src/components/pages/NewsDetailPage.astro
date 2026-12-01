@@ -50,6 +50,10 @@ const schemaImageUrl = Astro.site
 const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
 const categoryLabel = getCategoryLabel(entry.data.category, locale);
 
+const publisherLogoUrl = Astro.site
+  ? new URL(withBase('apple-touch-icon.png'), Astro.site).toString()
+  : withBase('apple-touch-icon.png');
+
 const articleJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
@@ -68,6 +72,10 @@ const articleJsonLd = {
     '@type': 'CollegeOrUniversity',
     name: t.brand.name,
     url: Astro.site ? new URL(withBase(''), Astro.site).toString() : undefined,
+    logo: {
+      '@type': 'ImageObject',
+      url: publisherLogoUrl,
+    },
   },
 };
 ---
@@ -91,6 +99,7 @@ const articleJsonLd = {
     title={t.news.bannerTitle}
     headingTag="p"
     bannerImage={bannerNewsImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.news.breadcrumbCurrent, href: localePath(locale, 'news') },
@@ -176,7 +185,7 @@ const articleJsonLd = {
 
         <aside class="page-sidebar">
           <div class="sidebar-widget">
-            <h4>{t.news.sidebarTitle}</h4>
+            <h2>{t.news.sidebarTitle}</h2>
             <ul class="sidebar-nav">
               {
                 t.news.categories.map(cat => (
@@ -194,7 +203,7 @@ const articleJsonLd = {
           </div>
 
           <div class="sidebar-widget">
-            <h4>{t.news.latestNewsTitle}</h4>
+            <h2>{t.news.latestNewsTitle}</h2>
             <ul class="recent-news-list">
               {
                 recentEntries.map(item => {

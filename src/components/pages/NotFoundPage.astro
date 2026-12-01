@@ -32,6 +32,7 @@ const enShell = enUi
   ? {
       basePrefix: getBasePrefix(),
       title: enUi.notFound.title,
+      description: enUi.notFound.description,
       skipToMain: enUi.nav.skipToMain,
       menuToggleAria: enUi.nav.menuToggleAria,
       mainNavAria: enUi.nav.mainNavAria,
@@ -120,6 +121,28 @@ const enShell = enUi
   description={t.notFound.description}
   noIndex={true}
 >
+  {
+    enShell && (
+      <Fragment slot="head">
+        <script is:inline define:vars={{ basePrefix: enShell.basePrefix }}>
+          (() => {
+            let pathname = window.location.pathname;
+            if (basePrefix) {
+              if (pathname !== basePrefix && !pathname.startsWith(`${basePrefix}/`)) {
+                return;
+              }
+              pathname = pathname.slice(basePrefix.length) || '/';
+            }
+            if (/^\/en(\/|$)/.test(pathname)) {
+              const root = document.documentElement;
+              root.classList.add('en-404-syncing');
+              window.setTimeout(() => root.classList.remove('en-404-syncing'), 500);
+            }
+          })();
+        </script>
+      </Fragment>
+    )
+  }
   <main id="main-content" class="not-found-section">
     <div class="container">
       <div class="not-found-card">
@@ -141,175 +164,185 @@ const enShell = enUi
 
   {
     enShell && (
-      <script is:inline define:vars={{ enShell }}>
-        (() => {
-          let pathname = window.location.pathname;
-          if (enShell.basePrefix) {
-            if (pathname !== enShell.basePrefix && !pathname.startsWith(`${enShell.basePrefix}/`)) {
-              return;
-            }
-            pathname = pathname.slice(enShell.basePrefix.length) || '/';
-          }
-          if (!/^\/en(\/|$)/.test(pathname)) return;
+      <Fragment slot="body-end">
+        <script is:inline define:vars={{ enShell }}>
+          (() => {
+            const root = document.documentElement;
+            try {
+              let pathname = window.location.pathname;
+              if (enShell.basePrefix) {
+                if (pathname !== enShell.basePrefix && !pathname.startsWith(`${enShell.basePrefix}/`)) {
+                  return;
+                }
+                pathname = pathname.slice(enShell.basePrefix.length) || '/';
+              }
+              if (!/^\/en(\/|$)/.test(pathname)) return;
 
-          document.documentElement.lang = 'en';
-          document.title = enShell.title;
+              root.lang = 'en';
+              document.title = enShell.title;
 
-          const setIconText = (el, text) => {
-            if (!el) return;
-            const svg = el.querySelector('svg');
-            el.textContent = '';
-            if (svg) {
-              el.appendChild(svg);
-              el.appendChild(document.createTextNode(` ${text}`));
-            } else {
-              el.textContent = text;
-            }
-          };
+              const metaDesc = document.querySelector('meta[name="description"]');
+              if (metaDesc) metaDesc.setAttribute('content', enShell.description);
 
-          const skipLink = document.querySelector('.skip-link');
-          if (skipLink) skipLink.textContent = enShell.skipToMain;
+              const setIconText = (el, text) => {
+                if (!el) return;
+                const svg = el.querySelector('svg');
+                el.textContent = '';
+                if (svg) {
+                  el.appendChild(svg);
+                  el.appendChild(document.createTextNode(` ${text}`));
+                } else {
+                  el.textContent = text;
+                }
+              };
 
-          const topInfoSpans = document.querySelectorAll('.top-info > span');
-          setIconText(topInfoSpans[0], enShell.brand.phone);
-          setIconText(topInfoSpans[1], enShell.brand.email);
+              const skipLink = document.querySelector('.skip-link');
+              if (skipLink) skipLink.textContent = enShell.skipToMain;
 
-          const topLinks = document.querySelectorAll('.top-links a');
-          enShell.topLinks.forEach((item, idx) => {
-            const link = topLinks[idx];
-            if (!link) return;
-            link.setAttribute('href', item.href);
-            link.textContent = item.label;
-          });
-          const langSwitch = topLinks[2];
-          if (langSwitch) {
-            langSwitch.setAttribute('href', enShell.switchLink.href);
-            langSwitch.setAttribute('lang', enShell.switchLink.lang);
-            langSwitch.setAttribute('hreflang', enShell.switchLink.lang);
-            langSwitch.setAttribute('aria-label', enShell.switchLink.aria);
-            langSwitch.textContent = enShell.switchLink.label;
-          }
+              const topInfoSpans = document.querySelectorAll('.top-info > span');
+              setIconText(topInfoSpans[0], enShell.brand.phone);
+              setIconText(topInfoSpans[1], enShell.brand.email);
 
-          const logoLink = document.querySelector('header a.logo');
-          if (logoLink) {
-            logoLink.setAttribute('href', enShell.homeHref);
-            const markEl = logoLink.querySelector('.logo-icon');
-            const titleEl = logoLink.querySelector('.logo-title');
-            const subtitleEl = logoLink.querySelector('.logo-text p');
-            if (markEl) markEl.textContent = enShell.brand.mark;
-            if (titleEl) titleEl.textContent = enShell.brand.name;
-            if (subtitleEl) subtitleEl.textContent = enShell.brand.enName;
-          }
-
-          const menuToggle = document.getElementById('mobile-menu');
-          if (menuToggle) {
-            menuToggle.setAttribute('aria-label', enShell.menuToggleAria);
-          }
-
-          const navMenu = document.getElementById('nav-menu');
-          if (navMenu) {
-            navMenu.setAttribute('aria-label', enShell.mainNavAria);
-            const navLinks = navMenu.querySelectorAll('ul li a');
-            enShell.navItems.forEach((item, idx) => {
-              const link = navLinks[idx];
-              if (!link) return;
-              link.setAttribute('href', item.href);
-              link.textContent = item.label;
-            });
-            const applyLink = navMenu.querySelector('a.btn-apply');
-            if (applyLink) {
-              applyLink.setAttribute('href', enShell.applyHref);
-              applyLink.textContent = enShell.applyLabel;
-            }
-          }
-
-          const mainEl = document.getElementById('main-content');
-          if (mainEl) {
-            const heading = mainEl.querySelector('h1');
-            const primaryDesc = mainEl.querySelector('.not-found-desc[data-role="primary"]');
-            const secondaryDesc = mainEl.querySelector('.not-found-desc[data-role="secondary"]');
-            const primaryBtn = mainEl.querySelector('.not-found-actions a[data-role="primary"]');
-            const secondaryBtn = mainEl.querySelector('.not-found-actions a[data-role="secondary"]');
-
-            if (heading) heading.textContent = enShell.notFound.heading;
-            if (primaryDesc) primaryDesc.textContent = enShell.notFound.desc;
-            if (secondaryDesc) secondaryDesc.textContent = enShell.notFound.secondaryDesc;
-            if (primaryBtn) {
-              primaryBtn.setAttribute('href', enShell.notFound.primaryHref);
-              primaryBtn.textContent = enShell.notFound.primaryLabel;
-            }
-            if (secondaryBtn) {
-              secondaryBtn.setAttribute('href', enShell.notFound.secondaryHref);
-              secondaryBtn.textContent = enShell.notFound.secondaryLabel;
-            }
-          }
-
-          const applyFooter = () => {
-            const footer = document.querySelector('footer');
-            if (!footer) return false;
-
-            const footerMark = footer.querySelector('.footer-logo .logo-icon');
-            const footerBrandName = footer.querySelector('.footer-logo span');
-            if (footerMark) footerMark.textContent = enShell.brand.mark;
-            if (footerBrandName) footerBrandName.textContent = enShell.brand.name;
-
-            const footerContact = footer.querySelector('.footer-about > p');
-            if (footerContact) {
-              footerContact.textContent = '';
-              footerContact.appendChild(document.createTextNode(enShell.brand.address));
-              footerContact.appendChild(document.createElement('br'));
-              footerContact.appendChild(document.createTextNode(enShell.brand.phone));
-              footerContact.appendChild(document.createElement('br'));
-              footerContact.appendChild(document.createTextNode(enShell.brand.email));
-            }
-
-            const socialLinks = footer.querySelectorAll('.social-icons a');
-            enShell.footer.socials.forEach((item, idx) => {
-              const link = socialLinks[idx];
-              if (!link) return;
-              link.setAttribute('href', item.href);
-              link.setAttribute('aria-label', item.aria);
-              link.setAttribute('title', item.aria);
-            });
-
-            const columns = footer.querySelectorAll('.footer-col:not(.footer-about)');
-            enShell.footer.columns.forEach((col, idx) => {
-              const colEl = columns[idx];
-              if (!colEl) return;
-              const colTitle = colEl.querySelector('h4');
-              if (colTitle) colTitle.textContent = col.title;
-              const colLinks = colEl.querySelectorAll('ul li a');
-              col.links.forEach((item, linkIdx) => {
-                const link = colLinks[linkIdx];
+              const topLinks = document.querySelectorAll('.top-links a');
+              enShell.topLinks.forEach((item, idx) => {
+                const link = topLinks[idx];
                 if (!link) return;
                 link.setAttribute('href', item.href);
                 link.textContent = item.label;
               });
-            });
+              const langSwitch = topLinks[2];
+              if (langSwitch) {
+                langSwitch.setAttribute('href', enShell.switchLink.href);
+                langSwitch.setAttribute('lang', enShell.switchLink.lang);
+                langSwitch.setAttribute('hreflang', enShell.switchLink.lang);
+                langSwitch.setAttribute('aria-label', enShell.switchLink.aria);
+                langSwitch.textContent = enShell.switchLink.label;
+              }
 
-            const copyrightPara = footer.querySelector('.copyright p');
-            if (copyrightPara) {
-              copyrightPara.textContent = '';
-              copyrightPara.appendChild(document.createTextNode(`${enShell.footer.copyright} | `));
-              const contactLink = document.createElement('a');
-              contactLink.setAttribute('href', enShell.footer.contactPolicyHref);
-              contactLink.textContent = enShell.footer.contactPolicyLabel;
-              copyrightPara.appendChild(contactLink);
-              copyrightPara.appendChild(document.createTextNode(' | '));
-              const overviewLink = document.createElement('a');
-              overviewLink.setAttribute('href', enShell.footer.overviewHref);
-              overviewLink.textContent = enShell.footer.overviewLabel;
-              copyrightPara.appendChild(overviewLink);
+              const logoLink = document.querySelector('header a.logo');
+              if (logoLink) {
+                logoLink.setAttribute('href', enShell.homeHref);
+                const markEl = logoLink.querySelector('.logo-icon');
+                const titleEl = logoLink.querySelector('.logo-title');
+                const subtitleEl = logoLink.querySelector('.logo-text p');
+                if (markEl) markEl.textContent = enShell.brand.mark;
+                if (titleEl) titleEl.textContent = enShell.brand.name;
+                if (subtitleEl) subtitleEl.textContent = enShell.brand.enName;
+              }
+
+              const menuToggle = document.getElementById('mobile-menu');
+              if (menuToggle) {
+                menuToggle.setAttribute('aria-label', enShell.menuToggleAria);
+              }
+
+              const navMenu = document.getElementById('nav-menu');
+              if (navMenu) {
+                navMenu.setAttribute('aria-label', enShell.mainNavAria);
+                const navLinks = navMenu.querySelectorAll('ul li a');
+                enShell.navItems.forEach((item, idx) => {
+                  const link = navLinks[idx];
+                  if (!link) return;
+                  link.setAttribute('href', item.href);
+                  link.textContent = item.label;
+                });
+                const applyLink = navMenu.querySelector('a.btn-apply');
+                if (applyLink) {
+                  applyLink.setAttribute('href', enShell.applyHref);
+                  applyLink.textContent = enShell.applyLabel;
+                }
+              }
+
+              const mainEl = document.getElementById('main-content');
+              if (mainEl) {
+                const heading = mainEl.querySelector('h1');
+                const primaryDesc = mainEl.querySelector('.not-found-desc[data-role="primary"]');
+                const secondaryDesc = mainEl.querySelector('.not-found-desc[data-role="secondary"]');
+                const primaryBtn = mainEl.querySelector('.not-found-actions a[data-role="primary"]');
+                const secondaryBtn = mainEl.querySelector('.not-found-actions a[data-role="secondary"]');
+
+                if (heading) heading.textContent = enShell.notFound.heading;
+                if (primaryDesc) primaryDesc.textContent = enShell.notFound.desc;
+                if (secondaryDesc) secondaryDesc.textContent = enShell.notFound.secondaryDesc;
+                if (primaryBtn) {
+                  primaryBtn.setAttribute('href', enShell.notFound.primaryHref);
+                  primaryBtn.textContent = enShell.notFound.primaryLabel;
+                }
+                if (secondaryBtn) {
+                  secondaryBtn.setAttribute('href', enShell.notFound.secondaryHref);
+                  secondaryBtn.textContent = enShell.notFound.secondaryLabel;
+                }
+              }
+
+              const applyFooter = () => {
+                const footer = document.querySelector('footer');
+                if (!footer) return false;
+
+                const footerMark = footer.querySelector('.footer-logo .logo-icon');
+                const footerBrandName = footer.querySelector('.footer-logo span');
+                if (footerMark) footerMark.textContent = enShell.brand.mark;
+                if (footerBrandName) footerBrandName.textContent = enShell.brand.name;
+
+                const footerContact = footer.querySelector('.footer-about > p');
+                if (footerContact) {
+                  footerContact.textContent = '';
+                  footerContact.appendChild(document.createTextNode(enShell.brand.address));
+                  footerContact.appendChild(document.createElement('br'));
+                  footerContact.appendChild(document.createTextNode(enShell.brand.phone));
+                  footerContact.appendChild(document.createElement('br'));
+                  footerContact.appendChild(document.createTextNode(enShell.brand.email));
+                }
+
+                const socialLinks = footer.querySelectorAll('.social-icons a');
+                enShell.footer.socials.forEach((item, idx) => {
+                  const link = socialLinks[idx];
+                  if (!link) return;
+                  link.setAttribute('href', item.href);
+                  link.setAttribute('aria-label', item.aria);
+                  link.setAttribute('title', item.aria);
+                });
+
+                const columns = footer.querySelectorAll('.footer-col:not(.footer-about)');
+                enShell.footer.columns.forEach((col, idx) => {
+                  const colEl = columns[idx];
+                  if (!colEl) return;
+                  const colTitle = colEl.querySelector('h2');
+                  if (colTitle) colTitle.textContent = col.title;
+                  const colLinks = colEl.querySelectorAll('ul li a');
+                  col.links.forEach((item, linkIdx) => {
+                    const link = colLinks[linkIdx];
+                    if (!link) return;
+                    link.setAttribute('href', item.href);
+                    link.textContent = item.label;
+                  });
+                });
+
+                const copyrightPara = footer.querySelector('.copyright p');
+                if (copyrightPara) {
+                  copyrightPara.textContent = '';
+                  copyrightPara.appendChild(document.createTextNode(`${enShell.footer.copyright} | `));
+                  const contactLink = document.createElement('a');
+                  contactLink.setAttribute('href', enShell.footer.contactPolicyHref);
+                  contactLink.textContent = enShell.footer.contactPolicyLabel;
+                  copyrightPara.appendChild(contactLink);
+                  copyrightPara.appendChild(document.createTextNode(' | '));
+                  const overviewLink = document.createElement('a');
+                  overviewLink.setAttribute('href', enShell.footer.overviewHref);
+                  overviewLink.textContent = enShell.footer.overviewLabel;
+                  copyrightPara.appendChild(overviewLink);
+                }
+
+                return true;
+              };
+
+              if (!applyFooter()) {
+                document.addEventListener('DOMContentLoaded', applyFooter, { once: true });
+              }
+            } finally {
+              root.classList.remove('en-404-syncing');
             }
-
-            return true;
-          };
-
-          if (!applyFooter()) {
-            document.addEventListener('DOMContentLoaded', applyFooter, { once: true });
-          }
-        })();
-      </script>
+          })();
+        </script>
+      </Fragment>
     )
   }
 </BaseLayout>

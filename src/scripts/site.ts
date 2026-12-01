@@ -132,6 +132,7 @@ function initFacultyPage(): void {
   const grid = document.querySelector<HTMLElement>('.faculty-grid');
   if (!grid) return;
 
+  const strings = clientStrings[getClientLocale()];
   const cards = Array.from(grid.querySelectorAll<HTMLElement>('.faculty-card'));
   const searchInput = document.getElementById('facultySearchInput') as HTMLInputElement | null;
   const searchBtn = document.getElementById('facultySearchBtn');
@@ -139,6 +140,7 @@ function initFacultyPage(): void {
     document.querySelectorAll<HTMLAnchorElement>('.sidebar-nav a[data-filter]')
   );
   const emptyState = document.getElementById('facultyEmptyState');
+  const statusRegion = document.getElementById('facultyFilterStatus');
 
   const validFilters = new Set(
     filterLinks.map(link => (link.dataset.filter || '').toLowerCase()).filter(Boolean)
@@ -150,11 +152,17 @@ function initFacultyPage(): void {
   const syncActiveFilterLink = () => {
     filterLinks.forEach(item => {
       const key = (item.dataset.filter || 'all').toLowerCase();
-      item.classList.toggle('active', key === currentFilter);
+      const isActive = key === currentFilter;
+      item.classList.toggle('active', isActive);
+      if (isActive) {
+        item.setAttribute('aria-current', 'true');
+      } else {
+        item.removeAttribute('aria-current');
+      }
     });
   };
 
-  const applyFilter = () => {
+  const applyFilter = (announce = false) => {
     const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
     let visibleCount = 0;
 
@@ -165,7 +173,7 @@ function initFacultyPage(): void {
         card.dataset.title || '',
         card.dataset.college || '',
         card.dataset.areas || '',
-        card.textContent || '',
+        card.dataset.desc || '',
       ]
         .join(' ')
         .toLowerCase();
@@ -181,20 +189,27 @@ function initFacultyPage(): void {
     if (emptyState) {
       emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
     }
+
+    if (announce && statusRegion) {
+      statusRegion.textContent =
+        visibleCount === 0
+          ? strings.facultyNoMatch
+          : strings.facultyMatchCount.replace('{count}', String(visibleCount));
+    }
   };
 
   if (searchInput) {
-    searchInput.addEventListener('input', applyFilter);
+    searchInput.addEventListener('input', () => applyFilter(true));
     searchInput.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        applyFilter();
+        applyFilter(true);
       }
     });
   }
 
   if (searchBtn) {
-    searchBtn.addEventListener('click', applyFilter);
+    searchBtn.addEventListener('click', () => applyFilter(true));
   }
 
   filterLinks.forEach(link => {
@@ -211,12 +226,12 @@ function initFacultyPage(): void {
       }
       window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}`);
 
-      applyFilter();
+      applyFilter(true);
     });
   });
 
   syncActiveFilterLink();
-  applyFilter();
+  applyFilter(false);
 }
 
 function getBasePrefix(): string {
@@ -249,11 +264,18 @@ function initApplyForm(): void {
   const strings = clientStrings[getClientLocale()];
   const successMsg = document.getElementById('successMessage');
   const submitBtn = form.querySelector<HTMLButtonElement>('.btn-submit');
+  const fullNameInput = document.getElementById('fullName') as HTMLInputElement | null;
+  const idNumberInput = document.getElementById('idNumber') as HTMLInputElement | null;
   const statementInput = document.getElementById('statement') as HTMLTextAreaElement | null;
   const statementCounter = document.getElementById('statementCounter');
   const emailInput = document.getElementById('email') as HTMLInputElement | null;
+  const phoneInput = document.getElementById('phone') as HTMLInputElement | null;
   const applicationIdEl = document.getElementById('applicationId');
   const submittedEmailEl = document.getElementById('submittedEmail');
+
+  [fullNameInput, idNumberInput, statementInput, phoneInput].forEach(field => {
+    field?.addEventListener('input', () => field.setCustomValidity(''));
+  });
 
   if (statementInput && statementCounter) {
     const updateCounter = () => {
@@ -265,6 +287,29 @@ function initApplyForm(): void {
 
   form.addEventListener('submit', e => {
     e.preventDefault();
+
+    [fullNameInput, idNumberInput, statementInput].forEach(field => {
+      if (!field) return;
+      if (field.value.length > 0 && field.value.trim() === '') {
+        field.setCustomValidity(strings.requiredTrimError);
+      } else {
+        field.setCustomValidity('');
+      }
+    });
+
+    if (phoneInput) {
+      const rawPhone = phoneInput.value.trim();
+      if (rawPhone !== '') {
+        const digits = rawPhone.replace(/\D/g, '');
+        if (digits.length < 7 || digits.length > 15) {
+          phoneInput.setCustomValidity(strings.phoneInvalidError);
+        } else {
+          phoneInput.setCustomValidity('');
+        }
+      } else {
+        phoneInput.setCustomValidity('');
+      }
+    }
 
     if (!form.checkValidity()) {
       form.reportValidity();

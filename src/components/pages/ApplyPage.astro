@@ -13,6 +13,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
+const maxBirthDate = `${new Date().getUTCFullYear() - 10}-12-31`;
 ---
 
 <BaseLayout
@@ -27,6 +28,7 @@ const t = getUi(locale);
     title={t.apply.bannerTitle}
     subtitle={t.apply.bannerSubtitle}
     bannerImage={bannerApplyImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.apply.breadcrumbParent, href: localePath(locale, 'admissions') },
@@ -58,6 +60,7 @@ const t = getUi(locale);
                 type="text"
                 id="fullName"
                 name="fullName"
+                autocomplete="name"
                 placeholder={t.apply.fullNamePlaceholder}
                 required
               />
@@ -66,13 +69,13 @@ const t = getUi(locale);
               <label for="birthDate">
                 {t.apply.birthDateLabel} <span class="required">*</span>
               </label>
-              <input type="date" id="birthDate" name="birthDate" min="1950-01-01" max="2015-12-31" required />
+              <input type="date" id="birthDate" name="birthDate" min="1950-01-01" max={maxBirthDate} required />
             </div>
             <div class="form-group">
               <label for="gender">
                 {t.apply.genderLabel} <span class="required">*</span>
               </label>
-              <select id="gender" name="gender" required>
+              <select id="gender" name="gender" autocomplete="sex" required>
                 <option value="" disabled selected>{t.apply.genderPlaceholder}</option>
                 {
                   t.apply.genderOptions.map(opt => (
@@ -89,6 +92,7 @@ const t = getUi(locale);
                 type="text"
                 id="idNumber"
                 name="idNumber"
+                autocomplete="off"
                 placeholder={t.apply.idNumberPlaceholder}
                 required
               />
@@ -101,6 +105,7 @@ const t = getUi(locale);
                 type="email"
                 id="email"
                 name="email"
+                autocomplete="email"
                 placeholder={t.apply.emailPlaceholder}
                 required
               />
@@ -113,8 +118,9 @@ const t = getUi(locale);
                 type="tel"
                 id="phone"
                 name="phone"
+                autocomplete="tel"
                 placeholder={t.apply.phonePlaceholder}
-                pattern={'^[+\\d][\\d\\s\\-]{6,19}$'}
+                pattern={'(?=.*(?:\\d.*){7,})[+\\(\\d][\\d\\s\\(\\)\\-]{6,23}'}
                 title={t.apply.phoneTitle}
                 required
               />
@@ -184,7 +190,7 @@ const t = getUi(locale);
 
       <div id="successMessage" class="success-message" style="display: none;">
         <div class="success-icon"><Icon name="check-circle" /></div>
-        <h3>{t.apply.successTitle}</h3>
+        <h2>{t.apply.successTitle}</h2>
         <p>
           {t.apply.successIdPrefix}
           <strong id="applicationId"></strong>

@@ -110,7 +110,7 @@
 .content-image figcaption {
     text-align: center;
     font-size: 0.9rem;
-    color: #888;
+    color: var(--muted-text);
     margin-top: 10px;
     font-style: italic;
 }
@@ -124,7 +124,7 @@
     margin-bottom: 30px;
 }
 
-.sidebar-widget h4 {
+.sidebar-widget h2 {
     font-size: 1.2rem;
     margin-bottom: 20px;
     padding-bottom: 10px;
@@ -132,7 +132,7 @@
     position: relative;
 }
 
-.sidebar-widget h4::after {
+.sidebar-widget h2::after {
     content: '';
     position: absolute;
     bottom: -2px;
@@ -208,7 +208,7 @@
     width: 100%;
     text-align: center;
     background: var(--accent-color);
-    color: #fff;
+    color: var(--primary-color);
     padding: 12px;
     border-radius: 4px;
     margin-top: 20px;
@@ -216,8 +216,8 @@
 }
 
 .btn-full:hover {
-    background: #b38f30;
-    color: #fff;
+    background: #D9B44A;
+    color: var(--primary-color);
 }
 
 .empty-state {

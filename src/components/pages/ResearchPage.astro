@@ -28,6 +28,7 @@ const labs = keyLabs[locale];
   <PageBanner
     title={t.research.bannerTitle}
     bannerImage={bannerResearchImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.research.breadcrumbCurrent },
@@ -67,7 +68,7 @@ const labs = keyLabs[locale];
 
         <aside class="page-sidebar">
           <div class="sidebar-widget">
-            <h4>{t.research.sidebarTitle}</h4>
+            <h2>{t.research.sidebarTitle}</h2>
             <ul class="sidebar-nav">
               {
                 t.research.sidebarLinks.map(item => (

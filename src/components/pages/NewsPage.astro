@@ -51,6 +51,21 @@ const pageTitle =
       ? `${activeCategoryLabel} - ${t.news.title}`
       : t.news.title;
 
+const pageDescription =
+  isCategory && currentPage > 1
+    ? locale === 'zh'
+      ? `${t.brand.name}「${activeCategoryLabel}」栏目新闻与动态汇总（${pageProgressText}）。`
+      : `Latest ${activeCategoryLabel} stories and updates from ${t.brand.name} (${pageProgressText}).`
+    : isCategory
+      ? locale === 'zh'
+        ? `${t.brand.name}「${activeCategoryLabel}」栏目新闻与动态汇总。`
+        : `Latest ${activeCategoryLabel} stories and updates from ${t.brand.name}.`
+      : currentPage > 1
+        ? locale === 'zh'
+          ? `${t.news.description}（${pageProgressText}）`
+          : `${t.news.description} (${pageProgressText})`
+        : t.news.description;
+
 const breadcrumbs: BreadcrumbItem[] = [{ label: t.nav.home, href: localePath(locale, '') }];
 if (!isCategory && currentPage === 1) {
   breadcrumbs.push({ label: t.news.breadcrumbCurrent });
@@ -91,7 +106,7 @@ const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
   locale={locale}
   currentSlug="news"
   title={pageTitle}
-  description={t.news.description}
+  description={pageDescription}
   ogImage={bannerNewsImg}
   preloadImage={bannerNewsImg}
   zhPathOverride={zhPathOverride}
@@ -104,6 +119,7 @@ const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
     title={t.news.bannerTitle}
     subtitle={bannerSubtitle}
     bannerImage={bannerNewsImg}
+    breadcrumbAria={t.nav.breadcrumbAria}
     breadcrumbs={breadcrumbs}
   />
 
@@ -195,7 +211,7 @@ const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
         <aside class="page-sidebar">
           <div class="sidebar-widget">
-            <h4>{t.news.sidebarTitle}</h4>
+            <h2>{t.news.sidebarTitle}</h2>
             <ul class="sidebar-nav">
               {
                 t.news.categories.map(cat => {

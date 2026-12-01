@@ -13,17 +13,14 @@ import {
 export const getStaticPaths = (async () => {
   return Promise.all(
     NEWS_CATEGORIES.map(async category => {
-      const [entries, otherEntries] = await Promise.all([
-        getNewsByCategory('en', category),
-        getNewsByCategory('zh', category),
-      ]);
+      const entries = await getNewsByCategory('en', category);
       return {
         params: { category },
         props: {
           category,
           entries: entries.slice(0, NEWS_PAGE_SIZE),
           totalPages: getNewsTotalPages(entries.length, NEWS_PAGE_SIZE),
-          hasAlternate: otherEntries.length > 0 || entries.length === 0,
+          hasAlternate: true,
         },
       };
     })

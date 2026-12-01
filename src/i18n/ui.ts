@@ -20,6 +20,7 @@ export const ui = {
       switchLanguageAria: '切换到英文版本',
       menuToggleAria: '切换导航菜单',
       mainNavAria: '主导航',
+      breadcrumbAria: '面包屑导航',
       skipToMain: '跳至正文',
       home: '首页',
       about: '学院概况',
@@ -65,6 +66,7 @@ export const ui = {
       deanSignature: 'Zhang Keji',
       deanRole: '张科技 博士 — 院长、中国工程院院士',
       deanImgAlt: '院长致辞',
+      statsHeading: '办学核心数据',
       stats: [
         { value: '15个', label: '重点学科专业' },
         { value: '1:8', label: '精英师生比' },
@@ -281,6 +283,7 @@ export const ui = {
       switchLanguageAria: 'Switch to Chinese version',
       menuToggleAria: 'Toggle navigation menu',
       mainNavAria: 'Primary navigation',
+      breadcrumbAria: 'Breadcrumb',
       skipToMain: 'Skip to main content',
       home: 'Home',
       about: 'About',
@@ -326,6 +329,7 @@ export const ui = {
       deanSignature: 'Zhang Keji',
       deanRole: 'Dr. Zhang Keji — Dean & Member of the Chinese Academy of Engineering',
       deanImgAlt: "Dean's Welcome",
+      statsHeading: 'Key Facts & Figures',
       stats: [
         { value: '15', label: 'Key Academic Programs' },
         { value: '1:8', label: 'Faculty-Student Ratio' },

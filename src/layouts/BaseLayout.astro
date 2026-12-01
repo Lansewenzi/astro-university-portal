@@ -101,13 +101,18 @@ const headerSwitchHref =
 
 const ogLocale = locale === 'en' ? 'en_US' : 'zh_CN';
 const ogAlternateLocale = locale === 'en' ? 'zh_CN' : 'en_US';
+const siteRootUrl = Astro.site ? new URL(withBase(''), Astro.site).toString() : withBase('');
+const siteLogoUrl = Astro.site
+  ? new URL(withBase('apple-touch-icon.png'), Astro.site).toString()
+  : withBase('apple-touch-icon.png');
 
 const orgJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollegeOrUniversity',
   name: t.brand.name,
   alternateName: locale === 'zh' ? 'Gewu Institute of Technology' : '格物科技学院',
-  url: canonicalUrl,
+  url: siteRootUrl,
+  logo: siteLogoUrl,
   telephone: t.brand.phone,
   email: t.brand.email,
   address: {
@@ -191,12 +196,14 @@ const jsonLd = customJsonLd ?? orgJsonLd;
         </>
       )
     }
+    <slot name="head" />
   </head>
   <body>
     <a href="#main-content" class="skip-link">{t.nav.skipToMain}</a>
     <Header locale={locale} currentSlug={currentSlug} switchHref={headerSwitchHref} />
     <slot />
     <Footer locale={locale} />
+    <slot name="body-end" />
     <script src="../scripts/site.ts"></script>
   </body>
 </html>

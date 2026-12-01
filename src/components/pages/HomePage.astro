@@ -73,11 +73,12 @@ const optimizedHero = await getOptimizedBanner(heroCampusImg);
 
     <section class="stats-section animate-on-scroll">
       <div class="container">
+        <h2 class="sr-only">{t.home.statsHeading}</h2>
         <div class="stats-grid">
           {
             t.home.stats.map(stat => (
               <div class="stat-item">
-                <h3>{stat.value}</h3>
+                <p class="stat-value">{stat.value}</p>
                 <p>{stat.label}</p>
               </div>
             ))
@@ -118,9 +119,9 @@ const optimizedHero = await getOptimizedBanner(heroCampusImg);
                   )}
                   <div class="news-content">
                     <span class="news-date">{dateInfo.formatted}</span>
-                    <h4>
+                    <h3>
                       <a href={url}>{entry.data.title}</a>
-                    </h4>
+                    </h3>
                     <p class="news-excerpt">{entry.data.excerpt}</p>
                     <a href={url} class="news-link">
                       {t.home.readMore} <Icon name="chevron-right" />
