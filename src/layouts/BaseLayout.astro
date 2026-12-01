@@ -1,24 +1,58 @@
 ---
-import '@fortawesome/fontawesome-free/css/all.min.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getHtmlLang, localePath, type Locale, type PageSlug } from '../i18n/config';
+import { getUi } from '../i18n/ui';
 
 interface Props {
   locale: Locale;
-  currentSlug: PageSlug;
+  currentSlug?: PageSlug;
   title: string;
   description: string;
+  ogImage?: string;
+  noIndex?: boolean;
 }
 
-const { locale, currentSlug, title, description } = Astro.props;
+const DEFAULT_OG_IMAGE =
+  'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
+
+const {
+  locale,
+  currentSlug,
+  title,
+  description,
+  ogImage = DEFAULT_OG_IMAGE,
+  noIndex = false,
+} = Astro.props;
+
+const t = getUi(locale);
 const htmlLang = getHtmlLang(locale);
-const zhPath = localePath('zh', currentSlug);
-const enPath = localePath('en', currentSlug);
+const slugForLinks: PageSlug = currentSlug ?? '';
+const zhPath = localePath('zh', slugForLinks);
+const enPath = localePath('en', slugForLinks);
 const zhUrl = Astro.site ? new URL(zhPath, Astro.site).toString() : zhPath;
 const enUrl = Astro.site ? new URL(enPath, Astro.site).toString() : enPath;
 const canonicalUrl = locale === 'en' ? enUrl : zhUrl;
+
+const ogLocale = locale === 'en' ? 'en_US' : 'zh_CN';
+const ogAlternateLocale = locale === 'en' ? 'zh_CN' : 'en_US';
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollegeOrUniversity',
+  name: t.brand.name,
+  alternateName: locale === 'zh' ? 'Boya Institute of Technology' : '博雅科技学院',
+  url: canonicalUrl,
+  telephone: t.brand.phone,
+  email: t.brand.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: t.brand.shortAddress,
+    addressLocality: 'Beijing',
+    addressCountry: 'CN',
+  },
+};
 ---
 
 <!DOCTYPE html>
@@ -29,10 +63,31 @@ const canonicalUrl = locale === 'en' ? enUrl : zhUrl;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+    {
+      noIndex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonicalUrl} />
+          <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+          <link rel="alternate" hreflang="en" href={enUrl} />
+          <link rel="alternate" hreflang="x-default" href={zhUrl} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={t.brand.name} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonicalUrl} />
+          <meta property="og:locale" content={ogLocale} />
+          <meta property="og:locale:alternate" content={ogAlternateLocale} />
+          <meta property="og:image" content={ogImage} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={ogImage} />
+          <script type="application/ld+json" is:inline set:html={JSON.stringify(orgJsonLd)} />
+        </>
+      )
+    }
   </head>
   <body>
     <Header locale={locale} currentSlug={currentSlug} />

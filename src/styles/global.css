@@ -107,10 +107,12 @@ h1, h2, h3, h4, h5, h6 {
 
 .top-info span {
     margin-right: 25px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.top-info i {
-    margin-right: 8px;
+.top-info .icon {
     color: var(--accent-color);
 }
 
@@ -155,7 +157,11 @@ header {
     margin-right: 15px;
 }
 
-.logo-text h1 {
+.logo-text .logo-title {
+    display: block;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.3;
     font-size: 1.6rem;
     color: var(--primary-color);
     letter-spacing: 1px;
@@ -247,6 +253,18 @@ header {
     cursor: pointer;
 }
 
+.menu-toggle .icon-close {
+    display: none;
+}
+
+.menu-toggle[aria-expanded="true"] .icon-bars {
+    display: none;
+}
+
+.menu-toggle[aria-expanded="true"] .icon-close {
+    display: inline-block;
+}
+
 /* --- 首页：Hero Section --- */
 .hero {
     height: 650px;
@@ -273,7 +291,7 @@ header {
     padding: 20px;
 }
 
-.hero-content h2 {
+.hero-content h1 {
     font-size: 3.8rem;
     margin-bottom: 25px;
     color: var(--white);
@@ -440,15 +458,17 @@ header {
     color: var(--secondary-color);
     font-weight: 600;
     font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
 }
 
-.view-more-link i {
+.view-more-link .icon {
     margin-left: 8px;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     transition: transform 0.3s;
 }
 
-.view-more-link:hover i {
+.view-more-link:hover .icon {
     transform: translateX(5px);
 }
 
@@ -529,13 +549,13 @@ header {
     align-items: center;
 }
 
-.news-link i {
+.news-link .icon {
     margin-left: 6px;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     transition: transform 0.3s;
 }
 
-.news-link:hover i {
+.news-link:hover .icon {
     transform: translateX(4px);
 }
 
@@ -670,15 +690,20 @@ footer {
 
 .breadcrumb {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     font-size: 0.9rem;
     color: var(--text-color-light);
 }
 
-.breadcrumb li:not(:last-child)::after {
-    content: '\f105'; /* FontAwesome 右箭头 */
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
+.breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+}
+
+.breadcrumb-sep {
     margin: 0 10px;
+    font-size: 0.78rem;
     color: #ccc;
 }
 
@@ -778,9 +803,9 @@ footer {
     position: relative;
 }
 
-.sidebar-nav li a i {
+.sidebar-nav li a .icon {
     float: right;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     margin-top: 5px;
 }
 
@@ -799,9 +824,10 @@ footer {
     margin-bottom: 15px;
     font-size: 0.95rem;
     display: flex;
+    align-items: flex-start;
 }
 
-.contact-widget p i {
+.contact-widget p .icon {
     color: var(--accent-color);
     margin-right: 10px;
     margin-top: 5px;
@@ -823,7 +849,7 @@ footer {
         margin-left: 20px;
         padding: 10px 20px;
     }
-    .hero h2 {
+    .hero h1 {
         font-size: 3rem;
     }
     .stats-grid {
@@ -903,7 +929,7 @@ footer {
     .hero {
         height: 500px;
     }
-    .hero h2 {
+    .hero h1 {
         font-size: 2.2rem;
     }
     .hero-btns {
@@ -971,7 +997,7 @@ footer {
     box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
 
-.research-item i {
+.research-item .icon {
     font-size: 2.5rem;
     color: var(--primary-color);
     margin-right: 25px;
@@ -1268,7 +1294,7 @@ footer {
     align-items: center;
 }
 
-.alert-box i {
+.alert-box .icon {
     font-size: 1.2rem;
     margin-right: 15px;
 }
@@ -1291,7 +1317,7 @@ footer {
     margin-bottom: 25px;
 }
 
-.form-title i {
+.form-title .icon {
     margin-right: 10px;
     color: var(--accent-color);
 }
@@ -1388,6 +1414,7 @@ footer {
     font-size: 5rem;
     color: #2ecc71;
     margin-bottom: 20px;
+    line-height: 1;
 }
 
 .success-message h3 {
@@ -1520,10 +1547,10 @@ h2[id], h3[id], article[id], figure[id], div[id] {
     color: var(--text-color-light);
 }
 
-.empty-state i {
+.empty-state .icon {
     font-size: 2.2rem;
     color: var(--secondary-color);
-    margin-bottom: 12px;
+    margin: 0 auto 12px;
     display: block;
 }
 
@@ -1549,6 +1576,14 @@ h2[id], h3[id], article[id], figure[id], div[id] {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+}
+
+.news-toggle-icon {
+    transition: transform 0.25s ease;
+}
+
+.news-toggle-btn[aria-expanded="true"] .news-toggle-icon {
+    transform: rotate(180deg);
 }
 
 /* 师资简历轻量弹窗 */
@@ -1656,7 +1691,7 @@ html[lang="en"] {
     --font-serif: Georgia, "Times New Roman", "Noto Serif SC", serif;
 }
 
-html[lang="en"] .logo-text h1 {
+html[lang="en"] .logo-text .logo-title {
     font-size: 1.2rem;
     letter-spacing: 0.3px;
 }
@@ -1679,12 +1714,12 @@ html[lang="en"] .btn-apply {
     padding: 10px 18px;
 }
 
-html[lang="en"] .hero-content h2 {
+html[lang="en"] .hero-content h1 {
     font-size: 3.1rem;
 }
 
 @media (max-width: 1024px) {
-    html[lang="en"] .logo-text h1 {
+    html[lang="en"] .logo-text .logo-title {
         font-size: 1.05rem;
     }
     html[lang="en"] .nav-menu ul li {
@@ -1708,7 +1743,83 @@ html[lang="en"] .hero-content h2 {
         margin: 20px 0 0 0;
         padding: 12px 20px;
     }
-    html[lang="en"] .hero-content h2 {
+    html[lang="en"] .hero-content h1 {
         font-size: 2rem;
     }
+}
+
+/* =========================================
+   通用 SVG 图标与 404 页面样式
+   ========================================= */
+
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+}
+
+.not-found-section {
+    padding: 90px 0;
+    text-align: center;
+    background-color: var(--light-bg);
+}
+
+.not-found-card {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--white);
+    padding: 56px 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.not-found-code {
+    font-family: var(--font-sans);
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent-color);
+    margin-bottom: 16px;
+}
+
+.not-found-card h1 {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 18px;
+}
+
+.not-found-desc {
+    color: var(--text-color-light);
+    margin-bottom: 10px;
+}
+
+.not-found-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.not-found-actions .btn-hero {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.not-found-actions .btn-hero:hover {
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.not-found-actions .btn-hero.primary {
+    border-color: var(--accent-color);
+}
+
+.not-found-actions .btn-hero.primary:hover {
+    background: #b38f30;
+    border-color: #b38f30;
+    color: var(--white);
 }

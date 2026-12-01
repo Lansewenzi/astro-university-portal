@@ -1,14 +1,15 @@
+import type { IconName } from '../types/icon';
 import type { Locale } from '../i18n/config';
 
 export interface ResearchArea {
-  icon: string;
+  icon: Extract<IconName, 'microchip' | 'leaf' | 'robot'>;
   zh: { title: string; description: string };
   en: { title: string; description: string };
 }
 
 export const researchAreas: ResearchArea[] = [
   {
-    icon: 'fas fa-microchip',
+    icon: 'microchip',
     zh: {
       title: '人工智能与大数据',
       description: '聚焦计算机视觉、自然语言处理及工业大数据分析，致力于解决智能制造中的核心算法问题。',
@@ -20,7 +21,7 @@ export const researchAreas: ResearchArea[] = [
     },
   },
   {
-    icon: 'fas fa-leaf',
+    icon: 'leaf',
     zh: {
       title: '新能源与新材料',
       description: '主要研究高效太阳能电池、固态锂电池关键材料及碳捕集技术。',
@@ -32,7 +33,7 @@ export const researchAreas: ResearchArea[] = [
     },
   },
   {
-    icon: 'fas fa-robot',
+    icon: 'robot',
     zh: {
       title: '智能机器人技术',
       description: '研发特种作业机器人、医疗手术机器人及人机协作系统。',

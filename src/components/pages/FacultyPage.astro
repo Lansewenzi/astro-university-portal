@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
@@ -11,6 +12,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
+const BANNER_IMAGE =
+  'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -18,10 +21,11 @@ const t = getUi(locale);
   currentSlug="faculty"
   title={t.faculty.title}
   description={t.faculty.description}
+  ogImage={BANNER_IMAGE}
 >
   <PageBanner
     title={t.faculty.bannerTitle}
-    bannerImage="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    bannerImage={BANNER_IMAGE}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.faculty.breadcrumbCurrent },
@@ -67,7 +71,7 @@ const t = getUi(locale);
           </div>
 
           <div id="facultyEmptyState" class="empty-state" style="display: none;">
-            <i class="fas fa-user-slash"></i>
+            <Icon name="user-slash" />
             <p>{t.faculty.emptyText}</p>
           </div>
         </main>
@@ -83,7 +87,7 @@ const t = getUi(locale);
                 aria-label={t.faculty.searchAria}
               />
               <button type="button" id="facultySearchBtn" aria-label={t.faculty.searchBtnAria}>
-                <i class="fas fa-search"></i>
+                <Icon name="search" />
               </button>
             </div>
           </div>
@@ -125,7 +129,7 @@ const t = getUi(locale);
         class="modal-close"
         aria-label={t.faculty.modalCloseAria}
       >
-        <i class="fas fa-times"></i>
+        <Icon name="close" />
       </button>
       <div class="modal-header">
         <img id="modalFacultyImg" class="modal-avatar" src="" alt="" />

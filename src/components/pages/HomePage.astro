@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import { getNewsContent, newsList } from '../../data/news';
@@ -11,6 +12,8 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const featuredNews = newsList.slice(0, 3);
+const HERO_OG_IMAGE =
+  'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -18,97 +21,100 @@ const featuredNews = newsList.slice(0, 3);
   currentSlug=""
   title={t.home.title}
   description={t.home.description}
+  ogImage={HERO_OG_IMAGE}
 >
-  <section class="hero">
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <h2>{t.home.heroTitle}</h2>
-      <p>{t.home.heroSubtitle}</p>
-      <div class="hero-btns">
-        <a href={localePath(locale, 'admissions')} class="btn-hero primary">
-          {t.home.explorePrograms}
-        </a>
-        <a href={localePath(locale, 'about', 'contact')} class="btn-hero">
-          {t.home.bookVisit}
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section welcome-section">
-    <div class="container">
-      <div class="grid-2">
-        <div class="welcome-text animate-fade-in-left">
-          <h2 class="section-title">{t.home.deanTitle}</h2>
-          <p class="lead">{t.home.deanLead}</p>
-          <p>{t.home.deanP1}</p>
-          <p>{t.home.deanP2}</p>
-          <div class="signature">{t.home.deanSignature}</div>
-          <div class="title-role">{t.home.deanRole}</div>
-        </div>
-        <div class="welcome-img-box animate-fade-in-right">
-          <img
-            src="https://images.unsplash.com/photo-1557425955-df376b5903c8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80"
-            alt={t.home.deanImgAlt}
-            class="welcome-img"
-            loading="lazy"
-          />
+  <main>
+    <section class="hero">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1>{t.home.heroTitle}</h1>
+        <p>{t.home.heroSubtitle}</p>
+        <div class="hero-btns">
+          <a href={localePath(locale, 'admissions')} class="btn-hero primary">
+            {t.home.explorePrograms}
+          </a>
+          <a href={localePath(locale, 'about', 'contact')} class="btn-hero">
+            {t.home.bookVisit}
+          </a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="stats-section animate-on-scroll">
-    <div class="container">
-      <div class="stats-grid">
-        {
-          t.home.stats.map(stat => (
-            <div class="stat-item">
-              <h3>{stat.value}</h3>
-              <p>{stat.label}</p>
-            </div>
-          ))
-        }
+    <section class="section welcome-section">
+      <div class="container">
+        <div class="grid-2">
+          <div class="welcome-text animate-fade-in-left">
+            <h2 class="section-title">{t.home.deanTitle}</h2>
+            <p class="lead">{t.home.deanLead}</p>
+            <p>{t.home.deanP1}</p>
+            <p>{t.home.deanP2}</p>
+            <div class="signature">{t.home.deanSignature}</div>
+            <div class="title-role">{t.home.deanRole}</div>
+          </div>
+          <div class="welcome-img-box animate-fade-in-right">
+            <img
+              src="https://images.unsplash.com/photo-1557425955-df376b5903c8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80"
+              alt={t.home.deanImgAlt}
+              class="welcome-img"
+              loading="lazy"
+            />
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section news-section">
-    <div class="container">
-      <div class="section-header-flex">
-        <h2 class="section-title">{t.home.newsHeading}</h2>
-        <a href={localePath(locale, 'news')} class="view-more-link">
-          {t.home.viewMore} <i class="fas fa-arrow-right"></i>
-        </a>
-      </div>
-
-      <div class="news-grid animate-on-scroll">
-        {
-          featuredNews.map(item => {
-            const content = getNewsContent(item, locale);
-            return (
-              <div class="news-card">
-                <div class="news-img-wrapper">
-                  <img
-                    src={item.image}
-                    alt={content.imageAlt || content.title}
-                    class="news-img"
-                    loading="lazy"
-                  />
-                </div>
-                <div class="news-content">
-                  <span class="news-date">{content.dateFormatted}</span>
-                  <h4>{content.title}</h4>
-                  <p class="news-excerpt">{content.excerpt}</p>
-                  <a href={localePath(locale, 'news', item.id)} class="news-link">
-                    {t.home.readMore} <i class="fas fa-chevron-right"></i>
-                  </a>
-                </div>
+    <section class="stats-section animate-on-scroll">
+      <div class="container">
+        <div class="stats-grid">
+          {
+            t.home.stats.map(stat => (
+              <div class="stat-item">
+                <h3>{stat.value}</h3>
+                <p>{stat.label}</p>
               </div>
-            );
-          })
-        }
+            ))
+          }
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="section news-section">
+      <div class="container">
+        <div class="section-header-flex">
+          <h2 class="section-title">{t.home.newsHeading}</h2>
+          <a href={localePath(locale, 'news')} class="view-more-link">
+            {t.home.viewMore} <Icon name="arrow-right" />
+          </a>
+        </div>
+
+        <div class="news-grid animate-on-scroll">
+          {
+            featuredNews.map(item => {
+              const content = getNewsContent(item, locale);
+              return (
+                <div class="news-card">
+                  <div class="news-img-wrapper">
+                    <img
+                      src={item.image}
+                      alt={content.imageAlt || content.title}
+                      class="news-img"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="news-content">
+                    <span class="news-date">{content.dateFormatted}</span>
+                    <h4>{content.title}</h4>
+                    <p class="news-excerpt">{content.excerpt}</p>
+                    <a href={localePath(locale, 'news', item.id)} class="news-link">
+                      {t.home.readMore} <Icon name="chevron-right" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+  </main>
 </BaseLayout>

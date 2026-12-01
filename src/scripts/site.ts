@@ -6,7 +6,6 @@ function initMobileMenu(): void {
   const header = document.querySelector('header');
 
   if (!menuToggle || !navMenu) return;
-  const menuIcon = menuToggle.querySelector('i');
 
   const openMenu = () => {
     const bottom = header ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) : 80;
@@ -14,10 +13,6 @@ function initMobileMenu(): void {
     navMenu.style.height = `calc(100vh - ${bottom}px)`;
     navMenu.classList.add('active');
     menuToggle.setAttribute('aria-expanded', 'true');
-    if (menuIcon) {
-      menuIcon.classList.remove('fa-bars');
-      menuIcon.classList.add('fa-times');
-    }
     document.body.style.overflow = 'hidden';
   };
 
@@ -26,10 +21,6 @@ function initMobileMenu(): void {
     navMenu.style.top = '';
     navMenu.style.height = '';
     menuToggle.setAttribute('aria-expanded', 'false');
-    if (menuIcon) {
-      menuIcon.classList.remove('fa-times');
-      menuIcon.classList.add('fa-bars');
-    }
     document.body.style.overflow = '';
   };
 
@@ -228,18 +219,14 @@ function initNewsPage(): void {
   const setArticleExpanded = (article: HTMLElement, expand: boolean) => {
     const fullText = article.querySelector<HTMLElement>('.news-full-text');
     const toggleBtn = article.querySelector<HTMLButtonElement>('.news-toggle-btn');
+    const toggleLabel = toggleBtn?.querySelector<HTMLElement>('.news-toggle-label');
     if (!fullText) return;
     fullText.classList.toggle('expanded', expand);
 
-    if (toggleBtn) {
-      const icon = document.createElement('i');
-      icon.className = expand ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
-      const label = document.createTextNode(
-        `${expand ? strings.collapseFull : strings.expandFull} `
-      );
-      toggleBtn.replaceChildren(label, icon);
-      toggleBtn.setAttribute('aria-expanded', expand ? 'true' : 'false');
+    if (toggleLabel) {
+      toggleLabel.textContent = expand ? strings.collapseFull : strings.expandFull;
     }
+    toggleBtn?.setAttribute('aria-expanded', expand ? 'true' : 'false');
   };
 
   const renderPagination = (totalPages: number) => {

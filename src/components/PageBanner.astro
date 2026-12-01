@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 export interface BreadcrumbItem {
   label: string;
   href?: string;
@@ -31,7 +33,10 @@ const { title, subtitle, bannerImage, breadcrumbs } = Astro.props;
             {crumb.href && index < breadcrumbs.length - 1 ? (
               <a href={crumb.href}>{crumb.label}</a>
             ) : (
-              crumb.label
+              <span>{crumb.label}</span>
+            )}
+            {index < breadcrumbs.length - 1 && (
+              <Icon name="chevron-right" class="breadcrumb-sep" />
             )}
           </li>
         ))

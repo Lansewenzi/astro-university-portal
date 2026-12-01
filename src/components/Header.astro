@@ -1,16 +1,17 @@
 ---
+import Icon from './Icon.astro';
 import { getAlternateLocale, getHtmlLang, localePath, type Locale, type PageSlug } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
 interface Props {
   locale: Locale;
-  currentSlug: PageSlug;
+  currentSlug?: PageSlug;
 }
 
 const { locale, currentSlug } = Astro.props;
 const t = getUi(locale);
 const otherLocale = getAlternateLocale(locale);
-const switchHref = localePath(otherLocale, currentSlug);
+const switchHref = localePath(otherLocale, currentSlug ?? '');
 
 const navItems: Array<{ slug: PageSlug; label: string }> = [
   { slug: '', label: t.nav.home },
@@ -25,8 +26,8 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
 <div class="top-bar">
   <div class="container top-bar-container">
     <div class="top-info">
-      <span><i class="fas fa-phone-alt"></i> {t.brand.phone}</span>
-      <span><i class="fas fa-envelope"></i> {t.brand.email}</span>
+      <span><Icon name="phone" /> {t.brand.phone}</span>
+      <span><Icon name="envelope" /> {t.brand.email}</span>
     </div>
     <div class="top-links">
       <a href={localePath(locale, 'faculty')}>{t.nav.facultyPortal}</a> &nbsp;|&nbsp;
@@ -48,7 +49,7 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
     <a href={localePath(locale, '')} class="logo">
       <div class="logo-icon">{t.brand.mark}</div>
       <div class="logo-text">
-        <h1>{t.brand.name}</h1>
+        <span class="logo-title">{t.brand.name}</span>
         <p>{t.brand.enName}</p>
       </div>
     </a>
@@ -59,7 +60,8 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
       aria-label={t.nav.menuToggleAria}
       aria-expanded="false"
     >
-      <i class="fas fa-bars"></i>
+      <Icon name="bars" class="icon-bars" />
+      <Icon name="close" class="icon-close" />
     </button>
     <nav class="nav-menu" id="nav-menu">
       <ul>

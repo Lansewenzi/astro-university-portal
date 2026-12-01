@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
@@ -10,6 +11,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
+const BANNER_IMAGE =
+  'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -17,11 +20,12 @@ const t = getUi(locale);
   currentSlug="apply"
   title={t.apply.title}
   description={t.apply.description}
+  ogImage={BANNER_IMAGE}
 >
   <PageBanner
     title={t.apply.bannerTitle}
     subtitle={t.apply.bannerSubtitle}
-    bannerImage="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    bannerImage={BANNER_IMAGE}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.apply.breadcrumbParent, href: localePath(locale, 'admissions') },
@@ -29,10 +33,10 @@ const t = getUi(locale);
     ]}
   />
 
-  <section class="section">
+  <main class="section">
     <div class="container container-narrow">
       <div class="alert-box">
-        <i class="fas fa-info-circle"></i>
+        <Icon name="info-circle" />
         <p>
           <strong>{t.apply.noticePrefix}</strong>
           {t.apply.noticeText}
@@ -41,9 +45,9 @@ const t = getUi(locale);
 
       <form id="applicationForm" class="apply-form">
         <div class="form-section">
-          <h3 class="form-title">
-            <i class="far fa-user"></i> {t.apply.personalSection}
-          </h3>
+          <h2 class="form-title">
+            <Icon name="user" /> {t.apply.personalSection}
+          </h2>
           <div class="form-grid">
             <div class="form-group">
               <label for="fullName">
@@ -118,9 +122,9 @@ const t = getUi(locale);
         </div>
 
         <div class="form-section">
-          <h3 class="form-title">
-            <i class="fas fa-graduation-cap"></i> {t.apply.programSection}
-          </h3>
+          <h2 class="form-title">
+            <Icon name="graduation-cap" /> {t.apply.programSection}
+          </h2>
           <div class="form-grid">
             <div class="form-group">
               <label for="degreeSelect">
@@ -169,7 +173,7 @@ const t = getUi(locale);
       </form>
 
       <div id="successMessage" class="success-message" style="display: none;">
-        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="success-icon"><Icon name="check-circle" /></div>
         <h3>{t.apply.successTitle}</h3>
         <p>
           {t.apply.successIdPrefix}
@@ -185,5 +189,5 @@ const t = getUi(locale);
         </a>
       </div>
     </div>
-  </section>
+  </main>
 </BaseLayout>

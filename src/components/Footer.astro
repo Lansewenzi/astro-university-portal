@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { localePath, type Locale } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
@@ -25,13 +26,13 @@ const t = getUi(locale);
         </p>
         <div class="social-icons">
           <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.wechatAria} title={t.footer.wechatAria}>
-            <i class="fab fa-weixin"></i>
+            <Icon name="weixin" />
           </a>
           <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.weiboAria} title={t.footer.weiboAria}>
-            <i class="fab fa-weibo"></i>
+            <Icon name="weibo" />
           </a>
           <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.linkedinAria} title={t.footer.linkedinAria}>
-            <i class="fab fa-linkedin-in"></i>
+            <Icon name="linkedin" />
           </a>
         </div>
       </div>

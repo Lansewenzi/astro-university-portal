@@ -12,6 +12,8 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const highlights = employmentHighlights[locale];
+const BANNER_IMAGE =
+  'https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
 
 <BaseLayout
@@ -19,10 +21,11 @@ const highlights = employmentHighlights[locale];
   currentSlug="admissions"
   title={t.admissions.title}
   description={t.admissions.description}
+  ogImage={BANNER_IMAGE}
 >
   <PageBanner
     title={t.admissions.bannerTitle}
-    bannerImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+    bannerImage={BANNER_IMAGE}
     breadcrumbs={[
       { label: t.nav.home, href: localePath(locale, '') },
       { label: t.admissions.breadcrumbCurrent },

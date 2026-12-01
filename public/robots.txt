@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.boyatech.edu.cn/sitemap-index.xml
