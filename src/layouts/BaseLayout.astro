@@ -12,6 +12,13 @@ interface Props {
   description: string;
   ogImage?: string;
   noIndex?: boolean;
+  zhPathOverride?: string;
+  enPathOverride?: string;
+  hasAlternate?: boolean;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  articleSection?: string;
+  customJsonLd?: Record<string, unknown>;
 }
 
 const DEFAULT_OG_IMAGE =
@@ -24,16 +31,32 @@ const {
   description,
   ogImage = DEFAULT_OG_IMAGE,
   noIndex = false,
+  zhPathOverride,
+  enPathOverride,
+  hasAlternate = true,
+  ogType = 'website',
+  publishedTime,
+  articleSection,
+  customJsonLd,
 } = Astro.props;
 
 const t = getUi(locale);
 const htmlLang = getHtmlLang(locale);
 const slugForLinks: PageSlug = currentSlug ?? '';
-const zhPath = localePath('zh', slugForLinks);
-const enPath = localePath('en', slugForLinks);
+const zhPath = zhPathOverride ?? localePath('zh', slugForLinks);
+const enPath = enPathOverride ?? localePath('en', slugForLinks);
 const zhUrl = Astro.site ? new URL(zhPath, Astro.site).toString() : zhPath;
 const enUrl = Astro.site ? new URL(enPath, Astro.site).toString() : enPath;
 const canonicalUrl = locale === 'en' ? enUrl : zhUrl;
+
+const headerSwitchHref =
+  locale === 'zh'
+    ? hasAlternate
+      ? enPath
+      : localePath('en', slugForLinks)
+    : hasAlternate
+      ? zhPath
+      : localePath('zh', slugForLinks);
 
 const ogLocale = locale === 'en' ? 'en_US' : 'zh_CN';
 const ogAlternateLocale = locale === 'en' ? 'zh_CN' : 'en_US';
@@ -53,6 +76,8 @@ const orgJsonLd = {
     addressCountry: 'CN',
   },
 };
+
+const jsonLd = customJsonLd ?? orgJsonLd;
 ---
 
 <!DOCTYPE html>
@@ -69,28 +94,34 @@ const orgJsonLd = {
       ) : (
         <>
           <link rel="canonical" href={canonicalUrl} />
-          <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
-          <link rel="alternate" hreflang="en" href={enUrl} />
-          <link rel="alternate" hreflang="x-default" href={zhUrl} />
-          <meta property="og:type" content="website" />
+          {(hasAlternate || locale === 'zh') && <link rel="alternate" hreflang="zh-CN" href={zhUrl} />}
+          {(hasAlternate || locale === 'en') && <link rel="alternate" hreflang="en" href={enUrl} />}
+          <link rel="alternate" hreflang="x-default" href={hasAlternate || locale === 'zh' ? zhUrl : enUrl} />
+          <meta property="og:type" content={ogType} />
           <meta property="og:site_name" content={t.brand.name} />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />
           <meta property="og:url" content={canonicalUrl} />
           <meta property="og:locale" content={ogLocale} />
-          <meta property="og:locale:alternate" content={ogAlternateLocale} />
+          {hasAlternate && <meta property="og:locale:alternate" content={ogAlternateLocale} />}
           <meta property="og:image" content={ogImage} />
+          {ogType === 'article' && publishedTime && (
+            <meta property="article:published_time" content={publishedTime} />
+          )}
+          {ogType === 'article' && articleSection && (
+            <meta property="article:section" content={articleSection} />
+          )}
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
           <meta name="twitter:image" content={ogImage} />
-          <script type="application/ld+json" is:inline set:html={JSON.stringify(orgJsonLd)} />
+          <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
         </>
       )
     }
   </head>
   <body>
-    <Header locale={locale} currentSlug={currentSlug} />
+    <Header locale={locale} currentSlug={currentSlug} switchHref={headerSwitchHref} />
     <slot />
     <Footer locale={locale} />
     <script src="../scripts/site.ts"></script>

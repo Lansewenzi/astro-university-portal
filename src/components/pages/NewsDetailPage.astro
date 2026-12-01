@@ -1,0 +1,206 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import PageBanner from '../PageBanner.astro';
+import { getHtmlLang, localePath, type Locale } from '../../i18n/config';
+import { getUi } from '../../i18n/ui';
+import {
+  formatNewsDate,
+  getCategoryLabel,
+  getNewsSlug,
+  getNewsUrl,
+  type NewsEntry,
+} from '../../lib/news';
+
+interface Props {
+  locale: Locale;
+  entry: NewsEntry;
+  prevEntry?: NewsEntry;
+  nextEntry?: NewsEntry;
+  recentEntries: NewsEntry[];
+  hasAlternate: boolean;
+}
+
+const { locale, entry, prevEntry, nextEntry, recentEntries, hasAlternate } = Astro.props;
+const t = getUi(locale);
+const { Content } = await render(entry);
+
+const slug = getNewsSlug(entry.id);
+const zhPath = getNewsUrl('zh', slug);
+const enPath = getNewsUrl('en', slug);
+const currentPath = locale === 'en' ? enPath : zhPath;
+const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site).toString() : currentPath;
+
+const NEWS_BANNER_IMAGE =
+  'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
+const coverImage = entry.data.image ?? NEWS_BANNER_IMAGE;
+const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
+const categoryLabel = getCategoryLabel(entry.data.category, locale);
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: entry.data.title,
+  description: entry.data.excerpt,
+  datePublished: entry.data.publishedAt.toISOString(),
+  articleSection: categoryLabel,
+  inLanguage: getHtmlLang(locale),
+  mainEntityOfPage: canonicalUrl,
+  image: [coverImage],
+  author: {
+    '@type': 'Organization',
+    name: entry.data.author,
+  },
+  publisher: {
+    '@type': 'CollegeOrUniversity',
+    name: t.brand.name,
+    url: Astro.site ? Astro.site.toString() : undefined,
+  },
+};
+---
+
+<BaseLayout
+  locale={locale}
+  currentSlug="news"
+  title={`${entry.data.title} - ${t.news.bannerTitle} - ${t.brand.name}`}
+  description={entry.data.excerpt}
+  ogImage={coverImage}
+  ogType="article"
+  publishedTime={entry.data.publishedAt.toISOString()}
+  articleSection={categoryLabel}
+  zhPathOverride={zhPath}
+  enPathOverride={enPath}
+  hasAlternate={hasAlternate}
+  customJsonLd={articleJsonLd}
+>
+  <PageBanner
+    title={t.news.bannerTitle}
+    headingTag="p"
+    bannerImage={NEWS_BANNER_IMAGE}
+    breadcrumbs={[
+      { label: t.nav.home, href: localePath(locale, '') },
+      { label: t.news.breadcrumbCurrent, href: localePath(locale, 'news') },
+      { label: entry.data.title },
+    ]}
+  />
+
+  <section class="section generic-page-content">
+    <div class="container">
+      <div class="content-layout-sidebar-right">
+        <main class="page-content-body">
+          <article class="news-article-detail">
+            <h1>{entry.data.title}</h1>
+            <div class="article-meta">
+              <span class="article-meta-item">
+                <Icon name="calendar" />
+                <time datetime={dateInfo.iso}>{dateInfo.formatted}</time>
+              </span>
+              <span class="category-badge">{categoryLabel}</span>
+              <span class="article-meta-item">
+                {t.news.authorPrefix}{entry.data.author}
+              </span>
+            </div>
+
+            {
+              entry.data.image && (
+                <figure class="article-cover">
+                  <img
+                    src={entry.data.image}
+                    alt={entry.data.imageAlt || entry.data.title}
+                  />
+                </figure>
+              )
+            }
+
+            <div class="article-prose">
+              <Content />
+            </div>
+          </article>
+
+          <nav class="article-nav" aria-label={t.news.articleNavAria}>
+            {
+              prevEntry ? (
+                <a
+                  href={getNewsUrl(locale, getNewsSlug(prevEntry.id))}
+                  class="article-nav-card prev"
+                >
+                  <span class="article-nav-label">
+                    <Icon name="arrow-left" /> {t.news.prevArticle}
+                  </span>
+                  <span class="article-nav-title">{prevEntry.data.title}</span>
+                </a>
+              ) : (
+                <div class="article-nav-placeholder" />
+              )
+            }
+            {
+              nextEntry ? (
+                <a
+                  href={getNewsUrl(locale, getNewsSlug(nextEntry.id))}
+                  class="article-nav-card next"
+                >
+                  <span class="article-nav-label">
+                    {t.news.nextArticle} <Icon name="arrow-right" />
+                  </span>
+                  <span class="article-nav-title">{nextEntry.data.title}</span>
+                </a>
+              ) : (
+                <div class="article-nav-placeholder" />
+              )
+            }
+          </nav>
+
+          <div class="article-back-wrap">
+            <a href={localePath(locale, 'news')} class="article-back-link">
+              <Icon name="arrow-left" /> {t.news.backToList}
+            </a>
+          </div>
+        </main>
+
+        <aside class="page-sidebar">
+          <div class="sidebar-widget">
+            <h4>{t.news.sidebarTitle}</h4>
+            <ul class="sidebar-nav">
+              {
+                t.news.categories.map(cat => (
+                  <li>
+                    <a
+                      href={
+                        cat.key === 'all'
+                          ? localePath(locale, 'news')
+                          : `${localePath(locale, 'news')}?category=${cat.key}`
+                      }
+                      class={cat.key === entry.data.category ? 'active' : undefined}
+                    >
+                      {cat.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="sidebar-widget">
+            <h4>{t.news.latestNewsTitle}</h4>
+            <ul class="recent-news-list">
+              {
+                recentEntries.map(item => {
+                  const itemDate = formatNewsDate(item.data.publishedAt, locale);
+                  return (
+                    <li>
+                      <a href={getNewsUrl(locale, getNewsSlug(item.id))}>
+                        <span class="recent-news-date">{itemDate.iso}</span>
+                        <span class="recent-news-title">{item.data.title}</span>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

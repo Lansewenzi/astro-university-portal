@@ -6,12 +6,13 @@ import { getUi } from '../i18n/ui';
 interface Props {
   locale: Locale;
   currentSlug?: PageSlug;
+  switchHref?: string;
 }
 
-const { locale, currentSlug } = Astro.props;
+const { locale, currentSlug, switchHref: switchHrefOverride } = Astro.props;
 const t = getUi(locale);
 const otherLocale = getAlternateLocale(locale);
-const switchHref = localePath(otherLocale, currentSlug ?? '');
+const switchHref = switchHrefOverride ?? localePath(otherLocale, currentSlug ?? '');
 
 const navItems: Array<{ slug: PageSlug; label: string }> = [
   { slug: '', label: t.nav.home },

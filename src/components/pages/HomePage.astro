@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { getNewsContent, newsList } from '../../data/news';
+import { formatNewsDate, getFeaturedNews, getNewsSlug, getNewsUrl } from '../../lib/news';
 
 interface Props {
   locale: Locale;
@@ -11,7 +11,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
-const featuredNews = newsList.slice(0, 3);
+const featuredNews = await getFeaturedNews(locale, 3);
 const HERO_OG_IMAGE =
   'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
@@ -89,23 +89,27 @@ const HERO_OG_IMAGE =
 
         <div class="news-grid animate-on-scroll">
           {
-            featuredNews.map(item => {
-              const content = getNewsContent(item, locale);
+            featuredNews.map(entry => {
+              const slug = getNewsSlug(entry.id);
+              const url = getNewsUrl(locale, slug);
+              const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
               return (
                 <div class="news-card">
                   <div class="news-img-wrapper">
                     <img
-                      src={item.image}
-                      alt={content.imageAlt || content.title}
+                      src={entry.data.image}
+                      alt={entry.data.imageAlt || entry.data.title}
                       class="news-img"
                       loading="lazy"
                     />
                   </div>
                   <div class="news-content">
-                    <span class="news-date">{content.dateFormatted}</span>
-                    <h4>{content.title}</h4>
-                    <p class="news-excerpt">{content.excerpt}</p>
-                    <a href={localePath(locale, 'news', item.id)} class="news-link">
+                    <span class="news-date">{dateInfo.formatted}</span>
+                    <h4>
+                      <a href={url}>{entry.data.title}</a>
+                    </h4>
+                    <p class="news-excerpt">{entry.data.excerpt}</p>
+                    <a href={url} class="news-link">
                       {t.home.readMore} <Icon name="chevron-right" />
                     </a>
                   </div>

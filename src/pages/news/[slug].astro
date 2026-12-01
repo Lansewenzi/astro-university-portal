@@ -1,0 +1,32 @@
+---
+import NewsDetailPage from '../../components/pages/NewsDetailPage.astro';
+import { getNewsByLocale, getNewsSlug, hasNewsTranslation } from '../../lib/news';
+
+export async function getStaticPaths() {
+  const entries = await getNewsByLocale('zh');
+  return Promise.all(
+    entries.map(async (entry, index) => {
+      const slug = getNewsSlug(entry.id);
+      const prevEntry = index > 0 ? entries[index - 1] : undefined;
+      const nextEntry = index < entries.length - 1 ? entries[index + 1] : undefined;
+      const recentEntries = entries.filter(item => item.id !== entry.id).slice(0, 4);
+      const hasAlternate = await hasNewsTranslation('en', slug);
+      return {
+        params: { slug },
+        props: { entry, prevEntry, nextEntry, recentEntries, hasAlternate },
+      };
+    })
+  );
+}
+
+const { entry, prevEntry, nextEntry, recentEntries, hasAlternate } = Astro.props;
+---
+
+<NewsDetailPage
+  locale="zh"
+  entry={entry}
+  prevEntry={prevEntry}
+  nextEntry={nextEntry}
+  recentEntries={recentEntries}
+  hasAlternate={hasAlternate}
+/>

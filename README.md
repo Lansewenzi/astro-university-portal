@@ -30,6 +30,13 @@ school_html/
 │   ├── favicon.svg              # 学院 SVG 校徽图标
 │   └── robots.txt               # 搜索引擎爬虫与 Sitemap 索引声明
 ├── src/
+│   ├── content.config.ts        # Astro 6 Content Collections Schema (news)
+│   ├── content/
+│   │   └── news/
+│   │       ├── zh/              # 中文 Markdown 新闻文章
+│   │       └── en/              # 英文 Markdown 新闻文章
+│   ├── lib/
+│   │   └── news.ts              # 新闻集合查询、排序、日期与双语链接工具
 │   ├── i18n/
 │   │   ├── config.ts            # Locale 类型、路由拼接 (localePath) 与 htmlLang 工具
 │   │   ├── client.ts            # 客户端脚本所需双语字典
@@ -37,7 +44,6 @@ school_html/
 │   ├── data/
 │   │   ├── admissions.ts        # 招生计划与就业质量双语数据
 │   │   ├── faculty.ts           # 师资名录与简历双语数据
-│   │   ├── news.ts              # 新闻中心双语数据
 │   │   └── research.ts          # 科研领域与重点实验室双语数据
 │   ├── layouts/
 │   │   └── BaseLayout.astro     # 全局文档骨架、SEO/OG/hreflang/JSON-LD
@@ -46,9 +52,9 @@ school_html/
 │   │   ├── Footer.astro         # 全局页脚
 │   │   ├── Icon.astro           # 按需内联 SVG 图标组件
 │   │   ├── PageBanner.astro     # 子页横幅与面包屑组件
-│   │   └── pages/               # 7 个共享双语页面视图组件
-│   ├── pages/                   # 中文站路由 + 404.astro
-│   │   └── en/                  # 英文站路由 (/en/, /en/about/, ..., /en/apply/)
+│   │   └── pages/               # 共享双语页面与新闻详情视图组件
+│   ├── pages/                   # 中文站路由 (含 /news/[slug]/ 与 404.astro)
+│   │   └── en/                  # 英文站路由 (含 /en/news/[slug]/)
 │   ├── scripts/
 │   │   └── site.ts              # 移动端抽屉、滚动动画、师资搜索/弹窗、新闻分页/展开、申请表单校验
 │   └── styles/
@@ -68,7 +74,8 @@ school_html/
 | **学术研究** | `/research/` | `/en/research/` | 科研经费概况、重点研究领域、省部级重点实验室 |
 | **师资队伍** | `/faculty/` | `/en/faculty/` | 实时搜索、分类筛选、空状态提示、教师简历弹窗 |
 | **招生就业** | `/admissions/` | `/en/admissions/` | 2026 年重点专业招生计划表、毕业生就业深造质量 |
-| **新闻中心** | `/news/` | `/en/news/` | 分类过滤、前端分页、全文展开/收起、跨页锚点自动定位展开 |
+| **新闻中心** | `/news/` | `/en/news/` | Markdown 内容集合、分类过滤、前端分页 |
+| **新闻详情** | `/news/<slug>/` | `/en/news/<slug>/` | 独立文章页、`NewsArticle` SEO、上下篇导航与中英文互跳 |
 | **在线申请** | `/apply/` | `/en/apply/` | 原生表单校验、500 字实时计数、模拟提交与动态编号回执 |
 
 ---

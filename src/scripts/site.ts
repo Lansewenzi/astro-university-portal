@@ -198,7 +198,6 @@ function initNewsPage(): void {
   const newsList = document.getElementById('newsList');
   if (!newsList) return;
 
-  const strings = clientStrings[getClientLocale()];
   const PAGE_SIZE = 3;
   const articles = Array.from(newsList.querySelectorAll<HTMLElement>('.news-list-item'));
   const pagination = document.getElementById('newsPagination');
@@ -207,27 +206,25 @@ function initNewsPage(): void {
     document.querySelectorAll<HTMLAnchorElement>('.sidebar-nav a[data-filter]')
   );
 
-  let currentCategory = 'all';
+  const validFilters = new Set(
+    filterLinks.map(link => (link.dataset.filter || '').toLowerCase()).filter(Boolean)
+  );
+  const initialParam = new URLSearchParams(window.location.search).get('category')?.toLowerCase() ?? 'all';
+  let currentCategory = validFilters.has(initialParam) ? initialParam : 'all';
   let currentPage = 1;
+
+  const syncActiveFilterLink = () => {
+    filterLinks.forEach(item => {
+      const key = (item.dataset.filter || 'all').toLowerCase();
+      item.classList.toggle('active', key === currentCategory);
+    });
+  };
 
   const getFilteredArticles = () =>
     articles.filter(item => {
       const cat = (item.dataset.category || '').toLowerCase();
       return currentCategory === 'all' || cat === currentCategory;
     });
-
-  const setArticleExpanded = (article: HTMLElement, expand: boolean) => {
-    const fullText = article.querySelector<HTMLElement>('.news-full-text');
-    const toggleBtn = article.querySelector<HTMLButtonElement>('.news-toggle-btn');
-    const toggleLabel = toggleBtn?.querySelector<HTMLElement>('.news-toggle-label');
-    if (!fullText) return;
-    fullText.classList.toggle('expanded', expand);
-
-    if (toggleLabel) {
-      toggleLabel.textContent = expand ? strings.collapseFull : strings.expandFull;
-    }
-    toggleBtn?.setAttribute('aria-expanded', expand ? 'true' : 'false');
-  };
 
   const renderPagination = (totalPages: number) => {
     if (!pagination) return;
@@ -296,37 +293,21 @@ function initNewsPage(): void {
       e.preventDefault();
       currentCategory = (link.dataset.filter || 'all').toLowerCase();
       currentPage = 1;
-      filterLinks.forEach(item => item.classList.remove('active'));
-      link.classList.add('active');
+      syncActiveFilterLink();
+
+      const nextUrl = new URL(window.location.href);
+      if (currentCategory === 'all') {
+        nextUrl.searchParams.delete('category');
+      } else {
+        nextUrl.searchParams.set('category', currentCategory);
+      }
+      window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}`);
+
       renderNews();
     });
   });
 
-  articles.forEach(article => {
-    const titleLink = article.querySelector<HTMLAnchorElement>('h3 a');
-    const toggleBtn = article.querySelector<HTMLButtonElement>('.news-toggle-btn');
-
-    const toggleCurrent = (e?: Event) => {
-      e?.preventDefault();
-      const fullText = article.querySelector<HTMLElement>('.news-full-text');
-      if (!fullText) return;
-      const willExpand = !fullText.classList.contains('expanded');
-      setArticleExpanded(article, willExpand);
-    };
-
-    titleLink?.addEventListener('click', toggleCurrent);
-    toggleBtn?.addEventListener('click', toggleCurrent);
-  });
-
-  const hash = window.location.hash ? window.location.hash.slice(1) : '';
-  if (hash) {
-    const targetIndex = articles.findIndex(item => item.id === hash);
-    if (targetIndex !== -1) {
-      currentPage = Math.floor(targetIndex / PAGE_SIZE) + 1;
-      setArticleExpanded(articles[targetIndex], true);
-    }
-  }
-
+  syncActiveFilterLink();
   renderNews();
 }
 

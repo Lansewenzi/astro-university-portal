@@ -4,7 +4,7 @@ import Icon from '../Icon.astro';
 import PageBanner from '../PageBanner.astro';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { getNewsContent, newsList } from '../../data/news';
+import { formatNewsDate, getCategoryLabel, getNewsByLocale, getNewsSlug, getNewsUrl } from '../../lib/news';
 
 interface Props {
   locale: Locale;
@@ -12,6 +12,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
+const entries = await getNewsByLocale(locale);
 const BANNER_IMAGE =
   'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80';
 ---
@@ -38,28 +39,29 @@ const BANNER_IMAGE =
         <main class="page-content-body">
           <div id="newsList">
             {
-              newsList.map(item => {
-                const content = getNewsContent(item, locale);
+              entries.map(entry => {
+                const slug = getNewsSlug(entry.id);
+                const articleUrl = getNewsUrl(locale, slug);
+                const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
+                const categoryLabel = getCategoryLabel(entry.data.category, locale);
                 return (
-                  <article id={item.id} class="news-list-item" data-category={item.category}>
+                  <article id={slug} class="news-list-item" data-category={entry.data.category}>
                     <div class="news-list-date">
-                      <span class="day">{item.day}</span>
-                      <span class="month">{content.monthLabel}</span>
+                      <span class="day">{dateInfo.day}</span>
+                      <span class="month">{dateInfo.monthLabel}</span>
                     </div>
                     <div class="news-list-content">
-                      <h3>
-                        <a href={`#${item.id}`}>{content.title}</a>
-                      </h3>
+                      <h2>
+                        <a href={articleUrl}>{entry.data.title}</a>
+                      </h2>
                       <div class="meta-info">
-                        {item.date} | {t.news.categoryPrefix}
-                        {content.categoryLabel}
+                        {dateInfo.iso} | {t.news.categoryPrefix}
+                        {categoryLabel}
                       </div>
-                      <p>{content.excerpt}</p>
-                      <div class="news-full-text">{content.fullText}</div>
-                      <button type="button" class="btn-text news-toggle-btn" aria-expanded="false">
-                        <span class="news-toggle-label">{t.news.expandFull}</span>
-                        <Icon name="chevron-down" class="news-toggle-icon" />
-                      </button>
+                      <p>{entry.data.excerpt}</p>
+                      <a href={articleUrl} class="news-link news-read-more">
+                        {t.news.readFull} <Icon name="arrow-right" />
+                      </a>
                     </div>
                   </article>
                 );
@@ -83,7 +85,11 @@ const BANNER_IMAGE =
                 t.news.categories.map((cat, idx) => (
                   <li>
                     <a
-                      href="#"
+                      href={
+                        cat.key === 'all'
+                          ? localePath(locale, 'news')
+                          : `${localePath(locale, 'news')}?category=${cat.key}`
+                      }
                       data-filter={cat.key}
                       class={idx === 0 ? 'active' : undefined}
                     >

@@ -11,15 +11,16 @@ interface Props {
   subtitle?: string;
   bannerImage: string;
   breadcrumbs: BreadcrumbItem[];
+  headingTag?: 'h1' | 'p';
 }
 
-const { title, subtitle, bannerImage, breadcrumbs } = Astro.props;
+const { title, subtitle, bannerImage, breadcrumbs, headingTag = 'h1' } = Astro.props;
 ---
 
 <section class="page-banner" style={`background-image: url('${bannerImage}');`}>
   <div class="page-banner-overlay"></div>
   <div class="container banner-content">
-    <h1>{title}</h1>
+    {headingTag === 'p' ? <p class="banner-heading">{title}</p> : <h1>{title}</h1>}
     {subtitle && <p class="banner-subtitle">{subtitle}</p>}
   </div>
 </section>
