@@ -482,7 +482,7 @@ Recruiting 1-2 Ph.D. students and 3-4 Master's students annually in electronic i
 ### 4.3 手动触发部署与自托管服务器部署
 
 - **GitHub Actions 手动部署**：进入仓库 **Actions -> Deploy to GitHub Pages -> Run workflow**，可按需填入自定义的 `site_url` 与 `base_path` 立即重新构建并部署。
-- **自有服务器 / Nginx / CDN 部署**：在本地或 CI 中运行 `npm run verify`（配合所需 `SITE_URL` / `BASE_PATH`），将生成的 `dist/` 目录全量上传至 Nginx、Caddy、Cloudflare Pages、Netlify 或对象存储静态托管空间即可。若使用根目录部署且需启用双语 404 友好提示页，请将服务器 404 错误页映射至 `/404.html`（英文 `/en/` 下无匹配路由可按需回退至 `/en/404/index.html`）。
+- **自有服务器 / Nginx / CDN 部署**：在本地或 CI 中运行 `npm run verify`（配合所需 `SITE_URL` / `BASE_PATH`），将生成的 `dist/` 目录全量上传至 Nginx、Caddy、Docker、Cloudflare Pages、Netlify 或对象存储静态托管空间即可。完整配置片段、HTTPS 与双语 404 映射详见[《自有服务器部署操作手册》](SELF_HOSTED_DEPLOYMENT.md)。
 
 ---
 

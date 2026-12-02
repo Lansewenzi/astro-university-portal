@@ -9,7 +9,8 @@
 > **格物致知，明德创新** —— 基于 Astro 7 构建的中英双语高校门户静态站点。
 
 🔗 **在线预览**：[https://lansewenzi.github.io/astro-university-portal/](https://lansewenzi.github.io/astro-university-portal/)（[English](https://lansewenzi.github.io/astro-university-portal/en/)）  
-📘 **维护操作手册**：[《网站内容更新与维护操作手册》](docs/CONTENT_MAINTENANCE.md)（新闻发稿、导师维护、图片替换、域名配置与发布上线完整指南）
+📘 **维护操作手册**：[《网站内容更新与维护操作手册》](docs/CONTENT_MAINTENANCE.md)（新闻发稿、导师维护、图片替换、域名配置与发布上线完整指南）  
+🖥️ **自有服务器部署**：[《自有服务器部署操作手册》](docs/SELF_HOSTED_DEPLOYMENT.md)（Nginx / Caddy / Docker / 宝塔面板、HTTPS、双语 404 与零停机发布指南）
 
 ---
 
@@ -32,7 +33,8 @@ astro-university-portal/
 │       ├── ci.yml               # push/PR 自动执行 lint + check + build + verify:dist + Playwright E2E + 子路径校验
 │       └── deploy-pages.yml     # 推送 main 自动构建校验并部署至 GitHub Pages（支持手动触发与域名覆盖）
 ├── docs/
-│   └── CONTENT_MAINTENANCE.md   # 网站内容更新与维护操作手册（新闻/师资/图片/域名/发布/排障）
+│   ├── CONTENT_MAINTENANCE.md    # 网站内容更新与维护操作手册（新闻/师资/图片/域名/发布/排障）
+│   └── SELF_HOSTED_DEPLOYMENT.md # 自有服务器部署操作手册（Nginx/Caddy/Docker/宝塔/HTTPS/零停机）
 ├── astro.config.mjs             # Astro 7 静态构建、SITE_URL 环境变量与双语路由配置
 ├── package.json                 # 项目依赖与 dev / build / preview / lint / check / verify / test:e2e 脚本
 ├── tsconfig.json                # TypeScript 严格配置
@@ -157,7 +159,7 @@ npm run preview
 
 ### 静态部署与 CI/CD 自动化
 
-- 执行 `npm run build` 后，可直接将生成的 `dist/` 目录部署至 Nginx、Caddy、阿里云 OSS、Cloudflare Pages、Netlify 或 GitHub Pages。
+- **自有服务器部署**：执行 `npm run verify` 后直接托管生成的 `dist/`（服务器无需 Node.js）。完整 Nginx / Caddy / Docker / 宝塔面板配置、HTTPS、双语 404 与零停机发布请参阅独立手册：[《自有服务器部署操作手册》](docs/SELF_HOSTED_DEPLOYMENT.md)（直达：[Nginx](docs/SELF_HOSTED_DEPLOYMENT.md#nginx) · [Caddy](docs/SELF_HOSTED_DEPLOYMENT.md#caddy) · [Docker](docs/SELF_HOSTED_DEPLOYMENT.md#docker) · [零停机发布](docs/SELF_HOSTED_DEPLOYMENT.md#zero-downtime) · [上线验收与排障](docs/SELF_HOSTED_DEPLOYMENT.md#checklist)）。
 - **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动执行 Biome Lint、Astro 类型检查、Playwright 端到端冒烟测试以及默认根路径与子路径（`BASE_PATH=/astro-university-portal`）两套 `npm run verify` 质检。
 - **GitHub Pages 自动发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，向 `main` 推送将自动构建并部署站点，也支持在 Actions 手动触发；默认自动适配仓库 Pages 地址与子路径（如 `/astro-university-portal`），同时支持通过 `SITE_URL` / `BASE_PATH` 覆盖正式域名或挂载路径。
 
