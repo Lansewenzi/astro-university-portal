@@ -26,6 +26,15 @@ test.describe('GIT University Portal E2E', () => {
     await expect(page.locator('h1')).toContainText('Leading with Technology');
     await expect(page.locator('.news-grid .news-card')).toHaveCount(6);
 
+    const firstImgLink = page.locator('.news-grid .news-card a.news-img-wrapper').first();
+    const firstTitleLink = page.locator('.news-grid .news-card h3 a').first();
+    await expect(firstImgLink).toBeVisible();
+    const expectedNewsHref = await firstTitleLink.getAttribute('href');
+    expect(expectedNewsHref).toBeTruthy();
+    expect(await firstImgLink.getAttribute('href')).toBe(expectedNewsHref);
+    await firstImgLink.click();
+    await expect(page).toHaveURL(new RegExp(`${expectedNewsHref}$`));
+
     const [zhManifestRes, enManifestRes] = await Promise.all([
       request.get('/site.webmanifest'),
       request.get('/en/site.webmanifest'),

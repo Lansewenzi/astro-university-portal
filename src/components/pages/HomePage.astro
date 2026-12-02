@@ -128,7 +128,7 @@ const featuredNews = await getFeaturedNews(locale, HOME_NEWS_LIMIT);
               return (
                 <div class="news-card">
                   {entry.data.image && (
-                    <div class="news-img-wrapper">
+                    <a href={url} class="news-img-wrapper">
                       <ResponsivePicture
                         src={entry.data.image}
                         widths={[360, 640]}
@@ -139,7 +139,7 @@ const featuredNews = await getFeaturedNews(locale, HOME_NEWS_LIMIT);
                         class="news-img"
                         loading="lazy"
                       />
-                    </div>
+                    </a>
                   )}
                   <div class="news-content">
                     <span class="news-date">{dateInfo.formatted}</span>

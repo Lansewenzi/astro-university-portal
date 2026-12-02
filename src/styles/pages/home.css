@@ -228,8 +228,13 @@ html[lang="en"] .welcome-text p {
 }
 
 .news-img-wrapper {
+    display: block;
     height: 220px;
     overflow: hidden;
+}
+
+.news-img-wrapper:focus-visible {
+    outline-offset: -3px;
 }
 
 .news-img-wrapper picture {
