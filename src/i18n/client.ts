@@ -6,6 +6,12 @@ export interface ClientStrings {
   facultyNoMatch: string;
   requiredTrimError: string;
   phoneInvalidError: string;
+  themeToggleToDark: string;
+  themeToggleToLight: string;
+  searchLoading: string;
+  searchCount: string;
+  searchEmpty: string;
+  searchUnavailable: string;
 }
 
 export const clientStrings: Record<Locale, ClientStrings> = {
@@ -15,6 +21,12 @@ export const clientStrings: Record<Locale, ClientStrings> = {
     facultyNoMatch: '未找到符合条件的教师',
     requiredTrimError: '请填写有效内容，不能仅输入空格',
     phoneInvalidError: '请输入包含 7 至 15 位数字的有效联系电话',
+    themeToggleToDark: '切换到深色模式',
+    themeToggleToLight: '切换到浅色模式',
+    searchLoading: '正在检索...',
+    searchCount: '找到 {count} 条相关结果',
+    searchEmpty: '未找到与“{query}”相关的内容',
+    searchUnavailable: '搜索索引尚未生成，请运行 npm run build 后通过 preview 预览使用。',
   },
   en: {
     submitting: 'Submitting...',
@@ -22,6 +34,12 @@ export const clientStrings: Record<Locale, ClientStrings> = {
     facultyNoMatch: 'No matching faculty members found',
     requiredTrimError: 'Please enter valid content (cannot be blank spaces only).',
     phoneInvalidError: 'Please enter a valid phone number containing 7 to 15 digits.',
+    themeToggleToDark: 'Switch to dark mode',
+    themeToggleToLight: 'Switch to light mode',
+    searchLoading: 'Searching...',
+    searchCount: '{count} matching result(s)',
+    searchEmpty: 'No results found for "{query}"',
+    searchUnavailable: 'Search index unavailable in dev mode. Run npm run build and use preview.',
   },
 };
 

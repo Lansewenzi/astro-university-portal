@@ -17,8 +17,8 @@
 **格物科技学院（Gewu Institute of Technology，GIT）官方网站**已从早期纯静态 HTML 模版平滑升级为 **Astro 6 纯静态站点架构（`output: 'static'`）**：
 
 - **编译期静态直出**：Header、Footer、导航高亮与多语言内容在构建时直接渲染进 HTML，彻底消除首屏布局偏移与运行时拼接闪烁。
-- **原生双语独立目录（`/` + `/en/`）**：基于 Astro 内置 `i18n` 路由策略，中文站位于根目录 `/`，英文站位于 `/en/`，并自动生成规范的 `canonical`、`hreflang`（`zh-CN` / `en` / `x-default`）、Open Graph / Twitter Card、`CollegeOrUniversity` JSON-LD 结构化数据、`sitemap-index.xml`、`robots.txt` 与双语 `404` 页面。
-- **零外部字体、零外链图片与按需内联 SVG**：全站图标采用按需内联 SVG 组件（`Icon.astro`）及 SVG 校徽 Favicon；所有校园、师资与新闻图片均本地存放于 `src/assets/images/` 并经由 `astro:assets` 在构建期转为 WebP/JPEG，实现 100% 离线可用与零外部资源请求。
+- **原生双语独立目录（`/` + `/en/`）**：基于 Astro 内置 `i18n` 路由策略，中文站位于根目录 `/`，英文站位于 `/en/`，并自动生成规范的 `canonical`、`hreflang`（`zh-CN` / `en` / `x-default`）、Open Graph / Twitter Card、`CollegeOrUniversity` JSON-LD 结构化数据、双语 RSS（`/rss.xml` 与 `/en/rss.xml`）、`sitemap-index.xml`、`robots.txt` 与双语 `404` 页面。
+- **零外部字体、零外链图片、全站检索与深色模式**：全站图标采用按需内联 SVG 组件（`Icon.astro`）及 SVG 校徽 Favicon；内置 **Pagefind 双语静态全站搜索**（顶栏搜索按钮 / `Ctrl+K`）与**深浅色主题切换**（无闪烁 `<head>` 初始化 + 持久化）；所有校园、师资与新闻图片均本地存放于 `src/assets/images/` 并经由 `astro:assets` 在构建期转为 WebP/JPEG，实现 100% 离线可用与零外部资源请求。
 
 ---
 
@@ -52,7 +52,8 @@ astro-university-portal/
 │   │       └── en/              # 英文 Markdown 新闻文章
 │   ├── lib/
 │   │   ├── faculty.ts           # 师资集合查询、排序与双语链接工具
-│   │   └── news.ts              # 新闻集合查询、排序、日期与双语链接工具
+│   │   ├── news.ts              # 新闻集合查询、排序、日期与双语链接工具
+│   │   └── rss.ts               # 双语新闻 RSS 2.0 订阅生成工具
 │   ├── i18n/
 │   │   ├── config.ts            # Locale 类型、路由拼接 (localePath) 与 htmlLang 工具
 │   │   ├── client.ts            # 客户端脚本所需双语字典
@@ -68,8 +69,8 @@ astro-university-portal/
 │   │   ├── Icon.astro           # 按需内联 SVG 图标组件
 │   │   ├── PageBanner.astro     # 子页横幅与面包屑组件
 │   │   └── pages/               # 共享双语页面（含 NotFoundPage.astro）、新闻与导师详情视图组件
-│   ├── pages/                   # 中文站路由 (含 /news/page/[page]/、/news/category/...、详情页、robots.txt.ts 与 404.astro)
-│   │   └── en/                  # 英文站路由 (含 /en/news/page/[page]/、/en/news/category/...、详情页与 404.astro)
+│   ├── pages/                   # 中文站路由 (含 /news/page/[page]/、/news/category/...、详情页、rss.xml.ts、robots.txt.ts 与 404.astro)
+│   │   └── en/                  # 英文站路由 (含 /en/news/page/[page]/、/en/news/category/...、详情页、rss.xml.ts 与 404.astro)
 │   ├── scripts/
 │   │   └── site.ts              # 移动端抽屉焦点陷阱、滚动动画、ScrollSpy、师资筛选与表单校验
 │   └── styles/
@@ -133,7 +134,7 @@ npm run preview
 
 ### 静态部署与 CI/CD 自动化
 - 执行 `npm run build` 后，可直接将生成的 `dist/` 目录部署至 Nginx、Caddy、阿里云 OSS、Cloudflare Pages、Netlify 或 GitHub Pages。
-- **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动运行 `npm ci` -> `npm run verify` 并上传构建产物。
+- **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动执行默认根路径与子路径（`BASE_PATH=/astro-university-portal`）两套 `npm run verify` 质检并上传构建产物。
 - **GitHub Pages 一键发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，可通过 Actions 手动触发部署；默认自动适配仓库 Pages 地址与子路径（如 `/astro-university-portal`），也支持通过 `SITE_URL` / `BASE_PATH` 覆盖正式域名或挂载路径。
 
 ---

@@ -20,4 +20,7 @@ export type IconName =
   | 'newspaper'
   | 'microchip'
   | 'leaf'
-  | 'robot';
+  | 'robot'
+  | 'rss'
+  | 'sun'
+  | 'moon';

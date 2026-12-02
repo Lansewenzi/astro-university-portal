@@ -3,6 +3,8 @@
    ========================================= */
 
 :root {
+    color-scheme: light;
+
     /* 配色方案调整：保持深沉，加入科技感 */
     --primary-color: #002A5C; /* 深海蓝：科技、权威 */
     --secondary-color: #00509E; /* 明亮蓝：活力 */
@@ -15,6 +17,25 @@
     --border-color: #E9ECEF;
     --white: #ffffff;
 
+    /* 语义化主题变量 */
+    --bg-page: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #F8F9FA;
+    --header-bg: #ffffff;
+    --header-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+    --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+    --heading-accent: #002A5C;
+    --link-color: #00509E;
+    --link-hover: #002A5C;
+    --badge-bg: rgba(0, 80, 158, 0.08);
+    --alert-bg: #e3f2fd;
+    --alert-text: #0d47a1;
+    --input-bg: #ffffff;
+    --input-border: #cccccc;
+    --input-text: #333333;
+    --danger-color: #dc2626;
+    --table-stripe: #f9f9f9;
+
     /* 字体栈：拉丁/数字优先使用 Georgia，中文标题渐进增强至本地思源宋体与系统高质量宋体（零外部字体体积/CDN 依赖） */
     --font-serif: Georgia, "Times New Roman", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STZhongsong", "STSong", "SimSun", serif;
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -22,6 +43,34 @@
     /* 布局变量 */
     --container-width: 1200px;
     --header-height: 80px;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-page: #0B1220;
+    --bg-surface: #131E32;
+    --bg-subtle: #0F172A;
+    --light-bg: #0F172A;
+    --border-color: #24324B;
+    --text-color-dark: #F1F5F9;
+    --text-color-light: #CBD5E1;
+    --muted-text: #94A3B8;
+    --accent-text: #E2B94B;
+    --heading-accent: #93C5FD;
+    --link-color: #60A5FA;
+    --link-hover: #93C5FD;
+    --badge-bg: rgba(96, 165, 250, 0.16);
+    --alert-bg: rgba(59, 130, 246, 0.16);
+    --alert-text: #BFDBFE;
+    --input-bg: #0F172A;
+    --input-border: #334155;
+    --input-text: #F1F5F9;
+    --danger-color: #F87171;
+    --table-stripe: #0F172A;
+    --header-bg: #0F172A;
+    --header-shadow: 0 2px 15px rgba(0, 0, 0, 0.45);
+    --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 html[lang="en"] {
@@ -43,7 +92,7 @@ body {
     font-family: var(--font-sans);
     color: var(--text-color-light);
     line-height: 1.7;
-    background-color: var(--white);
+    background-color: var(--bg-page);
     font-size: 16px;
 }
 
@@ -81,7 +130,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .section-title {
     font-size: 2.25rem;
-    color: var(--primary-color);
+    color: var(--heading-accent);
     margin-bottom: 30px;
     position: relative;
     display: inline-block;
@@ -141,7 +190,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .news-link {
     font-size: 0.9rem;
-    color: var(--secondary-color);
+    color: var(--link-color);
     font-weight: 600;
     display: inline-flex;
     align-items: center;

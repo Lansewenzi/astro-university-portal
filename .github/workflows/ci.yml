@@ -49,3 +49,9 @@ jobs:
           name: astro-university-portal-dist
           path: dist
           retention-days: 7
+
+      - name: Verify subpath deployment build
+        env:
+          SITE_URL: https://lansewenzi.github.io
+          BASE_PATH: /astro-university-portal
+        run: npm run build && npm run verify:dist

@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { localePath, toTelHref, type Locale } from '../i18n/config';
+import { localePath, toTelHref, withBase, type Locale } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
 interface Props {
@@ -9,9 +9,10 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
+const rssHref = withBase(locale === 'en' ? 'en/rss.xml' : 'rss.xml');
 ---
 
-<footer>
+<footer data-pagefind-ignore>
   <div class="container">
     <div class="footer-grid">
       <div class="footer-col footer-about">
@@ -34,6 +35,9 @@ const t = getUi(locale);
           </a>
           <a href={localePath(locale, 'about', 'contact')} aria-label={t.footer.linkedinAria} title={t.footer.linkedinAria}>
             <Icon name="linkedin" />
+          </a>
+          <a href={rssHref} aria-label={t.footer.rssAria} title={t.footer.rssAria}>
+            <Icon name="rss" />
           </a>
         </div>
       </div>

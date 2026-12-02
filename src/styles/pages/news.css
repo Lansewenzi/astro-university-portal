@@ -20,7 +20,7 @@
     border-radius: 4px;
     margin-right: 25px;
     flex-shrink: 0;
-    color: var(--primary-color);
+    color: var(--heading-accent);
 }
 
 .news-list-date .day {
@@ -45,7 +45,7 @@
 
 .news-list-content h2 a:hover,
 .news-list-content h3 a:hover {
-    color: var(--secondary-color);
+    color: var(--link-color);
 }
 
 .news-read-more {
@@ -84,7 +84,8 @@
 }
 
 .page-link.disabled {
-    color: #ccc;
+    color: var(--muted-text);
+    opacity: 0.55;
     pointer-events: none;
 }
 

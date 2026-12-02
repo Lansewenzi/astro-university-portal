@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
 import bannerNewsImg from '../../assets/images/banner-news.jpg';
-import { localePath, type Locale } from '../../i18n/config';
+import { localePath, withBase, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import {
   formatNewsDate,
@@ -100,6 +100,8 @@ const nextUrl =
   currentPage < totalPages ? getNewsListUrl(locale, activeCategory, currentPage + 1) : undefined;
 
 const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
+const rssHref = withBase(locale === 'en' ? 'en/rss.xml' : 'rss.xml');
+const isMainNewsIndex = activeCategory === 'all' && currentPage === 1;
 ---
 
 <BaseLayout
@@ -126,7 +128,12 @@ const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
   <section class="section generic-page-content">
     <div class="container">
       <div class="content-layout-sidebar-right">
-        <main id="main-content" class="page-content-body">
+        <main
+          id="main-content"
+          class="page-content-body"
+          data-pagefind-body={isMainNewsIndex ? '' : undefined}
+          data-pagefind-ignore={isMainNewsIndex ? undefined : 'all'}
+        >
           {
             entries.length === 0 ? (
               <div id="newsEmptyState" class="empty-state">
@@ -168,7 +175,7 @@ const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
           {
             totalPages > 1 && (
-              <nav class="pagination" aria-label={t.news.paginationAria}>
+              <nav class="pagination" aria-label={t.news.paginationAria} data-pagefind-ignore>
                 {prevUrl ? (
                   <a href={prevUrl} class="page-link" rel="prev" aria-label={t.news.prevPage}>
                     «
@@ -230,6 +237,10 @@ const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
                 })
               }
             </ul>
+            <a href={rssHref} class="rss-sidebar-link">
+              <Icon name="rss" />
+              <span>{t.news.rssSubscribe}</span>
+            </a>
           </div>
         </aside>
       </div>

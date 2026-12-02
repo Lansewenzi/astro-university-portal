@@ -24,15 +24,17 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
 ];
 ---
 
-<div class="top-bar">
+<div class="top-bar" data-pagefind-ignore>
   <div class="container top-bar-container">
     <div class="top-info">
       <a href={toTelHref(t.brand.phone)}><Icon name="phone" /> {t.brand.phone}</a>
       <a href={`mailto:${t.brand.email}`}><Icon name="envelope" /> {t.brand.email}</a>
     </div>
     <div class="top-links">
-      <a href={localePath(locale, 'faculty')}>{t.nav.facultyPortal}</a> &nbsp;|&nbsp;
-      <a href={localePath(locale, 'admissions')}>{t.nav.studentPortal}</a> &nbsp;|&nbsp;
+      <a href={localePath(locale, 'faculty')}>{t.nav.facultyPortal}</a>
+      <span aria-hidden="true">|</span>
+      <a href={localePath(locale, 'admissions')}>{t.nav.studentPortal}</a>
+      <span aria-hidden="true">|</span>
       <a
         href={switchHref}
         lang={getHtmlLang(otherLocale)}
@@ -41,11 +43,35 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
       >
         {t.nav.switchLanguageLabel}
       </a>
+      <button
+        type="button"
+        class="top-utility-btn"
+        id="siteSearchBtn"
+        aria-label={t.nav.searchAria}
+        title={t.nav.searchAria}
+        aria-haspopup="dialog"
+        aria-controls="siteSearchDialog"
+      >
+        <Icon name="search" />
+        <span>{t.nav.searchLabel}</span>
+        <kbd class="search-kbd">Ctrl K</kbd>
+      </button>
+      <button
+        type="button"
+        class="top-utility-btn"
+        id="themeToggleBtn"
+        aria-label={t.nav.themeToggleToDark}
+        title={t.nav.themeToggleToDark}
+        aria-pressed="false"
+      >
+        <Icon name="moon" class="icon-moon" />
+        <Icon name="sun" class="icon-sun" />
+      </button>
     </div>
   </div>
 </div>
 
-<header>
+<header data-pagefind-ignore>
   <div class="container nav-container">
     <a href={localePath(locale, '')} class="logo">
       <div class="logo-icon">{t.brand.mark}</div>
@@ -89,3 +115,38 @@ const navItems: Array<{ slug: PageSlug; label: string }> = [
     </nav>
   </div>
 </header>
+
+<dialog
+  id="siteSearchDialog"
+  class="search-dialog"
+  aria-labelledby="siteSearchTitle"
+  data-pagefind-ignore
+>
+  <div class="search-dialog-header">
+    <span id="siteSearchTitle" class="search-dialog-title">{t.nav.searchTitle}</span>
+    <button
+      type="button"
+      id="siteSearchClose"
+      class="search-dialog-close"
+      aria-label={t.nav.searchCloseAria}
+    >
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="search-dialog-body">
+    <div class="search-dialog-input-wrap">
+      <Icon name="search" />
+      <input
+        type="search"
+        id="siteSearchInput"
+        autocomplete="off"
+        placeholder={t.nav.searchPlaceholder}
+        aria-label={t.nav.searchTitle}
+      />
+    </div>
+    <p id="siteSearchStatus" class="search-dialog-status" role="status" aria-live="polite">
+      {t.nav.searchHint}
+    </p>
+    <ul id="siteSearchResults" class="search-results"></ul>
+  </div>
+</dialog>

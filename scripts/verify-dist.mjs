@@ -14,8 +14,12 @@ const REQUIRED_DIST_FILES = [
   '404.html',
   'en/404/index.html',
   'robots.txt',
+  'rss.xml',
+  'en/rss.xml',
   'sitemap-index.xml',
   'sitemap-0.xml',
+  'pagefind/pagefind.js',
+  'pagefind/pagefind-entry.json',
   'favicon.ico',
   'favicon.svg',
   'apple-touch-icon.png',
@@ -118,7 +122,9 @@ async function main() {
     /** @type {Set<string>} */
     const ids = new Set();
     for (const match of html.matchAll(/\bid="([^"]+)"/g)) {
-      ids.add(match[1]);
+      const id = match[1];
+      assert(!ids.has(id), `${relPath} has duplicate id="${id}".`);
+      ids.add(id);
     }
 
     validPaths.add(relPath);
@@ -142,6 +148,26 @@ async function main() {
     assert(html.includes('id="main-content"'), `${relPath} is missing id="main-content".`);
     assert(html.includes('class="skip-link"'), `${relPath} is missing .skip-link.`);
     assert(html.includes('aria-controls="nav-menu"'), `${relPath} is missing aria-controls="nav-menu".`);
+
+    const headingLevels = Array.from(html.matchAll(/<h([1-6])\b/gi)).map(match => Number(match[1]));
+    for (let i = 1; i < headingLevels.length; i += 1) {
+      assert(
+        headingLevels[i] - headingLevels[i - 1] <= 1,
+        `${relPath} has heading level skip: <h${headingLevels[i - 1]}> -> <h${headingLevels[i]}>.`
+      );
+    }
+
+    for (const jsonLdMatch of html.matchAll(
+      /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi
+    )) {
+      try {
+        JSON.parse(jsonLdMatch[1]);
+      } catch (err) {
+        throw new Error(
+          `${relPath} has invalid JSON-LD: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
 
     for (const imgMatch of html.matchAll(/<img\b[^>]*>/gi)) {
       const tag = imgMatch[0];
@@ -221,7 +247,9 @@ async function main() {
           distPath.startsWith('/_astro/') ||
           distPath === '/favicon.ico' ||
           distPath === '/favicon.svg' ||
-          distPath === '/apple-touch-icon.png'
+          distPath === '/apple-touch-icon.png' ||
+          distPath === '/rss.xml' ||
+          distPath === '/en/rss.xml'
         ) {
           continue;
         }
@@ -245,12 +273,30 @@ async function main() {
     }
   }
 
-  // 3. Robots & Sitemap integrity
+  // 3. Robots, RSS, Pagefind & Sitemap integrity
   const robotsTxt = await readFile(path.join(distDir, 'robots.txt'), 'utf8');
   const expectedSitemapLine = `Sitemap: ${siteOrigin}${basePrefix}/sitemap-index.xml`;
   assert(
     robotsTxt.includes(expectedSitemapLine),
     `dist/robots.txt is missing expected Sitemap directive: ${expectedSitemapLine}`
+  );
+
+  for (const rssFile of ['rss.xml', 'en/rss.xml']) {
+    const rssXml = await readFile(path.join(distDir, rssFile), 'utf8');
+    assert(rssXml.includes('<rss') && rssXml.includes('<channel>'), `dist/${rssFile} is missing <rss>/<channel>.`);
+    assert(rssXml.includes('<item>'), `dist/${rssFile} has no <item> entries.`);
+    assert(
+      rssXml.includes(`${siteOrigin}${basePrefix}/`),
+      `dist/${rssFile} is missing expected base URL ${siteOrigin}${basePrefix}/.`
+    );
+  }
+
+  const pagefindEntryRaw = await readFile(path.join(distDir, 'pagefind', 'pagefind-entry.json'), 'utf8');
+  const pagefindEntry = JSON.parse(pagefindEntryRaw);
+  const indexedLangs = pagefindEntry?.languages ?? {};
+  assert(
+    (indexedLangs['zh-cn']?.page_count ?? 0) > 0 && (indexedLangs.en?.page_count ?? 0) > 0,
+    `dist/pagefind/pagefind-entry.json missing expected zh-cn/en page counts: ${JSON.stringify(Object.keys(indexedLangs))}`
   );
 
   const sitemapXml = await readFile(path.join(distDir, 'sitemap-0.xml'), 'utf8');
@@ -314,7 +360,7 @@ async function main() {
   }
 
   console.log(
-    `[verify:dist] PASS — ${parsedHtml.length} HTML pages, ${sitemapLocCount} sitemap URLs, ${preloadedCount} hero/banner preloads, ${cssFiles.length} modular CSS files, 0 broken links/anchors, 0 unused images.`
+    `[verify:dist] PASS — ${parsedHtml.length} HTML pages, ${sitemapLocCount} sitemap URLs, ${preloadedCount} hero/banner preloads, ${cssFiles.length} modular CSS files, Pagefind (${indexedLangs['zh-cn'].page_count} zh / ${indexedLangs.en.page_count} en), 0 broken links/anchors, 0 unused images.`
   );
 }
 

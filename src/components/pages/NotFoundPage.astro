@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAlternateLocale, getBasePrefix, getHtmlLang, localePath, toTelHref, type Locale, type PageSlug } from '../../i18n/config';
+import { getAlternateLocale, getBasePrefix, getHtmlLang, localePath, toTelHref, withBase, type Locale, type PageSlug } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import '../../styles/pages/not-found.css';
 
@@ -58,6 +58,18 @@ const enShell = enUi
         href: localePath('zh', ''),
         lang: getHtmlLang('zh'),
       },
+      search: {
+        label: enUi.nav.searchLabel,
+        aria: enUi.nav.searchAria,
+        title: enUi.nav.searchTitle,
+        placeholder: enUi.nav.searchPlaceholder,
+        closeAria: enUi.nav.searchCloseAria,
+        hint: enUi.nav.searchHint,
+      },
+      theme: {
+        toDark: enUi.nav.themeToggleToDark,
+        toLight: enUi.nav.themeToggleToLight,
+      },
       navItems: navSlugs.map(item => ({
         label: enUi.nav[item.key],
         href: localePath('en', item.slug),
@@ -78,6 +90,7 @@ const enShell = enUi
           { aria: enUi.footer.wechatAria, href: localePath('en', 'about', 'contact') },
           { aria: enUi.footer.weiboAria, href: localePath('en', 'about', 'contact') },
           { aria: enUi.footer.linkedinAria, href: localePath('en', 'about', 'contact') },
+          { aria: enUi.footer.rssAria, href: withBase('en/rss.xml') },
         ],
         columns: [
           {
@@ -146,7 +159,7 @@ const enShell = enUi
       </Fragment>
     )
   }
-  <main id="main-content" class="not-found-section">
+  <main id="main-content" class="not-found-section" data-pagefind-ignore="all">
     <div class="container">
       <div class="not-found-card">
         <div class="not-found-code">404</div>
@@ -226,6 +239,34 @@ const enShell = enUi
                 langSwitch.setAttribute('hreflang', enShell.switchLink.lang);
                 langSwitch.setAttribute('aria-label', enShell.switchLink.aria);
                 langSwitch.textContent = enShell.switchLink.label;
+              }
+
+              const searchBtn = document.getElementById('siteSearchBtn');
+              if (searchBtn) {
+                searchBtn.setAttribute('aria-label', enShell.search.aria);
+                searchBtn.setAttribute('title', enShell.search.aria);
+                const labelSpan = searchBtn.querySelector('span');
+                if (labelSpan) labelSpan.textContent = enShell.search.label;
+              }
+              const searchTitle = document.getElementById('siteSearchTitle');
+              if (searchTitle) searchTitle.textContent = enShell.search.title;
+              const searchClose = document.getElementById('siteSearchClose');
+              if (searchClose) searchClose.setAttribute('aria-label', enShell.search.closeAria);
+              const searchInput = document.getElementById('siteSearchInput');
+              if (searchInput) {
+                searchInput.setAttribute('placeholder', enShell.search.placeholder);
+                searchInput.setAttribute('aria-label', enShell.search.title);
+              }
+              const searchStatus = document.getElementById('siteSearchStatus');
+              if (searchStatus) searchStatus.textContent = enShell.search.hint;
+
+              const themeBtn = document.getElementById('themeToggleBtn');
+              if (themeBtn) {
+                const isDark = root.dataset.theme === 'dark';
+                const themeLabel = isDark ? enShell.theme.toLight : enShell.theme.toDark;
+                themeBtn.setAttribute('aria-label', themeLabel);
+                themeBtn.setAttribute('title', themeLabel);
+                themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
               }
 
               const logoLink = document.querySelector('header a.logo');

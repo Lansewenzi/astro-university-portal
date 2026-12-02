@@ -10,7 +10,7 @@
 
 .research-item {
     display: flex;
-    background: #fff;
+    background: var(--bg-surface);
     padding: 25px;
     border: 1px solid var(--border-color);
     border-radius: 4px;
@@ -19,17 +19,17 @@
 
 .research-item:hover {
     border-color: var(--accent-color);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    box-shadow: var(--card-shadow);
 }
 
 .research-item .icon {
     font-size: 2.5rem;
-    color: var(--primary-color);
+    color: var(--heading-accent);
     margin-right: 25px;
     margin-top: 5px;
 }
 
 .research-item h4 {
     margin-bottom: 10px;
-    color: var(--primary-color);
+    color: var(--heading-accent);
 }

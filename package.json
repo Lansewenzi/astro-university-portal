@@ -5,18 +5,20 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
     "verify:dist": "node scripts/verify-dist.mjs",
     "verify": "npm run check && npm run build && npm run verify:dist"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^6.4.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
+    "pagefind": "^1.6.0",
     "typescript": "^5.8.0"
   }
 }

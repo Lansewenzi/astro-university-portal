@@ -56,7 +56,7 @@ html[lang="en"] .hero-content h1 {
 
 /* --- 院长致辞 Section --- */
 .welcome-section {
-    background-color: var(--white);
+    background-color: var(--bg-page);
 }
 
 .grid-2 {
@@ -105,7 +105,7 @@ html[lang="en"] .welcome-text p {
 .signature {
     font-family: "Kaiti SC", "STKaiti", "KaiTi", Georgia, cursive; /* 模拟签名，实际项目中建议用图片替代 */
     font-size: 1.8rem;
-    color: var(--primary-color);
+    color: var(--heading-accent);
     margin-top: 30px;
 }
 
@@ -174,7 +174,7 @@ html[lang="en"] .welcome-text p {
 }
 
 .view-more-link {
-    color: var(--secondary-color);
+    color: var(--link-color);
     font-weight: 600;
     font-size: 0.95rem;
     display: inline-flex;
@@ -198,10 +198,11 @@ html[lang="en"] .welcome-text p {
 }
 
 .news-card {
-    background: var(--white);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     overflow: hidden;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+    box-shadow: var(--card-shadow);
     transition: all 0.3s ease;
     border-bottom: 3px solid transparent;
 }

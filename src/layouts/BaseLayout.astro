@@ -101,6 +101,8 @@ const headerSwitchHref =
 
 const ogLocale = locale === 'en' ? 'en_US' : 'zh_CN';
 const ogAlternateLocale = locale === 'en' ? 'zh_CN' : 'en_US';
+const rssPath = withBase(locale === 'en' ? 'en/rss.xml' : 'rss.xml');
+const rssUrl = Astro.site ? new URL(rssPath, Astro.site).toString() : rssPath;
 const siteRootUrl = Astro.site ? new URL(withBase(''), Astro.site).toString() : withBase('');
 const siteLogoUrl = Astro.site
   ? new URL(withBase('apple-touch-icon.png'), Astro.site).toString()
@@ -135,11 +137,26 @@ const jsonLd = customJsonLd ?? orgJsonLd;
     <meta name="description" content={description} />
     <script is:inline>
       (() => {
+        const root = document.documentElement;
+        try {
+          const savedTheme = localStorage.getItem('git-theme');
+          if (savedTheme === 'dark' || savedTheme === 'light') {
+            root.dataset.theme = savedTheme;
+          } else {
+            root.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          }
+        } catch {
+          root.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        }
+
         if (
           'IntersectionObserver' in window &&
           !window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ) {
-          const root = document.documentElement;
           root.classList.add('js-reveal');
           window.setTimeout(() => {
             if (root.dataset.revealReady !== '1') {
@@ -174,6 +191,7 @@ const jsonLd = customJsonLd ?? orgJsonLd;
           {(hasAlternate || locale === 'zh') && <link rel="alternate" hreflang="zh-CN" href={zhUrl} />}
           {(hasAlternate || locale === 'en') && <link rel="alternate" hreflang="en" href={enUrl} />}
           <link rel="alternate" hreflang="x-default" href={hasAlternate || locale === 'zh' ? zhUrl : enUrl} />
+          <link rel="alternate" type="application/rss+xml" title={t.brand.rssTitle} href={rssUrl} />
           <meta property="og:type" content={ogType} />
           <meta property="og:site_name" content={t.brand.name} />
           <meta property="og:title" content={title} />

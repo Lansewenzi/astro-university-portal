@@ -15,11 +15,11 @@ html.en-404-syncing body {
 .not-found-card {
     max-width: 680px;
     margin: 0 auto;
-    background: var(--white);
+    background: var(--bg-surface);
     padding: 56px 36px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--card-shadow);
 }
 
 .not-found-code {
@@ -33,7 +33,7 @@ html.en-404-syncing body {
 
 .not-found-card h1 {
     font-size: 2rem;
-    color: var(--primary-color);
+    color: var(--heading-accent);
     margin-bottom: 18px;
 }
 
@@ -51,8 +51,8 @@ html.en-404-syncing body {
 }
 
 .not-found-actions .btn-hero {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
+    border-color: var(--heading-accent);
+    color: var(--heading-accent);
 }
 
 .not-found-actions .btn-hero:hover {
@@ -62,6 +62,7 @@ html.en-404-syncing body {
 
 .not-found-actions .btn-hero.primary {
     border-color: var(--accent-color);
+    color: var(--primary-color);
 }
 
 .not-found-actions .btn-hero.primary:hover {

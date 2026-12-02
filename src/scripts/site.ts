@@ -472,8 +472,262 @@ function initSidebarScrollSpy(): void {
   }
 }
 
+interface PagefindResultData {
+  url: string;
+  excerpt?: string;
+  meta?: { title?: string };
+}
+
+interface PagefindSearchResponse {
+  results: Array<{ data: () => Promise<PagefindResultData> }>;
+}
+
+interface PagefindApi {
+  options: (opts: { baseUrl?: string }) => Promise<void>;
+  init: () => Promise<void>;
+  search: (term: string) => Promise<PagefindSearchResponse>;
+}
+
+function initThemeToggle(): void {
+  const toggleBtn = document.getElementById('themeToggleBtn');
+  if (!toggleBtn) return;
+
+  const strings = clientStrings[getClientLocale()];
+  const root = document.documentElement;
+
+  const syncButtonState = (theme: 'dark' | 'light') => {
+    const isDark = theme === 'dark';
+    const label = isDark ? strings.themeToggleToLight : strings.themeToggleToDark;
+    toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    toggleBtn.setAttribute('aria-label', label);
+    toggleBtn.setAttribute('title', label);
+  };
+
+  const getCurrentTheme = (): 'dark' | 'light' => {
+    if (root.dataset.theme === 'dark' || root.dataset.theme === 'light') {
+      return root.dataset.theme;
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  };
+
+  syncButtonState(getCurrentTheme());
+
+  toggleBtn.addEventListener('click', () => {
+    const nextTheme: 'dark' | 'light' = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = nextTheme;
+    try {
+      localStorage.setItem('git-theme', nextTheme);
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+    syncButtonState(nextTheme);
+  });
+
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  mediaQuery.addEventListener('change', e => {
+    try {
+      const saved = localStorage.getItem('git-theme');
+      if (saved === 'dark' || saved === 'light') return;
+    } catch {
+      // Ignore storage access errors
+    }
+    const nextTheme: 'dark' | 'light' = e.matches ? 'dark' : 'light';
+    root.dataset.theme = nextTheme;
+    syncButtonState(nextTheme);
+  });
+}
+
+function appendSafeExcerpt(container: HTMLElement, rawHtml: string): void {
+  const doc = new DOMParser().parseFromString(`<body>${rawHtml}</body>`, 'text/html');
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      container.appendChild(document.createTextNode(node.textContent || ''));
+      return;
+    }
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      const el = node as Element;
+      if (el.tagName === 'MARK') {
+        const mark = document.createElement('mark');
+        mark.textContent = el.textContent || '';
+        container.appendChild(mark);
+        return;
+      }
+      el.childNodes.forEach(walk);
+    }
+  };
+  doc.body.childNodes.forEach(walk);
+}
+
+function initSiteSearch(): void {
+  const openBtn = document.getElementById('siteSearchBtn');
+  const dialog = document.getElementById('siteSearchDialog') as HTMLDialogElement | null;
+  const closeBtn = document.getElementById('siteSearchClose');
+  const input = document.getElementById('siteSearchInput') as HTMLInputElement | null;
+  const statusEl = document.getElementById('siteSearchStatus');
+  const resultsEl = document.getElementById('siteSearchResults');
+
+  if (!openBtn || !dialog || !input || !statusEl || !resultsEl) return;
+
+  const strings = clientStrings[getClientLocale()];
+  const basePrefix = getBasePrefix();
+  const initialHint = statusEl.textContent || '';
+  let pagefindPromise: Promise<PagefindApi | null> | null = null;
+  let searchSeq = 0;
+  let debounceTimer: number | null = null;
+
+  const resolveResultHref = (rawUrl: string): string => {
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) return rawUrl;
+    const normalized = rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
+    if (basePrefix && normalized !== basePrefix && !normalized.startsWith(`${basePrefix}/`)) {
+      return `${basePrefix}${normalized}`;
+    }
+    return normalized;
+  };
+
+  const loadPagefind = (): Promise<PagefindApi | null> => {
+    if (!pagefindPromise) {
+      pagefindPromise = (async () => {
+        try {
+          const mod = (await import(
+            /* @vite-ignore */ `${basePrefix}/pagefind/pagefind.js`
+          )) as PagefindApi;
+          await mod.options({ baseUrl: basePrefix ? `${basePrefix}/` : '/' });
+          await mod.init();
+          return mod;
+        } catch {
+          return null;
+        }
+      })();
+    }
+    return pagefindPromise;
+  };
+
+  const runSearch = async (rawQuery: string) => {
+    const query = rawQuery.trim();
+    const seq = ++searchSeq;
+
+    if (!query) {
+      resultsEl.textContent = '';
+      statusEl.textContent = initialHint;
+      return;
+    }
+
+    statusEl.textContent = strings.searchLoading;
+    const pagefind = await loadPagefind();
+    if (seq !== searchSeq) return;
+
+    if (!pagefind) {
+      resultsEl.textContent = '';
+      statusEl.textContent = strings.searchUnavailable;
+      return;
+    }
+
+    const searchRes = await pagefind.search(query);
+    if (seq !== searchSeq) return;
+
+    const total = searchRes.results.length;
+    if (total === 0) {
+      resultsEl.textContent = '';
+      statusEl.textContent = strings.searchEmpty.replace('{query}', query);
+      return;
+    }
+
+    const topItems = await Promise.all(searchRes.results.slice(0, 8).map(r => r.data()));
+    if (seq !== searchSeq) return;
+
+    resultsEl.textContent = '';
+    statusEl.textContent = strings.searchCount.replace('{count}', String(total));
+
+    topItems.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'search-result-item';
+
+      const href = resolveResultHref(item.url);
+      const anchor = document.createElement('a');
+      anchor.href = href;
+
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'search-result-title';
+      titleSpan.textContent = item.meta?.title || href;
+      anchor.appendChild(titleSpan);
+
+      const urlSpan = document.createElement('span');
+      urlSpan.className = 'search-result-url';
+      urlSpan.textContent = href;
+      anchor.appendChild(urlSpan);
+
+      if (item.excerpt) {
+        const excerptSpan = document.createElement('span');
+        excerptSpan.className = 'search-result-excerpt';
+        appendSafeExcerpt(excerptSpan, item.excerpt);
+        anchor.appendChild(excerptSpan);
+      }
+
+      anchor.addEventListener('click', () => {
+        if (dialog.open) dialog.close();
+      });
+
+      li.appendChild(anchor);
+      resultsEl.appendChild(li);
+    });
+  };
+
+  const openDialog = () => {
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    }
+    input.focus();
+    void loadPagefind();
+  };
+
+  const closeDialog = () => {
+    if (dialog.open) {
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
+  };
+
+  openBtn.addEventListener('click', openDialog);
+  closeBtn?.addEventListener('click', closeDialog);
+
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) {
+      closeDialog();
+    }
+  });
+
+  input.addEventListener('input', () => {
+    if (debounceTimer !== null) {
+      window.clearTimeout(debounceTimer);
+    }
+    debounceTimer = window.setTimeout(() => {
+      void runSearch(input.value);
+    }, 150);
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog.open) {
+        closeDialog();
+      } else {
+        openDialog();
+      }
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
+  initThemeToggle();
+  initSiteSearch();
   initScrollAnimations();
   initFacultyPage();
   initLegacyNewsQueryRedirect();
