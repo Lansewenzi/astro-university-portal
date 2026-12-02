@@ -116,7 +116,7 @@ const orgNode = {
   '@type': 'CollegeOrUniversity',
   '@id': orgId,
   name: t.brand.name,
-  alternateName: locale === 'zh' ? 'Gewu Institute of Technology' : '格物科技学院',
+  alternateName: t.brand.alternateName,
   url: siteRootUrl,
   logo: siteLogoUrl,
   telephone: t.brand.phone,
@@ -124,8 +124,8 @@ const orgNode = {
   address: {
     '@type': 'PostalAddress',
     streetAddress: t.brand.shortAddress,
-    addressLocality: 'Beijing',
-    addressCountry: 'CN',
+    addressLocality: t.brand.addressLocality,
+    addressCountry: t.brand.addressCountry,
   },
 };
 

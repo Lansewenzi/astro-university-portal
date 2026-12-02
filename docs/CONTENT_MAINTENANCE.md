@@ -352,7 +352,7 @@ Recruiting 1-2 Ph.D. students and 3-4 Master's students annually in electronic i
   - `public/favicon.svg`：现代浏览器矢量校徽图标
   - `public/favicon.ico`：兼容旧浏览器（建议包含 32×32）
   - `public/apple-touch-icon.png`：iOS 主屏及 WebManifest 使用的 PNG 图标（`180×180`）
-- 导航栏 Logo 文字旁的 SVG 矢量校徽位于 `src/components/Header.astro` 中，如需更换校徽图形，可在该组件内更新内联 `<svg>`。
+- 导航栏与页脚 Logo 左侧的方形文字徽标（`格` / `G`）由 `src/i18n/zh.ts`、`src/i18n/en.ts` 中的 `brand.mark` 字段驱动，分别渲染于 `src/components/Header.astro` 与 `src/components/Footer.astro` 的 `.logo-icon` 容器中；如需改为图形校徽，可将这两处替换为本地校徽图片或内联 `<svg>`。
 
 ---
 

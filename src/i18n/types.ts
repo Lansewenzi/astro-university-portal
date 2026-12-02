@@ -26,12 +26,15 @@ export interface UiMessages {
   brand: {
     mark: string;
     name: string;
+    alternateName: string;
     enName: string;
     motto: string;
     phone: string;
     email: string;
     address: string;
     shortAddress: string;
+    addressLocality: string;
+    addressCountry: string;
     copyright: string;
     rssTitle: string;
   };

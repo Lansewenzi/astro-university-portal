@@ -13,6 +13,7 @@ test.describe('GIT University Portal E2E', () => {
 
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('科技引领未来');
+    await expect(page.locator('#nav-menu a.active')).toHaveAttribute('aria-current', 'page');
     const heroImg = page.locator('.hero .banner-bg-img');
     await expect(heroImg).toBeVisible();
     expect(await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
@@ -20,6 +21,7 @@ test.describe('GIT University Portal E2E', () => {
     await page.locator('.top-links a[lang="en"]').click();
     await expect(page).toHaveURL(/\/en\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#nav-menu a.active')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('h1')).toContainText('Leading with Technology');
 
     const [zhManifestRes, enManifestRes] = await Promise.all([
@@ -73,12 +75,22 @@ test.describe('GIT University Portal E2E', () => {
     await searchInput.fill('格物');
     await expect(page.locator('#siteSearchStatus')).toContainText('仅显示前 8 条');
     await expect(page.locator('#siteSearchResults .search-result-item')).toHaveCount(8);
+    await expect(searchInput).toHaveAttribute('aria-expanded', 'true');
+
+    await searchInput.dispatchEvent('compositionstart');
+    await searchInput.press('ArrowDown');
+    await expect(searchInput).not.toHaveAttribute('aria-activedescendant', /.+/);
+    await searchInput.dispatchEvent('compositionend');
+    await page.waitForTimeout(250);
+    await expect(page.locator('#siteSearchResults .search-result-item')).toHaveCount(8);
 
     await searchInput.press('ArrowDown');
     await searchInput.press('ArrowDown');
     await searchInput.press('ArrowUp');
     const firstResult = page.locator('#siteSearchResults .search-result-item a').first();
     await expect(firstResult).toHaveClass(/is-active/);
+    await expect(firstResult).toHaveAttribute('aria-selected', 'true');
+    await expect(searchInput).toHaveAttribute('aria-activedescendant', 'siteSearchOption-0');
     const expectedHref = await firstResult.getAttribute('href');
 
     await searchInput.press('Enter');

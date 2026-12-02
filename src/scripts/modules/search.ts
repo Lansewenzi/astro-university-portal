@@ -79,16 +79,28 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
   const setActiveResult = (nextIndex: number) => {
     const links = getResultLinks();
     activeIndex = nextIndex;
+    let activeId: string | null = null;
     links.forEach((link, idx) => {
       const isActive = idx === activeIndex;
       link.classList.toggle('is-active', isActive);
+      link.setAttribute('aria-selected', isActive ? 'true' : 'false');
       if (isActive) {
-        link.setAttribute('aria-current', 'true');
+        activeId = link.id;
         link.scrollIntoView({ block: 'nearest' });
-      } else {
-        link.removeAttribute('aria-current');
       }
     });
+    if (activeId) {
+      input.setAttribute('aria-activedescendant', activeId);
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  };
+
+  const clearResults = () => {
+    activeIndex = -1;
+    resultsEl.textContent = '';
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'false');
   };
 
   const resolveResultHref = (rawUrl: string): string => {
@@ -124,8 +136,7 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
     const seq = ++searchSeq;
 
     if (!query) {
-      activeIndex = -1;
-      resultsEl.textContent = '';
+      clearResults();
       statusEl.textContent = initialHint;
       return;
     }
@@ -135,8 +146,7 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
     if (seq !== searchSeq) return;
 
     if (!pagefind) {
-      activeIndex = -1;
-      resultsEl.textContent = '';
+      clearResults();
       statusEl.textContent = strings.searchUnavailable;
       return;
     }
@@ -149,8 +159,7 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
 
       total = searchRes.results.length;
       if (total === 0) {
-        activeIndex = -1;
-        resultsEl.textContent = '';
+        clearResults();
         statusEl.textContent = strings.searchEmpty.replace('{query}', query);
         return;
       }
@@ -161,14 +170,12 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
       if (seq !== searchSeq) return;
     } catch {
       if (seq !== searchSeq) return;
-      activeIndex = -1;
-      resultsEl.textContent = '';
+      clearResults();
       statusEl.textContent = strings.searchError;
       return;
     }
 
-    activeIndex = -1;
-    resultsEl.textContent = '';
+    clearResults();
     statusEl.textContent =
       total > topItems.length
         ? strings.searchCountLimited
@@ -179,10 +186,14 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
     topItems.forEach((item, idx) => {
       const li = document.createElement('li');
       li.className = 'search-result-item';
+      li.setAttribute('role', 'presentation');
 
       const href = resolveResultHref(item.url);
       const anchor = document.createElement('a');
+      anchor.id = `siteSearchOption-${idx}`;
       anchor.href = href;
+      anchor.setAttribute('role', 'option');
+      anchor.setAttribute('aria-selected', 'false');
 
       const titleSpan = document.createElement('span');
       titleSpan.className = 'search-result-title';
@@ -212,6 +223,8 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
       li.appendChild(anchor);
       resultsEl.appendChild(li);
     });
+
+    input.setAttribute('aria-expanded', topItems.length > 0 ? 'true' : 'false');
   };
 
   const scheduleSearch = () => {
@@ -232,12 +245,14 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
         dialog.setAttribute('open', '');
       }
     }
+    input.setAttribute('aria-expanded', getResultLinks().length > 0 ? 'true' : 'false');
     input.focus();
     void loadPagefind();
   };
 
   const closeDialog = () => {
     setActiveResult(-1);
+    input.setAttribute('aria-expanded', 'false');
     if (dialog.open) {
       if (typeof dialog.close === 'function') {
         dialog.close();
@@ -252,6 +267,7 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
 
   dialog.addEventListener('close', () => {
     setActiveResult(-1);
+    input.setAttribute('aria-expanded', 'false');
   });
 
   dialog.addEventListener('click', e => {
@@ -275,6 +291,7 @@ export function initSiteSearch(closeMobileMenu?: () => void): void {
   });
 
   input.addEventListener('keydown', e => {
+    if (isComposing || e.isComposing || e.key === 'Process') return;
     const links = getResultLinks();
     if (links.length === 0) return;
 
