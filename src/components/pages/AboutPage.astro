@@ -1,13 +1,12 @@
 ---
-import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
+import ResponsivePicture from '../ResponsivePicture.astro';
 import bannerAboutImg from '../../assets/images/banner-about.jpg';
 import campusLibraryImg from '../../assets/images/campus-library.jpg';
 import { localePath, toTelHref, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { PICTURE_FALLBACK_FORMAT, PICTURE_FORMATS } from '../../lib/banner';
 
 interface Props {
   locale: Locale;
@@ -51,13 +50,12 @@ const breadcrumbs: BreadcrumbItem[] = [
           <p>{t.about.facultyBody}</p>
 
           <figure class="content-image" id="campus">
-            <Picture
+            <ResponsivePicture
               src={campusLibraryImg}
               widths={[480, 760, 1000]}
               sizes="(max-width: 1024px) 92vw, 800px"
-              formats={PICTURE_FORMATS}
-              fallbackFormat={PICTURE_FALLBACK_FORMAT}
-              quality={80}
+              avifQuality={56}
+              webpQuality={80}
               alt={t.about.campusAlt}
               loading="lazy"
             />
@@ -101,4 +99,5 @@ const breadcrumbs: BreadcrumbItem[] = [
       </div>
     </div>
   </section>
+  <script src="../../scripts/modules/scroll-spy.ts"></script>
 </BaseLayout>

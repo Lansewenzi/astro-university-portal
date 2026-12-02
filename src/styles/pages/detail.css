@@ -153,7 +153,10 @@
     border: 1px solid var(--border-color);
     border-radius: 6px;
     background: var(--bg-surface);
-    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    transition:
+        border-color 0.25s,
+        box-shadow 0.25s,
+        transform 0.25s;
 }
 
 .article-nav-card:hover {

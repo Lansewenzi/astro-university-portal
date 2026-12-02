@@ -1,6 +1,7 @@
 // @ts-check
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { resolveSiteConfig } from './site-config.mjs';
 
 const distDir = path.resolve('dist');
 const stylesDir = path.resolve('src', 'styles');
@@ -21,6 +22,7 @@ const REQUIRED_DIST_FILES = [
   'pagefind/pagefind.js',
   'pagefind/pagefind-entry.json',
   'site.webmanifest',
+  'en/site.webmanifest',
   'favicon.ico',
   'favicon.svg',
   'apple-touch-icon.png',
@@ -32,24 +34,7 @@ const BANNED_THIRD_PARTY_ORIGINS = [
   'cdnjs.cloudflare.com',
 ];
 
-/**
- * Normalizes a base path to `'/'` or `'/segment'`.
- * @param {string | undefined} rawBase
- * @returns {string}
- */
-function normalizeBasePath(rawBase) {
-  const trimmed = (rawBase ?? '').trim().replace(/^\/+|\/+$/g, '');
-  return trimmed ? `/${trimmed}` : '/';
-}
-
-const rawSiteUrl = (process.env.SITE_URL || 'https://www.gewutech.edu.cn').trim();
-const parsedSiteUrl = new URL(rawSiteUrl);
-const siteOrigin = parsedSiteUrl.origin;
-const rawEnvBase = (process.env.BASE_PATH ?? '').trim();
-const basePath = rawEnvBase
-  ? normalizeBasePath(rawEnvBase)
-  : normalizeBasePath(parsedSiteUrl.pathname);
-const basePrefix = basePath === '/' ? '' : basePath;
+const { siteOrigin, basePrefix } = resolveSiteConfig();
 
 /**
  * Recursively collects full file paths under `dirPath`.
@@ -148,7 +133,10 @@ async function main() {
 
     assert(html.includes('id="main-content"'), `${relPath} is missing id="main-content".`);
     assert(html.includes('class="skip-link"'), `${relPath} is missing .skip-link.`);
-    assert(html.includes('aria-controls="nav-menu"'), `${relPath} is missing aria-controls="nav-menu".`);
+    assert(
+      html.includes('aria-controls="nav-menu"'),
+      `${relPath} is missing aria-controls="nav-menu".`
+    );
 
     const headingLevels = Array.from(html.matchAll(/<h([1-6])\b/gi)).map(match => Number(match[1]));
     for (let i = 1; i < headingLevels.length; i += 1) {
@@ -172,13 +160,16 @@ async function main() {
     });
 
     if (!is404Route(relPath)) {
+      const expectedManifestHref = relPath.startsWith('/en/')
+        ? `${basePrefix}/en/site.webmanifest`
+        : `${basePrefix}/site.webmanifest`;
       assert(
         html.includes('<meta name="theme-color"'),
         `${relPath} is missing <meta name="theme-color">.`
       );
       assert(
-        html.includes(`href="${basePrefix}/site.webmanifest"`),
-        `${relPath} is missing manifest link ${basePrefix}/site.webmanifest.`
+        html.includes(`href="${expectedManifestHref}"`),
+        `${relPath} is missing manifest link ${expectedManifestHref}.`
       );
 
       assert(parsedSchemas.length === 1, `${relPath} expected 1 JSON-LD @graph script.`);
@@ -186,18 +177,30 @@ async function main() {
       assert(Array.isArray(rawGraph), `${relPath} JSON-LD must use @graph array.`);
       /** @type {Array<Record<string, unknown>>} */
       const graph = rawGraph;
-      assert(
-        graph.some(node => node?.['@type'] === 'CollegeOrUniversity'),
-        `${relPath} JSON-LD @graph is missing CollegeOrUniversity node.`
-      );
+      const orgNode = graph.find(node => node?.['@type'] === 'CollegeOrUniversity');
+      if (!orgNode) {
+        throw new Error(`${relPath} JSON-LD @graph is missing CollegeOrUniversity node.`);
+      }
       assert(
         graph.some(node => node?.['@type'] === 'WebSite'),
         `${relPath} JSON-LD @graph is missing WebSite node.`
       );
+      const articleNode = graph.find(node => node?.['@type'] === 'NewsArticle');
+      if (articleNode) {
+        const publisher = /** @type {Record<string, unknown> | undefined} */ (
+          articleNode.publisher
+        );
+        assert(
+          publisher?.['@id'] === orgNode['@id'],
+          `${relPath} NewsArticle publisher must reference organization @id (${String(orgNode['@id'])}).`
+        );
+      }
       if (relPath !== '/index.html' && relPath !== '/en/index.html') {
         const breadcrumb = graph.find(node => node?.['@type'] === 'BreadcrumbList');
         assert(
-          breadcrumb && Array.isArray(breadcrumb.itemListElement) && breadcrumb.itemListElement.length > 0,
+          breadcrumb &&
+            Array.isArray(breadcrumb.itemListElement) &&
+            breadcrumb.itemListElement.length > 0,
           `${relPath} JSON-LD @graph is missing populated BreadcrumbList node.`
         );
       }
@@ -222,7 +225,9 @@ async function main() {
     );
 
     const bannerPictures = Array.from(
-      html.matchAll(/<picture\b[^>]*\bclass="[^"]*\bbanner-bg-picture\b[^"]*"[^>]*>[\s\S]*?<\/picture>/gi)
+      html.matchAll(
+        /<picture\b[^>]*\bclass="[^"]*\bbanner-bg-picture\b[^"]*"[^>]*>[\s\S]*?<\/picture>/gi
+      )
     ).map(match => match[0]);
 
     if (is404Route(relPath)) {
@@ -249,9 +254,7 @@ async function main() {
     }
 
     // Internal link & #anchor checks
-    const baseDir = relPath.endsWith('/index.html')
-      ? relPath.slice(0, -'index.html'.length)
-      : '/';
+    const baseDir = relPath.endsWith('/index.html') ? relPath.slice(0, -'index.html'.length) : '/';
 
     for (const linkMatch of html.matchAll(/\bhref="([^"]+)"/g)) {
       const rawHref = linkMatch[1];
@@ -284,6 +287,7 @@ async function main() {
           distPath === '/favicon.svg' ||
           distPath === '/apple-touch-icon.png' ||
           distPath === '/site.webmanifest' ||
+          distPath === '/en/site.webmanifest' ||
           distPath === '/rss.xml' ||
           distPath === '/en/rss.xml'
         ) {
@@ -301,10 +305,7 @@ async function main() {
               ? distPath
               : `${baseDir}${cleanPath}`;
         const targetIds = idsByPath.get(targetKey);
-        assert(
-          targetIds && targetIds.has(hashFragment),
-          `${relPath} has broken anchor target: ${rawHref}`
-        );
+        assert(targetIds?.has(hashFragment), `${relPath} has broken anchor target: ${rawHref}`);
       }
     }
   }
@@ -319,13 +320,17 @@ async function main() {
 
   for (const rssFile of ['rss.xml', 'en/rss.xml']) {
     const rssXml = await readFile(path.join(distDir, rssFile), 'utf8');
-    assert(rssXml.includes('<rss') && rssXml.includes('<channel>'), `dist/${rssFile} is missing <rss>/<channel>.`);
+    assert(
+      rssXml.includes('<rss') && rssXml.includes('<channel>'),
+      `dist/${rssFile} is missing <rss>/<channel>.`
+    );
     assert(
       rssXml.includes('xmlns:atom="http://www.w3.org/2005/Atom"'),
       `dist/${rssFile} is missing xmlns:atom declaration.`
     );
     assert(
-      rssXml.includes(`href="${siteOrigin}${basePrefix}/${rssFile}"`) && rssXml.includes('rel="self"'),
+      rssXml.includes(`href="${siteOrigin}${basePrefix}/${rssFile}"`) &&
+        rssXml.includes('rel="self"'),
       `dist/${rssFile} is missing atom:link rel="self" for ${siteOrigin}${basePrefix}/${rssFile}.`
     );
     assert(rssXml.includes('<item>'), `dist/${rssFile} has no <item> entries.`);
@@ -335,7 +340,10 @@ async function main() {
     );
   }
 
-  const pagefindEntryRaw = await readFile(path.join(distDir, 'pagefind', 'pagefind-entry.json'), 'utf8');
+  const pagefindEntryRaw = await readFile(
+    path.join(distDir, 'pagefind', 'pagefind-entry.json'),
+    'utf8'
+  );
   const pagefindEntry = JSON.parse(pagefindEntryRaw);
   const indexedLangs = pagefindEntry?.languages ?? {};
   assert(
@@ -370,9 +378,7 @@ async function main() {
 
   const astroDir = path.join(distDir, '_astro');
   const astroFiles = await readdir(astroDir, { withFileTypes: true });
-  const rawJpgFiles = astroFiles.filter(
-    entry => entry.isFile() && /\.jpg$/i.test(entry.name)
-  );
+  const rawJpgFiles = astroFiles.filter(entry => entry.isFile() && /\.jpg$/i.test(entry.name));
   assert(
     rawJpgFiles.length === 0,
     `Found unpruned raw .jpg files in dist/_astro/: ${rawJpgFiles.map(f => f.name).join(', ')}`
@@ -403,21 +409,30 @@ async function main() {
     );
   }
 
-  const manifestRaw = await readFile(path.join(distDir, 'site.webmanifest'), 'utf8');
-  const manifest = JSON.parse(manifestRaw);
-  const expectedStartUrl = `${basePrefix}/`;
-  assert(
-    manifest.start_url === expectedStartUrl && manifest.scope === expectedStartUrl,
-    `dist/site.webmanifest start_url/scope mismatch: expected ${expectedStartUrl}, got ${manifest.start_url} / ${manifest.scope}`
-  );
-  assert(
-    Array.isArray(manifest.icons) &&
-      manifest.icons.length > 0 &&
-      /** @type {Array<{ src?: unknown }>} */ (manifest.icons).every(
-        icon => typeof icon?.src === 'string' && icon.src.startsWith(`${basePrefix}/`)
-      ),
-    'dist/site.webmanifest has invalid icon src paths.'
-  );
+  const manifestChecks = [
+    { file: 'site.webmanifest', startUrl: `${basePrefix}/`, lang: 'zh-CN' },
+    { file: 'en/site.webmanifest', startUrl: `${basePrefix}/en/`, lang: 'en' },
+  ];
+  for (const check of manifestChecks) {
+    const manifestRaw = await readFile(path.join(distDir, check.file), 'utf8');
+    const manifest = JSON.parse(manifestRaw);
+    assert(
+      manifest.start_url === check.startUrl && manifest.scope === `${basePrefix}/`,
+      `dist/${check.file} start_url/scope mismatch: expected ${check.startUrl} & ${basePrefix}/, got ${manifest.start_url} & ${manifest.scope}`
+    );
+    assert(
+      manifest.lang === check.lang,
+      `dist/${check.file} lang mismatch: expected ${check.lang}, got ${manifest.lang}`
+    );
+    assert(
+      Array.isArray(manifest.icons) &&
+        manifest.icons.length > 0 &&
+        /** @type {Array<{ src?: unknown }>} */ (manifest.icons).every(
+          icon => typeof icon?.src === 'string' && icon.src.startsWith(`${basePrefix}/`)
+        ),
+      `dist/${check.file} has invalid icon src paths.`
+    );
+  }
 
   console.log(
     `[verify:dist] PASS — ${parsedHtml.length} HTML pages, ${sitemapLocCount} sitemap URLs, ${bannerPictureCount} responsive AVIF/WebP banners, ${cssFiles.length} modular CSS files, Pagefind (${indexedLangs['zh-cn'].page_count} zh / ${indexedLangs.en.page_count} en), 0 broken links/anchors, 0 unused images.`

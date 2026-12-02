@@ -14,7 +14,10 @@
 
 .page-banner-overlay {
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 1;
     background: rgba(0, 42, 92, 0.7);
 }
@@ -115,7 +118,7 @@ html[lang="en"] .page-content-body p {
     aspect-ratio: 1000 / 655;
     object-fit: cover;
     border-radius: 4px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
 .content-image figcaption {
@@ -144,7 +147,7 @@ html[lang="en"] .page-content-body p {
 }
 
 .sidebar-widget h2::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: -2px;
     left: 0;
@@ -259,7 +262,7 @@ html[lang="en"] .page-content-body p {
 }
 
 .btn-full:hover {
-    background: #D9B44A;
+    background: #d9b44a;
     color: var(--primary-color);
 }
 

@@ -2,14 +2,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 
 export type Locale = 'zh' | 'en';
 
-export type PageSlug =
-  | ''
-  | 'about'
-  | 'research'
-  | 'faculty'
-  | 'admissions'
-  | 'news'
-  | 'apply';
+export type PageSlug = '' | 'about' | 'research' | 'faculty' | 'admissions' | 'news' | 'apply';
 
 export const DEFAULT_LOCALE: Locale = 'zh';
 export const SUPPORTED_LOCALES: readonly Locale[] = ['zh', 'en'];
@@ -26,6 +19,14 @@ export function getBasePrefix(): string {
 
 export function withBase(path: string): string {
   return `${getBasePath()}${path.replace(/^\/+/, '')}`;
+}
+
+export function getSiteRootUrl(site: URL | undefined): string {
+  return site ? new URL(withBase(''), site).toString() : withBase('');
+}
+
+export function getOrganizationId(site: URL | undefined): string {
+  return `${getSiteRootUrl(site)}#organization`;
 }
 
 export function getHtmlLang(locale: Locale): string {

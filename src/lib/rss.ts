@@ -1,21 +1,13 @@
 import rss from '@astrojs/rss';
-import { getHtmlLang, localePath, withBase, type Locale } from '../i18n/config';
+import { getHtmlLang, type Locale, localePath, withBase } from '../i18n/config';
 import { getUi } from '../i18n/ui';
-import {
-  getCategoryLabel,
-  getNewsByLocale,
-  getNewsSlug,
-  getNewsUrl,
-} from './news';
+import { getCategoryLabel, getNewsByLocale, getNewsSlug, getNewsUrl } from './news';
 
 /**
  * Builds a localized RSS 2.0 response for the campus news collection.
  */
 export async function createNewsRssResponse(locale: Locale, site: URL | undefined) {
-  const [entries, t] = await Promise.all([
-    getNewsByLocale(locale),
-    Promise.resolve(getUi(locale)),
-  ]);
+  const [entries, t] = await Promise.all([getNewsByLocale(locale), Promise.resolve(getUi(locale))]);
   const effectiveSite = site ?? new URL('https://www.gewutech.edu.cn/');
   const channelSite = new URL(localePath(locale, ''), effectiveSite);
   const feedPath = withBase(locale === 'en' ? 'en/rss.xml' : 'rss.xml');

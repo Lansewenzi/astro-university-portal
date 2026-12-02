@@ -1,5 +1,6 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { localePath, type Locale } from '../i18n/config';
+import { type CollectionEntry, getCollection } from 'astro:content';
+import type { PaginateFunction } from 'astro';
+import { getAlternateLocale, type Locale, localePath } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
 export type NewsEntry = CollectionEntry<'news'>;
@@ -7,12 +8,7 @@ export type NewsCategory = NewsEntry['data']['category'];
 export type NewsFilter = 'all' | NewsCategory;
 
 export const NEWS_PAGE_SIZE = 3;
-export const NEWS_CATEGORIES: readonly NewsCategory[] = [
-  'research',
-  'campus',
-  'notice',
-  'media',
-];
+export const NEWS_CATEGORIES: readonly NewsCategory[] = ['research', 'campus', 'notice', 'media'];
 
 const EN_MONTHS = [
   'Jan',
@@ -38,9 +34,7 @@ export function getNewsSlug(id: string): string {
 
 export async function getNewsByLocale(locale: Locale): Promise<NewsEntry[]> {
   const entries = await getCollection('news', entry => entry.data.locale === locale);
-  return entries.sort(
-    (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
-  );
+  return entries.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
 export async function getNewsByCategory(
@@ -56,11 +50,7 @@ export function getNewsTotalPages(totalItems: number, pageSize = NEWS_PAGE_SIZE)
   return Math.max(1, Math.ceil(totalItems / pageSize));
 }
 
-export function getNewsListUrl(
-  locale: Locale,
-  category: NewsFilter = 'all',
-  page = 1
-): string {
+export function getNewsListUrl(locale: Locale, category: NewsFilter = 'all', page = 1): string {
   const listBase = localePath(locale, 'news');
   const normalizedBase = listBase.endsWith('/') ? listBase : `${listBase}/`;
   if (category === 'all') {
@@ -120,7 +110,84 @@ export function formatNewsDate(date: Date, locale: Locale) {
 }
 
 export function getCategoryLabel(category: NewsCategory, locale: Locale): string {
-  return (
-    getUi(locale).news.categories.find(item => item.key === category)?.label ?? category
+  return getUi(locale).news.categories.find(item => item.key === category)?.label ?? category;
+}
+
+export async function getNewsIndexProps(locale: Locale) {
+  const allEntries = await getNewsByLocale(locale);
+  const totalPages = getNewsTotalPages(allEntries.length, NEWS_PAGE_SIZE);
+  return {
+    entries: allEntries.slice(0, NEWS_PAGE_SIZE),
+    totalPages,
+  };
+}
+
+export async function getNewsPaginatedPaths(locale: Locale, paginate: PaginateFunction) {
+  const otherLocale = getAlternateLocale(locale);
+  const [entries, otherEntries] = await Promise.all([
+    getNewsByLocale(locale),
+    getNewsByLocale(otherLocale),
+  ]);
+  const otherTotalPages = getNewsTotalPages(otherEntries.length, NEWS_PAGE_SIZE);
+
+  return paginate(entries, {
+    pageSize: NEWS_PAGE_SIZE,
+    props: { otherTotalPages },
+  }).filter(route => route.props.page.currentPage > 1);
+}
+
+export async function getNewsCategoryIndexPaths(locale: Locale) {
+  return Promise.all(
+    NEWS_CATEGORIES.map(async category => {
+      const entries = await getNewsByCategory(locale, category);
+      return {
+        params: { category },
+        props: {
+          category,
+          entries: entries.slice(0, NEWS_PAGE_SIZE),
+          totalPages: getNewsTotalPages(entries.length, NEWS_PAGE_SIZE),
+          hasAlternate: true,
+        },
+      };
+    })
+  );
+}
+
+export async function getNewsCategoryPaginatedPaths(locale: Locale, paginate: PaginateFunction) {
+  const otherLocale = getAlternateLocale(locale);
+  const groups = await Promise.all(
+    NEWS_CATEGORIES.map(async category => {
+      const [entries, otherEntries] = await Promise.all([
+        getNewsByCategory(locale, category),
+        getNewsByCategory(otherLocale, category),
+      ]);
+      const otherTotalPages = getNewsTotalPages(otherEntries.length, NEWS_PAGE_SIZE);
+
+      return paginate(entries, {
+        params: { category },
+        pageSize: NEWS_PAGE_SIZE,
+        props: { category, otherTotalPages },
+      }).filter(route => route.props.page.currentPage > 1);
+    })
+  );
+
+  return groups.flat();
+}
+
+export async function getNewsDetailPaths(locale: Locale) {
+  const otherLocale = getAlternateLocale(locale);
+  const entries = await getNewsByLocale(locale);
+  return Promise.all(
+    entries.map(async (entry, index) => {
+      const slug = getNewsSlug(entry.id);
+      const prevEntry = index > 0 ? entries[index - 1] : undefined;
+      const nextEntry = index < entries.length - 1 ? entries[index + 1] : undefined;
+      const recentEntries = entries.filter(item => item.id !== entry.id).slice(0, 4);
+      const hasAlternate = await hasNewsTranslation(otherLocale, slug);
+      return {
+        params: { slug },
+        props: { entry, prevEntry, nextEntry, recentEntries, hasAlternate },
+      };
+    })
   );
 }

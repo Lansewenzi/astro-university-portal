@@ -1,13 +1,13 @@
 ---
-import { Picture, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
+import ResponsivePicture from '../ResponsivePicture.astro';
 import bannerFacultyImg from '../../assets/images/banner-faculty.jpg';
-import { getHtmlLang, localePath, type Locale } from '../../i18n/config';
+import { getHtmlLang, getOrganizationId, localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { PICTURE_FALLBACK_FORMAT, PICTURE_FORMATS } from '../../lib/banner';
 import {
   getFacultyCategoryLabel,
   getFacultySlug,
@@ -61,8 +61,11 @@ const personJsonLd = {
   url: canonicalUrl,
   inLanguage: getHtmlLang(locale),
   worksFor: {
-    '@type': 'CollegeOrUniversity',
-    name: `${t.brand.name} - ${entry.data.college}`,
+    '@type': 'Organization',
+    name: entry.data.college,
+    parentOrganization: {
+      '@id': getOrganizationId(Astro.site),
+    },
   },
   knowsAbout: entry.data.researchAreas,
 };
@@ -94,13 +97,12 @@ const personJsonLd = {
         <main id="main-content" class="page-content-body" data-pagefind-body>
           <div class="faculty-profile-header">
             <div class="faculty-profile-avatar">
-              <Picture
+              <ResponsivePicture
                 src={entry.data.image}
                 widths={[240, 360]}
                 sizes="(max-width: 768px) 140px, 180px"
-                formats={PICTURE_FORMATS}
-                fallbackFormat={PICTURE_FALLBACK_FORMAT}
-                quality={82}
+                avifQuality={60}
+                webpQuality={82}
                 alt={entry.data.name}
               />
             </div>

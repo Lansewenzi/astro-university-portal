@@ -5,7 +5,7 @@
 /* --- 顶部通栏 Top Bar --- */
 .top-bar {
     background-color: var(--primary-color);
-    color: rgba(255,255,255,0.85);
+    color: rgba(255, 255, 255, 0.85);
     font-size: 0.85rem;
     padding: 10px 0;
 }
@@ -53,7 +53,10 @@
     gap: 6px;
     cursor: pointer;
     line-height: 1.4;
-    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .top-utility-btn:hover {
@@ -168,7 +171,7 @@ html[data-theme="dark"] .logo-icon {
 
 /* 导航悬停效果：底部线条 */
 .nav-menu ul li a::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: 0;
     left: 0;
@@ -183,7 +186,8 @@ html[data-theme="dark"] .logo-icon {
     width: 100%;
 }
 
-.nav-menu ul li a:hover, .nav-menu ul li a.active {
+.nav-menu ul li a:hover,
+.nav-menu ul li a.active {
     color: var(--heading-accent);
 }
 
@@ -200,7 +204,7 @@ html[data-theme="dark"] .logo-icon {
 .btn-apply:hover {
     background-color: var(--primary-color);
     transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0,42,92,0.3);
+    box-shadow: 0 4px 10px rgba(0, 42, 92, 0.3);
 }
 
 .btn-apply.active {
@@ -243,8 +247,8 @@ html[data-theme="dark"] .btn-apply.active {
 
 /* --- Footer --- */
 footer {
-    background-color: #0F172A; /* 更深的夜空蓝 */
-    color: #A1A1AA;
+    background-color: #0f172a; /* 更深的夜空蓝 */
+    color: #a1a1aa;
     padding: 70px 0 20px;
     font-size: 0.9rem;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -255,7 +259,7 @@ footer {
     grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 50px;
     margin-bottom: 50px;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     padding-bottom: 40px;
 }
 
@@ -269,7 +273,7 @@ footer {
     width: 36px;
     height: 36px;
     font-size: 20px;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255, 255, 255, 0.1);
     margin-right: 12px;
 }
 
@@ -281,7 +285,7 @@ footer {
 }
 
 .footer-motto {
-    color: #CBD5E1;
+    color: #cbd5e1;
     font-family: var(--font-serif);
     margin-bottom: 14px;
     letter-spacing: 0.5px;
@@ -303,7 +307,7 @@ footer {
     justify-content: center;
     width: 36px;
     height: 36px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(255, 255, 255, 0.05);
     border-radius: 50%;
     margin-right: 10px;
     color: var(--white);
@@ -337,7 +341,7 @@ footer {
 }
 
 .copyright a {
-    color: #A1A1AA;
+    color: #a1a1aa;
     text-decoration: underline;
 }
 
@@ -460,7 +464,9 @@ html:has(dialog.search-dialog[open]) {
     border: 1px solid var(--border-color);
     border-radius: 6px;
     background: var(--bg-subtle);
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .search-result-item a:hover,
@@ -617,20 +623,25 @@ html[lang="en"] .btn-apply {
         left: -100%;
         width: 100%;
         height: calc(100vh - var(--header-height));
+        /* biome-ignore lint/suspicious/noDuplicateProperties: 100vh fallback before dynamic viewport units */
         height: calc(100dvh - var(--header-height));
         background: var(--header-bg);
         flex-direction: column;
         align-items: flex-start;
         padding: 30px;
         visibility: hidden;
-        transition: left 0.4s ease-in-out, visibility 0s linear 0.4s;
+        transition:
+            left 0.4s ease-in-out,
+            visibility 0s linear 0.4s;
         overflow-y: auto;
     }
 
     .nav-menu.active {
         left: 0;
         visibility: visible;
-        transition: left 0.4s ease-in-out, visibility 0s;
+        transition:
+            left 0.4s ease-in-out,
+            visibility 0s;
     }
 
     .nav-menu ul {
@@ -656,7 +667,12 @@ html[lang="en"] .btn-apply {
 
     .nav-menu ul li a,
     .nav-menu .btn-apply {
-        transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        transition:
+            color 0.3s ease,
+            background-color 0.3s ease,
+            border-color 0.3s ease,
+            box-shadow 0.3s ease,
+            transform 0.3s ease;
     }
 
     .nav-menu .btn-apply {

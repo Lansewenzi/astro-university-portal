@@ -77,7 +77,8 @@
     color: var(--text-color-dark);
 }
 
-.page-link:hover, .page-link.active {
+.page-link:hover,
+.page-link.active {
     background-color: var(--btn-primary-bg);
     color: #fff;
     border-color: var(--btn-primary-bg);

@@ -8,7 +8,15 @@ import '../styles/print.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import type { BreadcrumbItem } from '../components/PageBanner.astro';
-import { getHtmlLang, localePath, withBase, type Locale, type PageSlug } from '../i18n/config';
+import {
+  getHtmlLang,
+  getOrganizationId,
+  getSiteRootUrl,
+  localePath,
+  withBase,
+  type Locale,
+  type PageSlug,
+} from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
 interface Props {
@@ -96,11 +104,12 @@ const ogLocale = locale === 'en' ? 'en_US' : 'zh_CN';
 const ogAlternateLocale = locale === 'en' ? 'zh_CN' : 'en_US';
 const rssPath = withBase(locale === 'en' ? 'en/rss.xml' : 'rss.xml');
 const rssUrl = Astro.site ? new URL(rssPath, Astro.site).toString() : rssPath;
-const siteRootUrl = Astro.site ? new URL(withBase(''), Astro.site).toString() : withBase('');
+const manifestHref = withBase(locale === 'en' ? 'en/site.webmanifest' : 'site.webmanifest');
+const siteRootUrl = getSiteRootUrl(Astro.site);
 const siteLogoUrl = Astro.site
   ? new URL(withBase('apple-touch-icon.png'), Astro.site).toString()
   : withBase('apple-touch-icon.png');
-const orgId = `${siteRootUrl}#organization`;
+const orgId = getOrganizationId(Astro.site);
 const websiteId = `${siteRootUrl}#website`;
 
 const orgNode = {
@@ -218,7 +227,7 @@ const jsonLd = {
     <link rel="icon" href={withBase('favicon.ico')} sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('apple-touch-icon.png')} />
-    <link rel="manifest" href={withBase('site.webmanifest')} />
+    <link rel="manifest" href={manifestHref} />
     {
       noIndex ? (
         <meta name="robots" content="noindex, follow" />

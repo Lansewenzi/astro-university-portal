@@ -51,33 +51,48 @@ astro-university-portal/
 │   │       ├── zh/              # 中文 Markdown 新闻文章
 │   │       └── en/              # 英文 Markdown 新闻文章
 │   ├── lib/
-│   │   ├── faculty.ts           # 师资集合查询、排序与双语链接工具
-│   │   ├── news.ts              # 新闻集合查询、排序、日期与双语链接工具
+│   │   ├── banner.ts            # 响应式 Banner 断点与 AVIF/WebP 质量配置
+│   │   ├── faculty.ts           # 师资集合查询、排序与详情路径生成器
+│   │   ├── manifest.ts          # 中英文双语 Web App Manifest 生成器
+│   │   ├── news.ts              # 新闻集合查询、排序、日期与分页路径生成器
 │   │   └── rss.ts               # 双语新闻 RSS 2.0 订阅生成工具
 │   ├── i18n/
-│   │   ├── config.ts            # Locale 类型、路由拼接 (localePath) 与 htmlLang 工具
+│   │   ├── config.ts            # Locale 类型、路由拼接 (localePath) 与 JSON-LD 根标识工具
 │   │   ├── client.ts            # 客户端脚本所需双语字典
-│   │   └── ui.ts                # 全站 UI 文案中英双语字典
+│   │   ├── types.ts             # 全站双语 UI 字典 TypeScript 接口约束
+│   │   ├── zh.ts                # 中文文案字典
+│   │   ├── en.ts                # 英文文案字典
+│   │   └── ui.ts                # 统一导出 getUi(locale)
 │   ├── data/
 │   │   ├── admissions.ts        # 招生计划与就业质量双语数据
 │   │   └── research.ts          # 科研领域与重点实验室双语数据
 │   ├── layouts/
-│   │   └── BaseLayout.astro     # 全局文档骨架、SEO/OG/hreflang/JSON-LD
+│   │   └── BaseLayout.astro     # 全局文档骨架、主题预设、SEO/OG/hreflang/@graph JSON-LD
 │   ├── components/
-│   │   ├── Header.astro         # 顶部通栏、吸顶导航与中英文页面互跳
+│   │   ├── Header.astro         # 顶部通栏、吸顶导航、搜索弹窗与深色切换
 │   │   ├── Footer.astro         # 全局页脚
 │   │   ├── Icon.astro           # 按需内联 SVG 图标组件
 │   │   ├── PageBanner.astro     # 子页横幅与面包屑组件
+│   │   ├── ResponsivePicture.astro # AVIF/WebP 双编码独立质量响应式图片组件
 │   │   └── pages/               # 共享双语页面（含 NotFoundPage.astro）、新闻与导师详情视图组件
-│   ├── pages/                   # 中文站路由 (含 /news/page/[page]/、/news/category/...、详情页、rss.xml.ts、robots.txt.ts 与 404.astro)
-│   │   └── en/                  # 英文站路由 (含 /en/news/page/[page]/、/en/news/category/...、详情页、rss.xml.ts 与 404.astro)
+│   ├── pages/                   # 中文站路由 (含 /news/page/[page]/、/news/category/...、详情页、rss.xml.ts、site.webmanifest.ts 等)
+│   │   └── en/                  # 英文站路由 (含 /en/news/page/[page]/、/en/news/category/...、详情页、rss.xml.ts、site.webmanifest.ts 等)
 │   ├── scripts/
-│   │   └── site.ts              # 移动端抽屉焦点陷阱、滚动动画、ScrollSpy、师资筛选与表单校验
+│   │   ├── site.ts              # 全局交互入口（抽屉菜单、深色模式、全站搜索、滚动动画）
+│   │   └── modules/             # 按职责/按页面按需加载的交互模块（apply-form/faculty-filter/scroll-spy 等）
 │   └── styles/
 │       ├── base.css             # 设计变量、排版重置、公共按钮与无障碍样式
-│       ├── layout.css           # 顶部通栏、吸顶/抽屉导航、Footer 与中英文头部适配
+│       ├── layout.css           # 顶部通栏、吸顶/抽屉导航、搜索弹窗与 Footer 样式
+│       ├── print.css            # `@media print` 打印与 PDF 导出样式表
 │       ├── subpages.css         # 子页横幅、面包屑、双栏布局与侧边栏组件样式
 │       └── pages/               # 按页面/路由按需加载的模块化样式表（home/news/faculty/detail/apply/404 等）
+├── scripts/
+│   ├── site-config.mjs          # 站点域名与 BASE_PATH 公共解析模块
+│   └── verify-dist.mjs          # 静态构建产物完整性、SEO 与双语 Manifest 校验脚本
+├── tests/
+│   └── e2e.spec.ts              # Playwright 端到端冒烟测试
+├── biome.json                   # Biome 代码格式化与 Lint 规则配置
+├── playwright.config.ts         # Playwright 测试配置
 ├── LICENSE                      # MIT 开源协议
 └── README.md                    # 项目说明文档
 ```
@@ -86,24 +101,25 @@ astro-university-portal/
 
 ## 🌐 双语路由架构
 
-| 页面 | 中文路由 | 英文路由 | 核心功能 |
-| :--- | :--- | :--- | :--- |
-| **首页** | `/` | `/en/` | Hero 巨幕、院长致辞、办学统计数据、科研动态卡片 |
-| **学院概况** | `/about/` | `/en/about/` | 历史沿革、学科特色、师资概况、校园图景、侧边锚点与联系方式 |
-| **学术研究** | `/research/` | `/en/research/` | 科研经费概况、重点研究领域、省部级重点实验室 |
-| **师资队伍** | `/faculty/` | `/en/faculty/` | Markdown 内容集合、实时搜索、分类筛选、空状态提示 |
-| **导师简历** | `/faculty/<slug>/` | `/en/faculty/<slug>/` | 独立导师个人主页、`Person` JSON-LD、研究方向与中英文互跳 |
-| **招生就业** | `/admissions/` | `/en/admissions/` | 2026 年重点专业招生计划表、毕业生就业深造质量 |
+| 页面         | 中文路由                      | 英文路由                            | 核心功能                                                           |
+| :----------- | :---------------------------- | :---------------------------------- | :----------------------------------------------------------------- |
+| **首页**     | `/`                           | `/en/`                              | Hero 巨幕、院长致辞、办学统计数据、科研动态卡片                    |
+| **学院概况** | `/about/`                     | `/en/about/`                        | 历史沿革、学科特色、师资概况、校园图景、侧边锚点与联系方式         |
+| **学术研究** | `/research/`                  | `/en/research/`                     | 科研经费概况、重点研究领域、省部级重点实验室                       |
+| **师资队伍** | `/faculty/`                   | `/en/faculty/`                      | Markdown 内容集合、实时搜索、分类筛选、空状态提示                  |
+| **导师简历** | `/faculty/<slug>/`            | `/en/faculty/<slug>/`               | 独立导师个人主页、`Person` JSON-LD、研究方向与中英文互跳           |
+| **招生就业** | `/admissions/`                | `/en/admissions/`                   | 2026 年重点专业招生计划表、毕业生就业深造质量                      |
 | **新闻中心** | `/news/`<br>`/news/page/<n>/` | `/en/news/`<br>`/en/news/page/<n>/` | Markdown 内容集合、原生 `paginate()` 静态分页、`rel="prev"/"next"` |
-| **新闻分类** | `/news/category/<cat>/` | `/en/news/category/<cat>/` | 按类别静态拆分并支持独立分页（旧 `?category=` 自动跳转） |
-| **新闻详情** | `/news/<slug>/` | `/en/news/<slug>/` | 独立文章页、`NewsArticle` SEO、上下篇导航与中英文互跳 |
-| **在线申请** | `/apply/` | `/en/apply/` | 原生表单校验、500 字实时计数、模拟提交与动态编号回执 |
+| **新闻分类** | `/news/category/<cat>/`       | `/en/news/category/<cat>/`          | 按类别静态拆分并支持独立分页（旧 `?category=` 自动跳转）           |
+| **新闻详情** | `/news/<slug>/`               | `/en/news/<slug>/`                  | 独立文章页、`NewsArticle` SEO、上下篇导航与中英文互跳              |
+| **在线申请** | `/apply/`                     | `/en/apply/`                        | 原生表单校验、500 字实时计数、模拟提交与动态编号回执               |
 
 ---
 
 ## 🚀 快速开始
 
 ### 环境要求
+
 - Node.js `>= 22.12.0`（当前使用 `astro@^6.4.8`）
 - npm `>= 9.6.5`
 
@@ -116,6 +132,9 @@ npm install
 # 启动本地开发服务器
 npm run dev
 
+# 运行 Biome 代码格式与规范检查（自动修复可执行 npm run format）
+npm run lint
+
 # 运行 Astro 与 TypeScript 类型检查
 npm run check
 
@@ -125,7 +144,10 @@ npm run build
 # 校验构建产物（SEO、@graph JSON-LD、WebManifest、Sitemap、响应式 AVIF、0 坏链/冗余图）
 npm run verify:dist
 
-# 一键执行完整质检（类型检查 + 静态构建 + 产物校验）
+# 运行 Playwright 端到端冒烟测试
+npm run test:e2e
+
+# 一键执行完整质检（Lint + 类型检查 + 静态构建 + 产物校验）
 npm run verify
 
 # 本地预览构建产物
@@ -133,8 +155,9 @@ npm run preview
 ```
 
 ### 静态部署与 CI/CD 自动化
+
 - 执行 `npm run build` 后，可直接将生成的 `dist/` 目录部署至 Nginx、Caddy、阿里云 OSS、Cloudflare Pages、Netlify 或 GitHub Pages。
-- **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动执行默认根路径与子路径（`BASE_PATH=/astro-university-portal`）两套 `npm run verify` 质检并上传构建产物。
+- **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动执行 Biome Lint、Astro 类型检查、Playwright 端到端冒烟测试以及默认根路径与子路径（`BASE_PATH=/astro-university-portal`）两套 `npm run verify` 质检。
 - **GitHub Pages 自动发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，向 `main` 推送将自动构建并部署站点，也支持在 Actions 手动触发；默认自动适配仓库 Pages 地址与子路径（如 `/astro-university-portal`），同时支持通过 `SITE_URL` / `BASE_PATH` 覆盖正式域名或挂载路径。
 
 ---
@@ -143,17 +166,18 @@ npm run preview
 
 日常更新文字、图片、新闻或导师信息时，无需修改路由或页面脚本，按下方对照关系编辑后运行 `npm run verify` 校验即可：
 
-| 修改目标 | 编辑位置 | 说明 |
-| :--- | :--- | :--- |
-| **文案与联系方式** | `src/i18n/ui.ts` | 修改 `zh` / `en` 下对应文案（导航、页脚、致辞、概况、表单提示等） |
-| **发布 / 编辑新闻** | `src/content/news/zh/*.md`<br>`src/content/news/en/*.md` | 中英文使用相同文件名即可自动关联互跳，分页与分类页自动生成 |
-| **新增 / 编辑导师** | `src/content/faculty/zh/*.md`<br>`src/content/faculty/en/*.md` | 按 `order` 排序；`category` 可选 `academician` / `distinguished` / `overseas` |
-| **招生计划与实验室** | `src/data/admissions.ts`<br>`src/data/research.ts` | 增删表格行、研究方向卡片与实验室条目 |
-| **替换演示图片** | `src/assets/images/` | 同名覆盖原图即可自动重新优化为 WebP，无需改代码 |
-| **品牌配色与样式** | `src/styles/base.css` 及 `src/styles/` | 在 `base.css` 顶部 `:root` 调整主题色与字体栈变量 |
-| **更换正式域名 / 子路径** | `astro.config.mjs`、`src/pages/robots.txt.ts` | 或构建时通过环境变量 `SITE_URL`、`BASE_PATH` 指定正式域名与挂载子路径 |
+| 修改目标                  | 编辑位置                                                       | 说明                                                                          |
+| :------------------------ | :------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| **文案与联系方式**        | `src/i18n/zh.ts`<br>`src/i18n/en.ts`                           | 修改对应语种文案（导航、页脚、致辞、概况、表单提示等，共享类型约束）          |
+| **发布 / 编辑新闻**       | `src/content/news/zh/*.md`<br>`src/content/news/en/*.md`       | 中英文使用相同文件名即可自动关联互跳，分页与分类页自动生成                    |
+| **新增 / 编辑导师**       | `src/content/faculty/zh/*.md`<br>`src/content/faculty/en/*.md` | 按 `order` 排序；`category` 可选 `academician` / `distinguished` / `overseas` |
+| **招生计划与实验室**      | `src/data/admissions.ts`<br>`src/data/research.ts`             | 增删表格行、研究方向卡片与实验室条目                                          |
+| **替换演示图片**          | `src/assets/images/`                                           | 同名覆盖原图即可自动重新优化为 AVIF/WebP，无需改代码                          |
+| **品牌配色与样式**        | `src/styles/base.css` 及 `src/styles/`                         | 在 `base.css` 顶部 `:root` 调整主题色与字体栈变量                             |
+| **更换正式域名 / 子路径** | `astro.config.mjs`、`src/pages/robots.txt.ts`                  | 或构建时通过环境变量 `SITE_URL`、`BASE_PATH` 指定正式域名与挂载子路径         |
 
 ### 新增新闻 / 导师简明步骤
+
 1. 将配图或头像放入 `src/assets/images/`。
 2. 在 `src/content/news/{zh,en}/` 或 `src/content/faculty/{zh,en}/` 创建同名 `.md` 文件（参考同目录下已有文章或简历的 Frontmatter 字段格式，如 `category`、`publishedAt`、`image` 等）。
 3. 本地执行 `npm run dev` 实时预览，确认后运行 `npm run verify`（看到 `[verify:dist] PASS` 即表明结构、图片与链接全部有效）。

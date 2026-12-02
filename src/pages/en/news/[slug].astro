@@ -1,22 +1,16 @@
 ---
+import type { GetStaticPaths } from 'astro';
 import NewsDetailPage from '../../../components/pages/NewsDetailPage.astro';
-import { getNewsByLocale, getNewsSlug, hasNewsTranslation } from '../../../lib/news';
+import { getNewsDetailPaths, type NewsEntry } from '../../../lib/news';
 
-export async function getStaticPaths() {
-  const entries = await getNewsByLocale('en');
-  return Promise.all(
-    entries.map(async (entry, index) => {
-      const slug = getNewsSlug(entry.id);
-      const prevEntry = index > 0 ? entries[index - 1] : undefined;
-      const nextEntry = index < entries.length - 1 ? entries[index + 1] : undefined;
-      const recentEntries = entries.filter(item => item.id !== entry.id).slice(0, 4);
-      const hasAlternate = await hasNewsTranslation('zh', slug);
-      return {
-        params: { slug },
-        props: { entry, prevEntry, nextEntry, recentEntries, hasAlternate },
-      };
-    })
-  );
+export const getStaticPaths = (() => getNewsDetailPaths('en')) satisfies GetStaticPaths;
+
+interface Props {
+  entry: NewsEntry;
+  prevEntry?: NewsEntry;
+  nextEntry?: NewsEntry;
+  recentEntries: NewsEntry[];
+  hasAlternate: boolean;
 }
 
 const { entry, prevEntry, nextEntry, recentEntries, hasAlternate } = Astro.props;

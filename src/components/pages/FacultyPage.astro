@@ -1,12 +1,11 @@
 ---
-import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
+import ResponsivePicture from '../ResponsivePicture.astro';
 import bannerFacultyImg from '../../assets/images/banner-faculty.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { PICTURE_FALLBACK_FORMAT, PICTURE_FORMATS } from '../../lib/banner';
 import { getFacultyByLocale, getFacultySlug, getFacultyUrl } from '../../lib/faculty';
 import '../../styles/pages/faculty.css';
 
@@ -62,13 +61,12 @@ const breadcrumbs: BreadcrumbItem[] = [
                     data-desc={entry.data.shortDesc}
                   >
                     <a href={profileUrl} class="faculty-img">
-                      <Picture
+                      <ResponsivePicture
                         src={entry.data.image}
                         widths={[240, 400]}
                         sizes="(max-width: 480px) 92vw, 140px"
-                        formats={PICTURE_FORMATS}
-                        fallbackFormat={PICTURE_FALLBACK_FORMAT}
-                        quality={80}
+                        avifQuality={58}
+                        webpQuality={80}
                         alt={entry.data.name}
                         loading="lazy"
                       />
@@ -138,4 +136,5 @@ const breadcrumbs: BreadcrumbItem[] = [
       </div>
     </div>
   </section>
+  <script src="../../scripts/modules/faculty-filter.ts"></script>
 </BaseLayout>

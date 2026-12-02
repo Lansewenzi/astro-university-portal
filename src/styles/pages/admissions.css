@@ -13,7 +13,8 @@
     font-size: 0.95rem;
 }
 
-.data-table th, .data-table td {
+.data-table th,
+.data-table td {
     border: 1px solid var(--border-color);
     padding: 12px 15px;
     text-align: left;

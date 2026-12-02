@@ -1,20 +1,14 @@
 ---
+import type { GetStaticPaths } from 'astro';
 import FacultyDetailPage from '../../../components/pages/FacultyDetailPage.astro';
-import { getFacultyByLocale, getFacultySlug, hasFacultyTranslation } from '../../../lib/faculty';
+import { getFacultyDetailPaths, type FacultyEntry } from '../../../lib/faculty';
 
-export async function getStaticPaths() {
-  const entries = await getFacultyByLocale('en');
-  return Promise.all(
-    entries.map(async entry => {
-      const slug = getFacultySlug(entry.id);
-      const otherFaculty = entries.filter(item => item.id !== entry.id);
-      const hasAlternate = await hasFacultyTranslation('zh', slug);
-      return {
-        params: { slug },
-        props: { entry, otherFaculty, hasAlternate },
-      };
-    })
-  );
+export const getStaticPaths = (() => getFacultyDetailPaths('en')) satisfies GetStaticPaths;
+
+interface Props {
+  entry: FacultyEntry;
+  otherFaculty: FacultyEntry[];
+  hasAlternate: boolean;
 }
 
 const { entry, otherFaculty, hasAlternate } = Astro.props;

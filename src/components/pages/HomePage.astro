@@ -1,16 +1,16 @@
 ---
-import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
+import ResponsivePicture from '../ResponsivePicture.astro';
 import heroCampusImg from '../../assets/images/hero-campus.jpg';
 import deanWelcomeImg from '../../assets/images/dean-welcome.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
 import {
+  BANNER_AVIF_QUALITY,
   BANNER_SIZES,
+  BANNER_WEBP_QUALITY,
   BANNER_WIDTHS,
-  PICTURE_FALLBACK_FORMAT,
-  PICTURE_FORMATS,
 } from '../../lib/banner';
 import { formatNewsDate, getFeaturedNews, getNewsSlug, getNewsUrl } from '../../lib/news';
 import '../../styles/pages/home.css';
@@ -33,13 +33,12 @@ const featuredNews = await getFeaturedNews(locale, 3);
 >
   <main id="main-content" data-pagefind-body>
     <section class="hero">
-      <Picture
+      <ResponsivePicture
         src={heroCampusImg}
         widths={BANNER_WIDTHS}
         sizes={BANNER_SIZES}
-        formats={PICTURE_FORMATS}
-        fallbackFormat={PICTURE_FALLBACK_FORMAT}
-        quality={78}
+        avifQuality={BANNER_AVIF_QUALITY}
+        webpQuality={BANNER_WEBP_QUALITY}
         alt=""
         loading="eager"
         decoding="async"
@@ -74,13 +73,12 @@ const featuredNews = await getFeaturedNews(locale, 3);
             <div class="title-role">{t.home.deanRole}</div>
           </div>
           <div class="welcome-img-box animate-fade-in-right">
-            <Picture
+            <ResponsivePicture
               src={deanWelcomeImg}
               widths={[480, 760, 960]}
               sizes="(max-width: 768px) 92vw, (max-width: 1200px) 52vw, 640px"
-              formats={PICTURE_FORMATS}
-              fallbackFormat={PICTURE_FALLBACK_FORMAT}
-              quality={80}
+              avifQuality={56}
+              webpQuality={80}
               alt={t.home.deanImgAlt}
               class="welcome-img"
               loading="lazy"
@@ -125,13 +123,12 @@ const featuredNews = await getFeaturedNews(locale, 3);
                 <div class="news-card">
                   {entry.data.image && (
                     <div class="news-img-wrapper">
-                      <Picture
+                      <ResponsivePicture
                         src={entry.data.image}
                         widths={[360, 640]}
                         sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 370px"
-                        formats={PICTURE_FORMATS}
-                        fallbackFormat={PICTURE_FALLBACK_FORMAT}
-                        quality={78}
+                        avifQuality={55}
+                        webpQuality={78}
                         alt={entry.data.imageAlt || entry.data.title}
                         class="news-img"
                         loading="lazy"

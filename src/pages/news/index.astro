@@ -1,15 +1,13 @@
 ---
 import NewsPage from '../../components/pages/NewsPage.astro';
-import { NEWS_PAGE_SIZE, getNewsByLocale, getNewsTotalPages } from '../../lib/news';
+import { getNewsIndexProps } from '../../lib/news';
 
-const allEntries = await getNewsByLocale('zh');
-const totalPages = getNewsTotalPages(allEntries.length, NEWS_PAGE_SIZE);
-const pageEntries = allEntries.slice(0, NEWS_PAGE_SIZE);
+const { entries, totalPages } = await getNewsIndexProps('zh');
 ---
 
 <NewsPage
   locale="zh"
-  entries={pageEntries}
+  entries={entries}
   activeCategory="all"
   currentPage={1}
   totalPages={totalPages}

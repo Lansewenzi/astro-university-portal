@@ -24,7 +24,11 @@ export const admissionPrograms: AdmissionProgram[] = [
   },
   {
     zh: { name: '电子信息工程', track: '理工', duration: '4年' },
-    en: { name: 'Electronic Information Engineering', track: 'Science & Eng.', duration: '4 Years' },
+    en: {
+      name: 'Electronic Information Engineering',
+      track: 'Science & Eng.',
+      duration: '4 Years',
+    },
     quota: 100,
   },
 ];

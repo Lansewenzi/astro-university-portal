@@ -2,8 +2,9 @@
 import { readdir, readFile, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { defineConfig } from 'astro/config';
+import { resolveSiteConfig } from './scripts/site-config.mjs';
 
 const RASTER_IMAGE_EXT = /\.(jpe?g|png|webp|avif|gif)$/i;
 const TEXT_ASSET_EXT = /\.(html|css|js|mjs|xml|json|txt|svg)$/i;
@@ -58,9 +59,7 @@ function pruneUnusedBuildImages() {
         if (rasterImages.length === 0) return;
 
         const textFiles = await collectTextAssetFiles(outDir);
-        const textChunks = await Promise.all(
-          textFiles.map(filePath => readFile(filePath, 'utf8'))
-        );
+        const textChunks = await Promise.all(textFiles.map(filePath => readFile(filePath, 'utf8')));
         const combinedText = textChunks.join('\n');
 
         let removedCount = 0;
@@ -92,23 +91,7 @@ function pruneUnusedBuildImages() {
   };
 }
 
-/**
- * Normalizes a base path to `'/'` or `'/segment'`.
- * @param {string | undefined} rawBase
- * @returns {string}
- */
-function normalizeBasePath(rawBase) {
-  const trimmed = (rawBase ?? '').trim().replace(/^\/+|\/+$/g, '');
-  return trimmed ? `/${trimmed}` : '/';
-}
-
-const rawSiteUrl = (process.env.SITE_URL || 'https://www.gewutech.edu.cn').trim();
-const parsedSiteUrl = new URL(rawSiteUrl);
-const siteOrigin = parsedSiteUrl.origin;
-const rawEnvBase = (process.env.BASE_PATH ?? '').trim();
-const basePath = rawEnvBase
-  ? normalizeBasePath(rawEnvBase)
-  : normalizeBasePath(parsedSiteUrl.pathname);
+const { siteOrigin, basePath } = resolveSiteConfig();
 
 export default defineConfig({
   site: siteOrigin,

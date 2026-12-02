@@ -1,5 +1,5 @@
-import type { IconName } from '../types/icon';
 import type { Locale } from '../i18n/config';
+import type { IconName } from '../types/icon';
 
 export interface ResearchArea {
   icon: Extract<IconName, 'microchip' | 'leaf' | 'robot'>;
@@ -12,7 +12,8 @@ export const researchAreas: ResearchArea[] = [
     icon: 'microchip',
     zh: {
       title: '人工智能与大数据',
-      description: '聚焦计算机视觉、自然语言处理及工业大数据分析，致力于解决智能制造中的核心算法问题。',
+      description:
+        '聚焦计算机视觉、自然语言处理及工业大数据分析，致力于解决智能制造中的核心算法问题。',
     },
     en: {
       title: 'Artificial Intelligence & Big Data',

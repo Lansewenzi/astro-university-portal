@@ -1,5 +1,5 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { localePath, type Locale } from '../i18n/config';
+import { type CollectionEntry, getCollection } from 'astro:content';
+import { getAlternateLocale, type Locale, localePath } from '../i18n/config';
 import { getUi } from '../i18n/ui';
 
 export type FacultyEntry = CollectionEntry<'faculty'>;
@@ -33,7 +33,21 @@ export async function hasFacultyTranslation(locale: Locale, slug: string): Promi
 }
 
 export function getFacultyCategoryLabel(category: FacultyCategory, locale: Locale): string {
-  return (
-    getUi(locale).faculty.categories.find(item => item.key === category)?.label ?? category
+  return getUi(locale).faculty.categories.find(item => item.key === category)?.label ?? category;
+}
+
+export async function getFacultyDetailPaths(locale: Locale) {
+  const otherLocale = getAlternateLocale(locale);
+  const entries = await getFacultyByLocale(locale);
+  return Promise.all(
+    entries.map(async entry => {
+      const slug = getFacultySlug(entry.id);
+      const otherFaculty = entries.filter(item => item.id !== entry.id);
+      const hasAlternate = await hasFacultyTranslation(otherLocale, slug);
+      return {
+        params: { slug },
+        props: { entry, otherFaculty, hasAlternate },
+      };
+    })
   );
 }

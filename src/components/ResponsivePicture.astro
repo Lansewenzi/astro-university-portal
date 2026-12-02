@@ -1,0 +1,76 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props {
+  src: ImageMetadata;
+  widths: number[];
+  sizes: string;
+  alt: string;
+  avifQuality?: number;
+  webpQuality?: number;
+  class?: string;
+  pictureAttributes?: HTMLAttributes<'picture'>;
+  loading?: 'eager' | 'lazy';
+  decoding?: 'async' | 'sync' | 'auto';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const {
+  src,
+  widths,
+  sizes,
+  alt,
+  avifQuality = 56,
+  webpQuality = 78,
+  class: className,
+  pictureAttributes = {},
+  loading = 'lazy',
+  decoding = 'async',
+  fetchpriority,
+} = Astro.props;
+
+const clampedWidths = Array.from(
+  new Set(widths.filter(w => w > 0).map(w => Math.min(w, src.width)))
+).sort((a, b) => a - b);
+
+if (clampedWidths.length === 0) {
+  clampedWidths.push(src.width);
+}
+
+const maxWidth = clampedWidths[clampedWidths.length - 1];
+
+const [avifImage, webpImage] = await Promise.all([
+  getImage({
+    src,
+    width: maxWidth,
+    widths: clampedWidths,
+    format: 'avif',
+    quality: avifQuality,
+  }),
+  getImage({
+    src,
+    width: maxWidth,
+    widths: clampedWidths,
+    format: 'webp',
+    quality: webpQuality,
+  }),
+]);
+---
+
+<picture {...pictureAttributes}>
+  <source srcset={avifImage.srcSet.attribute} type="image/avif" sizes={sizes} />
+  <img
+    src={webpImage.src}
+    srcset={webpImage.srcSet.attribute}
+    sizes={sizes}
+    width={webpImage.attributes.width}
+    height={webpImage.attributes.height}
+    alt={alt}
+    class={className}
+    loading={loading}
+    decoding={decoding}
+    fetchpriority={fetchpriority}
+  />
+</picture>

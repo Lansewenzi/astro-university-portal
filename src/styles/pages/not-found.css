@@ -67,7 +67,7 @@ html.en-404-syncing body {
 }
 
 .not-found-actions .btn-hero.primary:hover {
-    background: #D9B44A;
-    border-color: #D9B44A;
+    background: #d9b44a;
+    border-color: #d9b44a;
     color: var(--primary-color);
 }
