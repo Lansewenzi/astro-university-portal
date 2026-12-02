@@ -4,8 +4,11 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![i18n](https://img.shields.io/badge/i18n-zh%20%2F%20en-success?style=flat-square)](#双语路由架构)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Demo-GitHub%20Pages-002A5C?style=flat-square&logo=githubpages&logoColor=white)](https://lansewenzi.github.io/astro-university-portal/)
 
 > **格物致知，明德创新** —— 基于 Astro 6 构建的中英双语高校门户静态站点。
+
+🔗 **在线预览**：[https://lansewenzi.github.io/astro-university-portal/](https://lansewenzi.github.io/astro-university-portal/)（[English](https://lansewenzi.github.io/astro-university-portal/en/)）
 
 ---
 
