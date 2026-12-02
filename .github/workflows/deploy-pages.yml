@@ -81,6 +81,9 @@ jobs:
             echo "BASE_PATH=$BASE_PATH"
           } >> "$GITHUB_ENV"
 
+      - name: Run Biome lint & format check
+        run: npm run lint
+
       - name: Run Astro & TypeScript checks
         run: npm run check
 

@@ -33,6 +33,7 @@ const enShell = enUi
       basePrefix: getBasePrefix(),
       title: enUi.notFound.title,
       description: enUi.notFound.description,
+      manifestHref: withBase('en/site.webmanifest'),
       skipToMain: enUi.nav.skipToMain,
       menuToggleAria: enUi.nav.menuToggleAria,
       mainNavAria: enUi.nav.mainNavAria,
@@ -199,6 +200,9 @@ const enShell = enUi
 
               const metaDesc = document.querySelector('meta[name="description"]');
               if (metaDesc) metaDesc.setAttribute('content', enShell.description);
+
+              const manifestLink = document.querySelector('link[rel="manifest"]');
+              if (manifestLink) manifestLink.setAttribute('href', enShell.manifestHref);
 
               const setIconText = (el, text) => {
                 if (!el) return;

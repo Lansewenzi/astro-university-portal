@@ -141,4 +141,15 @@ test.describe('GIT University Portal E2E', () => {
     await expect(page.locator('.data-table')).toBeVisible();
     await expect(page.locator('.data-table th').first()).toHaveCSS('color', 'rgb(0, 42, 92)');
   });
+
+  test('syncs English 404 fallback shell including manifest link', async ({ page }) => {
+    const response = await page.goto('/en/nonexistent-page-check');
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('h1')).toContainText('Page Not Found');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/en/site.webmanifest'
+    );
+  });
 });
