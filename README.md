@@ -1,12 +1,12 @@
 # 🎓 Astro University Portal
 
-[![Astro](https://img.shields.io/badge/Astro-6.x-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
+[![Astro](https://img.shields.io/badge/Astro-7.x-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![i18n](https://img.shields.io/badge/i18n-zh%20%2F%20en-success?style=flat-square)](#双语路由架构)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Demo-GitHub%20Pages-002A5C?style=flat-square&logo=githubpages&logoColor=white)](https://lansewenzi.github.io/astro-university-portal/)
 
-> **格物致知，明德创新** —— 基于 Astro 6 构建的中英双语高校门户静态站点。
+> **格物致知，明德创新** —— 基于 Astro 7 构建的中英双语高校门户静态站点。
 
 🔗 **在线预览**：[https://lansewenzi.github.io/astro-university-portal/](https://lansewenzi.github.io/astro-university-portal/)（[English](https://lansewenzi.github.io/astro-university-portal/en/)）  
 📘 **维护操作手册**：[《网站内容更新与维护操作手册》](docs/CONTENT_MAINTENANCE.md)（新闻发稿、导师维护、图片替换、域名配置与发布上线完整指南）
@@ -15,7 +15,7 @@
 
 ## 📖 项目简介
 
-**格物科技学院（Gewu Institute of Technology，GIT）官方网站**已从早期纯静态 HTML 模版平滑升级为 **Astro 6 纯静态站点架构（`output: 'static'`）**：
+**格物科技学院（Gewu Institute of Technology，GIT）官方网站**已从早期纯静态 HTML 模版平滑升级为 **Astro 7 纯静态站点架构（`output: 'static'`）**：
 
 - **编译期静态直出**：Header、Footer、导航高亮与多语言内容在构建时直接渲染进 HTML，彻底消除首屏布局偏移与运行时拼接闪烁。
 - **原生双语独立目录（`/` + `/en/`）**：基于 Astro 内置 `i18n` 路由策略，中文站位于根目录 `/`，英文站位于 `/en/`，并自动生成规范的 `canonical`、`hreflang`（`zh-CN` / `en` / `x-default`）、Open Graph / Twitter Card、`CollegeOrUniversity` JSON-LD 结构化数据、双语 RSS（`/rss.xml` 与 `/en/rss.xml`）、双语 Web App Manifest（`/site.webmanifest` 与 `/en/site.webmanifest`）、`sitemap-index.xml`、`robots.txt` 与双语 `404` 页面。
@@ -33,7 +33,7 @@ astro-university-portal/
 │       └── deploy-pages.yml     # 推送 main 自动构建校验并部署至 GitHub Pages（支持手动触发与域名覆盖）
 ├── docs/
 │   └── CONTENT_MAINTENANCE.md   # 网站内容更新与维护操作手册（新闻/师资/图片/域名/发布/排障）
-├── astro.config.mjs             # Astro 6 静态构建、SITE_URL 环境变量与双语路由配置
+├── astro.config.mjs             # Astro 7 静态构建、SITE_URL 环境变量与双语路由配置
 ├── package.json                 # 项目依赖与 dev / build / preview / lint / check / verify / test:e2e 脚本
 ├── tsconfig.json                # TypeScript 严格配置
 ├── public/
@@ -43,7 +43,7 @@ astro-university-portal/
 ├── src/
 │   ├── assets/
 │   │   └── images/              # 本地校园、师资、横幅与新闻图片（经 astro:assets 优化）
-│   ├── content.config.ts        # Astro 6 Content Collections Schema (news, faculty)
+│   ├── content.config.ts        # Astro 7 Content Collections Schema (news, faculty)
 │   ├── content/
 │   │   ├── faculty/
 │   │   │   ├── zh/              # 中文 Markdown 导师简历
@@ -121,7 +121,7 @@ astro-university-portal/
 
 ### 环境要求
 
-- Node.js `>= 22.12.0`（当前使用 `astro@^6.4.8`）
+- Node.js `>= 22.23.4`（推荐 Node 24 LTS，当前使用 `astro@^7.4.14`）
 - npm `>= 9.6.5`
 
 ### 常用命令

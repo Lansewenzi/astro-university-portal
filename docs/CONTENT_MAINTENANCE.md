@@ -1,6 +1,6 @@
 # 📘 格物科技学院官网 · 内容更新与维护操作手册
 
-> **适用项目**：`astro-university-portal`（Astro 6 中英双语静态门户）  
+> **适用项目**：`astro-university-portal`（Astro 7 中英双语静态门户）  
 > **配套说明**：[← 返回项目总览（README.md）](../README.md)
 
 本网站采用 **纯静态构建（Static Site Generation）** 架构：所有新闻、师资、招生计划、实验室信息、图片与页面文案均以 Markdown、TypeScript 数据或本地图片文件的形式存放在仓库中。每次修改后只需运行构建校验并推送至 GitHub `main` 分支，GitHub Actions 就会自动完成质检（Lint、类型检查、产物与断链检查）并发布上线。
@@ -36,7 +36,7 @@
 
 - **仅发布新闻或修改 Markdown 正文**：可直接在 GitHub 网页端编辑提交（见 [4.2 节](#release-web)），无需本地安装环境。
 - **在本地电脑修改、预览与校验**：
-  - **Node.js**：`>= 22.12.0`（当前使用 `astro@^6.4.8`）
+  - **Node.js**：`>= 22.23.4`（推荐 Node 24 LTS，当前使用 `astro@^7.4.14`）
   - **npm**：`>= 9.6.5`
   - **Git**：用于拉取与提交代码
   - 首次拉取仓库后先安装依赖：`npm install`
@@ -510,7 +510,7 @@ Recruiting 1-2 Ph.D. students and 3-4 Master's students annually in electronic i
 | `has duplicate media breakpoints (768px=2, ...)`              | 同一个 `.css` 文件里出现了多个 `@media (max-width: 768px)` 或 `1024px` | 把同一断点下的样式合并到该文件原有的一个 `@media` 块内                   |
 | 搜索弹窗提示 `搜索索引尚未生成`                              | 在 `npm run dev` 开发模式下使用搜索功能                        | 属于预期行为；先运行 `npm run build` 再运行 `npm run preview` 即可正常检索 |
 | `npm run test:e2e` 在改完学校文案/导师/配色后失败            | `tests/e2e.spec.ts` 中包含若干针对默认示例数据的冒烟断言       | 按实际内容同步更新 `tests/e2e.spec.ts` 中的对应关键词（见下方提示）      |
-| `npm install` 或 `npm run build` 报 Node 版本不支持          | 本地 Node.js 版本低于 `22.12.0`                                | 将本地 Node.js 升级至 `22.12.0` 或以上版本                               |
+| `npm install` 或 `npm run build` 报 Node 版本不支持          | 本地 Node.js 版本低于 `22.23.4`                                | 将本地 Node.js 升级至 `22.23.4`（推荐 Node 24 LTS）或以上版本           |
 
 > 💡 **关于 `tests/e2e.spec.ts` 的联动维护**：  
 > 当你把演示站点彻底改版为实际学校品牌、替换默认示例导师或调整品牌颜色时，请同步检查并更新 `tests/e2e.spec.ts` 中的这几处示例断言：
