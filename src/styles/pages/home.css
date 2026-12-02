@@ -210,6 +210,8 @@ html[lang="en"] .welcome-text p {
 }
 
 .news-card {
+    display: flex;
+    flex-direction: column;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: 4px;
@@ -248,6 +250,9 @@ html[lang="en"] .welcome-text p {
 }
 
 .news-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     padding: 25px;
 }
 
@@ -277,6 +282,11 @@ html[lang="en"] .welcome-text p {
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+.news-card .news-link {
+    margin-top: auto;
+    align-self: flex-start;
 }
 
 /* 合并响应式断点 */

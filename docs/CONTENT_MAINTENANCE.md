@@ -91,11 +91,11 @@
 | `author`      | 是   | 字符串                                               | 供稿单位或作者署名，如 `"科研处"` / `"Office of Research"`   |
 | `image`       | 否   | 相对路径字符串，如 `"../../../assets/images/xxx.jpg"` | 封面配图路径；构建时会自动生成响应式 AVIF/WebP 及 1200px OG 图 |
 | `imageAlt`    | 否   | 字符串（有 `image` 时强烈建议填写）                  | 图片无障碍替代文本；未填时页面会回退使用文章 `title`         |
-| `featured`    | 否   | `true` 或 `false`（默认 `false`）                    | 是否优先展示在**首页“科研动态”3 个推荐位**                   |
+| `featured`    | 否   | `true` 或 `false`（默认 `false`）                    | 是否优先展示在**首页“科研与学术动态”6 个推荐位**                   |
 
 > 📌 **首页推荐与分页机制（定义于 `src/lib/news.ts`）**：
-> - 首页固定展示 **3 条**新闻：优先取 `featured: true` 且日期最新的文章；若 `featured: true` 不足 3 篇，则自动从全量最新新闻中补足 3 篇。想把旧热点撤下首页，只需将其 `featured` 改为 `false`（或删除该行），并把新文章设为 `featured: true`。
-> - 新闻列表每页固定显示 **3 条**（`NEWS_PAGE_SIZE = 3`），超过后会自动生成 `/news/page/2/` 等分页及分类分页、RSS 订阅（`/rss.xml`、`/en/rss.xml`）和全站搜索索引。
+> - 首页固定展示 **6 条**新闻（`HOME_NEWS_LIMIT = 6`）：优先置顶展示 `featured: true` 且日期最新的文章；若 `featured: true` 不足 6 篇，则由其余最新文章按发布日期倒序自动补足 6 篇。想把旧热点撤下置顶，只需将其 `featured` 改为 `false`（或删除该行），并把新文章设为 `featured: true`。
+> - 新闻列表每页固定显示 **10 条**（`NEWS_PAGE_SIZE = 10`），超过后会自动生成 `/news/page/2/` 等分页及分类分页、RSS 订阅（`/rss.xml`、`/en/rss.xml`）和全站搜索索引。
 
 #### 3. 可直接复制的新闻模板
 

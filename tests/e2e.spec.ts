@@ -14,6 +14,7 @@ test.describe('GIT University Portal E2E', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toContainText('科技引领未来');
     await expect(page.locator('#nav-menu a.active')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.news-grid .news-card')).toHaveCount(6);
     const heroImg = page.locator('.hero .banner-bg-img');
     await expect(heroImg).toBeVisible();
     expect(await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
@@ -23,6 +24,7 @@ test.describe('GIT University Portal E2E', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#nav-menu a.active')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('h1')).toContainText('Leading with Technology');
+    await expect(page.locator('.news-grid .news-card')).toHaveCount(6);
 
     const [zhManifestRes, enManifestRes] = await Promise.all([
       request.get('/site.webmanifest'),

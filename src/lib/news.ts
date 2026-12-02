@@ -7,7 +7,8 @@ export type NewsEntry = CollectionEntry<'news'>;
 export type NewsCategory = NewsEntry['data']['category'];
 export type NewsFilter = 'all' | NewsCategory;
 
-export const NEWS_PAGE_SIZE = 3;
+export const NEWS_PAGE_SIZE = 10;
+export const HOME_NEWS_LIMIT = 6;
 export const NEWS_CATEGORIES: readonly NewsCategory[] = ['research', 'campus', 'notice', 'media'];
 
 const EN_MONTHS = [
@@ -61,10 +62,17 @@ export function getNewsListUrl(locale: Locale, category: NewsFilter = 'all', pag
     : `${normalizedBase}category/${category}/page/${page}/`;
 }
 
-export async function getFeaturedNews(locale: Locale, limit = 3): Promise<NewsEntry[]> {
+export async function getFeaturedNews(
+  locale: Locale,
+  limit = HOME_NEWS_LIMIT
+): Promise<NewsEntry[]> {
   const all = await getNewsByLocale(locale);
   const featured = all.filter(entry => entry.data.featured);
-  return (featured.length >= limit ? featured : all).slice(0, limit);
+  if (featured.length >= limit) {
+    return featured.slice(0, limit);
+  }
+  const rest = all.filter(entry => !entry.data.featured);
+  return [...featured, ...rest].slice(0, limit);
 }
 
 export function getNewsUrl(locale: Locale, slug: string): string {

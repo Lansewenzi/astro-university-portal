@@ -12,7 +12,13 @@ import {
   BANNER_WEBP_QUALITY,
   BANNER_WIDTHS,
 } from '../../lib/banner';
-import { formatNewsDate, getFeaturedNews, getNewsSlug, getNewsUrl } from '../../lib/news';
+import {
+  formatNewsDate,
+  getFeaturedNews,
+  getNewsSlug,
+  getNewsUrl,
+  HOME_NEWS_LIMIT,
+} from '../../lib/news';
 import '../../styles/pages/home.css';
 
 interface Props {
@@ -21,7 +27,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getUi(locale);
-const featuredNews = await getFeaturedNews(locale, 3);
+const featuredNews = await getFeaturedNews(locale, HOME_NEWS_LIMIT);
 ---
 
 <BaseLayout
