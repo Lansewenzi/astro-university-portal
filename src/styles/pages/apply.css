@@ -129,7 +129,7 @@
     height: 18px;
     margin-top: 3px;
     flex-shrink: 0;
-    accent-color: var(--primary-color);
+    accent-color: var(--control-accent);
     cursor: pointer;
 }
 
@@ -139,7 +139,7 @@
 }
 
 .btn-submit {
-    background-color: var(--primary-color);
+    background-color: var(--btn-primary-bg);
     color: #fff;
     border: none;
     padding: 15px 50px;
@@ -152,7 +152,7 @@
 }
 
 .btn-submit:hover {
-    background-color: var(--secondary-color);
+    background-color: var(--btn-primary-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 12px rgba(0,0,0,0.15);
 }
@@ -164,6 +164,10 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     box-shadow: var(--card-shadow);
+}
+
+.success-message:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .success-icon {
@@ -187,16 +191,7 @@
 
 .btn-return-home {
     margin-top: 20px;
-    color: #fff;
-    background: var(--primary-color);
-    border-color: var(--primary-color);
     display: inline-block;
-}
-
-.btn-return-home:hover {
-    background: var(--secondary-color);
-    border-color: var(--secondary-color);
-    color: #fff;
 }
 
 /* 响应式断点 */

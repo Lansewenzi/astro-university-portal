@@ -35,6 +35,9 @@
     --input-text: #333333;
     --danger-color: #dc2626;
     --table-stripe: #f9f9f9;
+    --btn-primary-bg: #002A5C;
+    --btn-primary-hover: #00509E;
+    --control-accent: #002A5C;
 
     /* 字体栈：拉丁/数字优先使用 Georgia，中文标题渐进增强至本地思源宋体与系统高质量宋体（零外部字体体积/CDN 依赖） */
     --font-serif: Georgia, "Times New Roman", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STZhongsong", "STSong", "SimSun", serif;
@@ -71,6 +74,9 @@ html[data-theme="dark"] {
     --header-bg: #0F172A;
     --header-shadow: 0 2px 15px rgba(0, 0, 0, 0.45);
     --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    --btn-primary-bg: #2B6CB0;
+    --btn-primary-hover: #2563EB;
+    --control-accent: #60A5FA;
 }
 
 html[lang="en"] {

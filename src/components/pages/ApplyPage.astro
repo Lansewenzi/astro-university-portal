@@ -169,7 +169,7 @@ const maxBirthDate = `${new Date().getUTCFullYear() - 10}-12-31`;
                 placeholder={t.apply.statementPlaceholder}
                 required
               ></textarea>
-              <div id="statementCounter" class="char-counter">0 / 500</div>
+              <div id="statementCounter" class="char-counter" data-pagefind-ignore>0 / 500</div>
             </div>
           </div>
         </div>
@@ -188,7 +188,15 @@ const maxBirthDate = `${new Date().getUTCFullYear() - 10}-12-31`;
         </div>
       </form>
 
-      <div id="successMessage" class="success-message" style="display: none;">
+      <div
+        id="successMessage"
+        class="success-message"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+        style="display: none;"
+        data-pagefind-ignore
+      >
         <div class="success-icon"><Icon name="check-circle" /></div>
         <h2>{t.apply.successTitle}</h2>
         <p>

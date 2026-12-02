@@ -1,11 +1,11 @@
 import { clientStrings, getClientLocale } from '../i18n/client';
 
-function initMobileMenu(): void {
+function initMobileMenu(): () => void {
   const menuToggle = document.getElementById('mobile-menu');
   const navMenu = document.getElementById('nav-menu');
   const header = document.querySelector('header');
 
-  if (!menuToggle || !navMenu) return;
+  if (!menuToggle || !navMenu) return () => {};
 
   const getTrapFocusables = (): HTMLElement[] => {
     const navFocusables = Array.from(
@@ -106,6 +106,12 @@ function initMobileMenu(): void {
       }
     }
   });
+
+  return () => {
+    if (navMenu.classList.contains('active')) {
+      closeMenu(false);
+    }
+  };
 }
 
 function initScrollAnimations(): void {
@@ -348,7 +354,10 @@ function initApplyForm(): void {
       form.style.display = 'none';
       const alertBox = document.querySelector<HTMLElement>('.alert-box');
       if (alertBox) alertBox.style.display = 'none';
-      if (successMsg) successMsg.style.display = 'block';
+      if (successMsg) {
+        successMsg.style.display = 'block';
+        successMsg.focus({ preventScroll: true });
+      }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 1200);
@@ -558,7 +567,9 @@ function appendSafeExcerpt(container: HTMLElement, rawHtml: string): void {
   doc.body.childNodes.forEach(walk);
 }
 
-function initSiteSearch(): void {
+const MAX_SEARCH_RESULTS = 8;
+
+function initSiteSearch(closeMobileMenu?: () => void): void {
   const openBtn = document.getElementById('siteSearchBtn');
   const dialog = document.getElementById('siteSearchDialog') as HTMLDialogElement | null;
   const closeBtn = document.getElementById('siteSearchClose');
@@ -574,6 +585,7 @@ function initSiteSearch(): void {
   let pagefindPromise: Promise<PagefindApi | null> | null = null;
   let searchSeq = 0;
   let debounceTimer: number | null = null;
+  let isComposing = false;
 
   const resolveResultHref = (rawUrl: string): string => {
     if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) return rawUrl;
@@ -595,6 +607,7 @@ function initSiteSearch(): void {
           await mod.init();
           return mod;
         } catch {
+          pagefindPromise = null;
           return null;
         }
       })();
@@ -622,21 +635,37 @@ function initSiteSearch(): void {
       return;
     }
 
-    const searchRes = await pagefind.search(query);
-    if (seq !== searchSeq) return;
+    let total = 0;
+    let topItems: PagefindResultData[] = [];
+    try {
+      const searchRes = await pagefind.search(query);
+      if (seq !== searchSeq) return;
 
-    const total = searchRes.results.length;
-    if (total === 0) {
+      total = searchRes.results.length;
+      if (total === 0) {
+        resultsEl.textContent = '';
+        statusEl.textContent = strings.searchEmpty.replace('{query}', query);
+        return;
+      }
+
+      topItems = await Promise.all(
+        searchRes.results.slice(0, MAX_SEARCH_RESULTS).map(r => r.data())
+      );
+      if (seq !== searchSeq) return;
+    } catch {
+      if (seq !== searchSeq) return;
       resultsEl.textContent = '';
-      statusEl.textContent = strings.searchEmpty.replace('{query}', query);
+      statusEl.textContent = strings.searchError;
       return;
     }
 
-    const topItems = await Promise.all(searchRes.results.slice(0, 8).map(r => r.data()));
-    if (seq !== searchSeq) return;
-
     resultsEl.textContent = '';
-    statusEl.textContent = strings.searchCount.replace('{count}', String(total));
+    statusEl.textContent =
+      total > topItems.length
+        ? strings.searchCountLimited
+            .replace('{count}', String(total))
+            .replace('{shown}', String(topItems.length))
+        : strings.searchCount.replace('{count}', String(total));
 
     topItems.forEach(item => {
       const li = document.createElement('li');
@@ -672,7 +701,17 @@ function initSiteSearch(): void {
     });
   };
 
+  const scheduleSearch = () => {
+    if (debounceTimer !== null) {
+      window.clearTimeout(debounceTimer);
+    }
+    debounceTimer = window.setTimeout(() => {
+      void runSearch(input.value);
+    }, 150);
+  };
+
   const openDialog = () => {
+    closeMobileMenu?.();
     if (!dialog.open) {
       if (typeof dialog.showModal === 'function') {
         dialog.showModal();
@@ -703,13 +742,18 @@ function initSiteSearch(): void {
     }
   });
 
+  input.addEventListener('compositionstart', () => {
+    isComposing = true;
+  });
+
+  input.addEventListener('compositionend', () => {
+    isComposing = false;
+    scheduleSearch();
+  });
+
   input.addEventListener('input', () => {
-    if (debounceTimer !== null) {
-      window.clearTimeout(debounceTimer);
-    }
-    debounceTimer = window.setTimeout(() => {
-      void runSearch(input.value);
-    }, 150);
+    if (isComposing) return;
+    scheduleSearch();
   });
 
   document.addEventListener('keydown', e => {
@@ -725,9 +769,9 @@ function initSiteSearch(): void {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initMobileMenu();
+  const closeMobileMenu = initMobileMenu();
   initThemeToggle();
-  initSiteSearch();
+  initSiteSearch(closeMobileMenu);
   initScrollAnimations();
   initFacultyPage();
   initLegacyNewsQueryRedirect();

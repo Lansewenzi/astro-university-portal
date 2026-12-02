@@ -208,6 +208,15 @@ html[data-theme="dark"] .logo-icon {
     box-shadow: inset 0 -3px 0 var(--accent-color);
 }
 
+html[data-theme="dark"] .btn-apply {
+    background-color: var(--btn-primary-bg);
+}
+
+html[data-theme="dark"] .btn-apply:hover,
+html[data-theme="dark"] .btn-apply.active {
+    background-color: var(--btn-primary-hover);
+}
+
 /* 移动端菜单 Toggle 按钮 (默认隐藏) */
 .menu-toggle {
     display: none;

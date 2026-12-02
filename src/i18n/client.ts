@@ -10,8 +10,10 @@ export interface ClientStrings {
   themeToggleToLight: string;
   searchLoading: string;
   searchCount: string;
+  searchCountLimited: string;
   searchEmpty: string;
   searchUnavailable: string;
+  searchError: string;
 }
 
 export const clientStrings: Record<Locale, ClientStrings> = {
@@ -25,8 +27,10 @@ export const clientStrings: Record<Locale, ClientStrings> = {
     themeToggleToLight: '切换到浅色模式',
     searchLoading: '正在检索...',
     searchCount: '找到 {count} 条相关结果',
+    searchCountLimited: '找到 {count} 条相关结果（仅显示前 {shown} 条）',
     searchEmpty: '未找到与“{query}”相关的内容',
     searchUnavailable: '搜索索引尚未生成，请运行 npm run build 后通过 preview 预览使用。',
+    searchError: '检索服务暂时不可用，请稍后重试。',
   },
   en: {
     submitting: 'Submitting...',
@@ -38,8 +42,10 @@ export const clientStrings: Record<Locale, ClientStrings> = {
     themeToggleToLight: 'Switch to light mode',
     searchLoading: 'Searching...',
     searchCount: '{count} matching result(s)',
+    searchCountLimited: '{count} matching results (showing top {shown})',
     searchEmpty: 'No results found for "{query}"',
     searchUnavailable: 'Search index unavailable in dev mode. Run npm run build and use preview.',
+    searchError: 'Search failed temporarily. Please try again.',
   },
 };
 

@@ -42,7 +42,7 @@ const facultyEntries = await getFacultyByLocale(locale);
         <main id="main-content" class="page-content-body" data-pagefind-body>
           <h2>{t.faculty.heading}</h2>
           <p class="lead">{t.faculty.lead}</p>
-          <p id="facultyFilterStatus" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+          <p id="facultyFilterStatus" class="sr-only" aria-live="polite" aria-atomic="true" data-pagefind-ignore></p>
 
           <div class="faculty-grid">
             {
@@ -85,7 +85,7 @@ const facultyEntries = await getFacultyByLocale(locale);
             }
           </div>
 
-          <div id="facultyEmptyState" class="empty-state" role="status" aria-live="polite" style="display: none;">
+          <div id="facultyEmptyState" class="empty-state" role="status" aria-live="polite" style="display: none;" data-pagefind-ignore>
             <Icon name="user-slash" />
             <p>{t.faculty.emptyText}</p>
           </div>

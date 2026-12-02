@@ -284,6 +284,14 @@ async function main() {
   for (const rssFile of ['rss.xml', 'en/rss.xml']) {
     const rssXml = await readFile(path.join(distDir, rssFile), 'utf8');
     assert(rssXml.includes('<rss') && rssXml.includes('<channel>'), `dist/${rssFile} is missing <rss>/<channel>.`);
+    assert(
+      rssXml.includes('xmlns:atom="http://www.w3.org/2005/Atom"'),
+      `dist/${rssFile} is missing xmlns:atom declaration.`
+    );
+    assert(
+      rssXml.includes(`href="${siteOrigin}${basePrefix}/${rssFile}"`) && rssXml.includes('rel="self"'),
+      `dist/${rssFile} is missing atom:link rel="self" for ${siteOrigin}${basePrefix}/${rssFile}.`
+    );
     assert(rssXml.includes('<item>'), `dist/${rssFile} has no <item> entries.`);
     assert(
       rssXml.includes(`${siteOrigin}${basePrefix}/`),

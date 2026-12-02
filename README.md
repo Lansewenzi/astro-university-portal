@@ -135,7 +135,7 @@ npm run preview
 ### 静态部署与 CI/CD 自动化
 - 执行 `npm run build` 后，可直接将生成的 `dist/` 目录部署至 Nginx、Caddy、阿里云 OSS、Cloudflare Pages、Netlify 或 GitHub Pages。
 - **自动持续集成（[ci.yml](.github/workflows/ci.yml)）**：向 `main` 推送或发起 PR 时，自动执行默认根路径与子路径（`BASE_PATH=/astro-university-portal`）两套 `npm run verify` 质检并上传构建产物。
-- **GitHub Pages 一键发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，可通过 Actions 手动触发部署；默认自动适配仓库 Pages 地址与子路径（如 `/astro-university-portal`），也支持通过 `SITE_URL` / `BASE_PATH` 覆盖正式域名或挂载路径。
+- **GitHub Pages 自动发布（[deploy-pages.yml](.github/workflows/deploy-pages.yml)）**：在仓库启用 Pages（Source 选 `GitHub Actions`）后，向 `main` 推送将自动构建并部署站点，也支持在 Actions 手动触发；默认自动适配仓库 Pages 地址与子路径（如 `/astro-university-portal`），同时支持通过 `SITE_URL` / `BASE_PATH` 覆盖正式域名或挂载路径。
 
 ---
 
