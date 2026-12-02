@@ -1,11 +1,12 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import PageBanner from '../PageBanner.astro';
+import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
 import bannerFacultyImg from '../../assets/images/banner-faculty.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
+import { PICTURE_FALLBACK_FORMAT, PICTURE_FORMATS } from '../../lib/banner';
 import { getFacultyByLocale, getFacultySlug, getFacultyUrl } from '../../lib/faculty';
 import '../../styles/pages/faculty.css';
 
@@ -16,6 +17,10 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const facultyEntries = await getFacultyByLocale(locale);
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t.nav.home, href: localePath(locale, '') },
+  { label: t.faculty.breadcrumbCurrent },
+];
 ---
 
 <BaseLayout
@@ -24,16 +29,13 @@ const facultyEntries = await getFacultyByLocale(locale);
   title={t.faculty.title}
   description={t.faculty.description}
   ogImage={bannerFacultyImg}
-  preloadImage={bannerFacultyImg}
+  breadcrumbs={breadcrumbs}
 >
   <PageBanner
     title={t.faculty.bannerTitle}
     bannerImage={bannerFacultyImg}
     breadcrumbAria={t.nav.breadcrumbAria}
-    breadcrumbs={[
-      { label: t.nav.home, href: localePath(locale, '') },
-      { label: t.faculty.breadcrumbCurrent },
-    ]}
+    breadcrumbs={breadcrumbs}
   />
 
   <section class="section generic-page-content">
@@ -60,10 +62,12 @@ const facultyEntries = await getFacultyByLocale(locale);
                     data-desc={entry.data.shortDesc}
                   >
                     <a href={profileUrl} class="faculty-img">
-                      <Image
+                      <Picture
                         src={entry.data.image}
-                        width={400}
-                        format="webp"
+                        widths={[240, 400]}
+                        sizes="(max-width: 480px) 92vw, 140px"
+                        formats={PICTURE_FORMATS}
+                        fallbackFormat={PICTURE_FALLBACK_FORMAT}
                         quality={80}
                         alt={entry.data.name}
                         loading="lazy"

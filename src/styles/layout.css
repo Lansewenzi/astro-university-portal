@@ -346,6 +346,10 @@ footer {
 }
 
 /* --- 全站搜索弹窗 Search Dialog --- */
+html:has(dialog.search-dialog[open]) {
+    overflow: hidden;
+}
+
 .search-dialog {
     width: min(640px, 92vw);
     max-height: 82vh;
@@ -400,6 +404,7 @@ footer {
 .search-dialog-body {
     padding: 18px 20px 22px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     max-height: calc(82vh - 64px);
 }
 
@@ -458,9 +463,15 @@ footer {
     transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.search-result-item a:hover {
+.search-result-item a:hover,
+.search-result-item a.is-active {
     border-color: var(--accent-color);
     transform: translateY(-1px);
+}
+
+.search-result-item a.is-active {
+    background: var(--bg-surface);
+    box-shadow: 0 0 0 2px rgba(203, 161, 53, 0.28);
 }
 
 .search-result-title {

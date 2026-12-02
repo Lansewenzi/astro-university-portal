@@ -167,6 +167,21 @@ h1, h2, h3, h4, h5, h6 {
     flex-shrink: 0;
 }
 
+.banner-bg-picture {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.banner-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
 /* 跨页面共用按钮与链接样式 */
 .btn-hero {
     padding: 14px 35px;

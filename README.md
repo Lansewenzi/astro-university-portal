@@ -122,7 +122,7 @@ npm run check
 # 构建纯静态产物到 dist/
 npm run build
 
-# 校验构建产物（SEO、Sitemap、唯一 h1、首屏预加载、0 坏链/冗余图、CSS 断点）
+# 校验构建产物（SEO、@graph JSON-LD、WebManifest、Sitemap、响应式 AVIF、0 坏链/冗余图）
 npm run verify:dist
 
 # 一键执行完整质检（类型检查 + 静态构建 + 产物校验）

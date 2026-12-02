@@ -1,12 +1,17 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import heroCampusImg from '../../assets/images/hero-campus.jpg';
 import deanWelcomeImg from '../../assets/images/dean-welcome.jpg';
 import { localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
-import { getOptimizedBanner } from '../../lib/banner';
+import {
+  BANNER_SIZES,
+  BANNER_WIDTHS,
+  PICTURE_FALLBACK_FORMAT,
+  PICTURE_FORMATS,
+} from '../../lib/banner';
 import { formatNewsDate, getFeaturedNews, getNewsSlug, getNewsUrl } from '../../lib/news';
 import '../../styles/pages/home.css';
 
@@ -17,7 +22,6 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const featuredNews = await getFeaturedNews(locale, 3);
-const optimizedHero = await getOptimizedBanner(heroCampusImg);
 ---
 
 <BaseLayout
@@ -26,10 +30,23 @@ const optimizedHero = await getOptimizedBanner(heroCampusImg);
   title={t.home.title}
   description={t.home.description}
   ogImage={heroCampusImg}
-  preloadImage={optimizedHero.src}
 >
   <main id="main-content" data-pagefind-body>
-    <section class="hero" style={`background-image: url('${optimizedHero.src}');`}>
+    <section class="hero">
+      <Picture
+        src={heroCampusImg}
+        widths={BANNER_WIDTHS}
+        sizes={BANNER_SIZES}
+        formats={PICTURE_FORMATS}
+        fallbackFormat={PICTURE_FALLBACK_FORMAT}
+        quality={78}
+        alt=""
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        class="banner-bg-img"
+        pictureAttributes={{ class: 'banner-bg-picture', 'aria-hidden': 'true' }}
+      />
       <div class="hero-overlay"></div>
       <div class="hero-content">
         <h1>{t.home.heroTitle}</h1>
@@ -57,11 +74,13 @@ const optimizedHero = await getOptimizedBanner(heroCampusImg);
             <div class="title-role">{t.home.deanRole}</div>
           </div>
           <div class="welcome-img-box animate-fade-in-right">
-            <Image
+            <Picture
               src={deanWelcomeImg}
-              width={900}
-              format="webp"
-              quality={82}
+              widths={[480, 760, 960]}
+              sizes="(max-width: 768px) 92vw, (max-width: 1200px) 52vw, 640px"
+              formats={PICTURE_FORMATS}
+              fallbackFormat={PICTURE_FALLBACK_FORMAT}
+              quality={80}
               alt={t.home.deanImgAlt}
               class="welcome-img"
               loading="lazy"
@@ -106,11 +125,13 @@ const optimizedHero = await getOptimizedBanner(heroCampusImg);
                 <div class="news-card">
                   {entry.data.image && (
                     <div class="news-img-wrapper">
-                      <Image
+                      <Picture
                         src={entry.data.image}
-                        width={640}
-                        format="webp"
-                        quality={80}
+                        widths={[360, 640]}
+                        sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 370px"
+                        formats={PICTURE_FORMATS}
+                        fallbackFormat={PICTURE_FALLBACK_FORMAT}
+                        quality={78}
                         alt={entry.data.imageAlt || entry.data.title}
                         class="news-img"
                         loading="lazy"

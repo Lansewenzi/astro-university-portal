@@ -1,14 +1,6 @@
-import type { ImageMetadata } from 'astro';
-import { getImage } from 'astro:assets';
+import type { ImageOutputFormat } from 'astro';
 
-/**
- * Generates a normalized 1600px WebP image transform so preload links and CSS backgrounds match identically.
- */
-export async function getOptimizedBanner(src: ImageMetadata) {
-  return getImage({
-    src,
-    width: 1600,
-    format: 'webp',
-    quality: 80,
-  });
-}
+export const BANNER_WIDTHS = [640, 1024, 1600];
+export const BANNER_SIZES = '100vw';
+export const PICTURE_FORMATS: ImageOutputFormat[] = ['avif'];
+export const PICTURE_FALLBACK_FORMAT: ImageOutputFormat = 'webp';

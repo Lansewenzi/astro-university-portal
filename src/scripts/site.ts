@@ -510,6 +510,9 @@ function initThemeToggle(): void {
     toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
     toggleBtn.setAttribute('aria-label', label);
     toggleBtn.setAttribute('title', label);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', isDark ? '#0F172A' : '#002A5C');
   };
 
   const getCurrentTheme = (): 'dark' | 'light' => {
@@ -586,6 +589,39 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
   let searchSeq = 0;
   let debounceTimer: number | null = null;
   let isComposing = false;
+  let activeIndex = -1;
+
+  const platformHint =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ||
+    navigator.userAgent;
+  if (/Mac|iPhone|iPad|iPod/i.test(platformHint)) {
+    const kbdEl = openBtn.querySelector('.search-kbd');
+    if (kbdEl) kbdEl.textContent = '⌘ K';
+    const label = openBtn.getAttribute('aria-label');
+    if (label && label.includes('Ctrl+K')) {
+      const macLabel = label.replace('Ctrl+K', '⌘K');
+      openBtn.setAttribute('aria-label', macLabel);
+      openBtn.setAttribute('title', macLabel);
+    }
+  }
+
+  const getResultLinks = (): HTMLAnchorElement[] =>
+    Array.from(resultsEl.querySelectorAll<HTMLAnchorElement>('.search-result-item a'));
+
+  const setActiveResult = (nextIndex: number) => {
+    const links = getResultLinks();
+    activeIndex = nextIndex;
+    links.forEach((link, idx) => {
+      const isActive = idx === activeIndex;
+      link.classList.toggle('is-active', isActive);
+      if (isActive) {
+        link.setAttribute('aria-current', 'true');
+        link.scrollIntoView({ block: 'nearest' });
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
 
   const resolveResultHref = (rawUrl: string): string => {
     if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) return rawUrl;
@@ -620,6 +656,7 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
     const seq = ++searchSeq;
 
     if (!query) {
+      activeIndex = -1;
       resultsEl.textContent = '';
       statusEl.textContent = initialHint;
       return;
@@ -630,6 +667,7 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
     if (seq !== searchSeq) return;
 
     if (!pagefind) {
+      activeIndex = -1;
       resultsEl.textContent = '';
       statusEl.textContent = strings.searchUnavailable;
       return;
@@ -643,6 +681,7 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
 
       total = searchRes.results.length;
       if (total === 0) {
+        activeIndex = -1;
         resultsEl.textContent = '';
         statusEl.textContent = strings.searchEmpty.replace('{query}', query);
         return;
@@ -654,11 +693,13 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
       if (seq !== searchSeq) return;
     } catch {
       if (seq !== searchSeq) return;
+      activeIndex = -1;
       resultsEl.textContent = '';
       statusEl.textContent = strings.searchError;
       return;
     }
 
+    activeIndex = -1;
     resultsEl.textContent = '';
     statusEl.textContent =
       total > topItems.length
@@ -667,7 +708,7 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
             .replace('{shown}', String(topItems.length))
         : strings.searchCount.replace('{count}', String(total));
 
-    topItems.forEach(item => {
+    topItems.forEach((item, idx) => {
       const li = document.createElement('li');
       li.className = 'search-result-item';
 
@@ -691,6 +732,10 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
         appendSafeExcerpt(excerptSpan, item.excerpt);
         anchor.appendChild(excerptSpan);
       }
+
+      anchor.addEventListener('mouseenter', () => {
+        setActiveResult(idx);
+      });
 
       anchor.addEventListener('click', () => {
         if (dialog.open) dialog.close();
@@ -724,6 +769,7 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
   };
 
   const closeDialog = () => {
+    setActiveResult(-1);
     if (dialog.open) {
       if (typeof dialog.close === 'function') {
         dialog.close();
@@ -735,6 +781,10 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
 
   openBtn.addEventListener('click', openDialog);
   closeBtn?.addEventListener('click', closeDialog);
+
+  dialog.addEventListener('close', () => {
+    setActiveResult(-1);
+  });
 
   dialog.addEventListener('click', e => {
     if (e.target === dialog) {
@@ -754,6 +804,24 @@ function initSiteSearch(closeMobileMenu?: () => void): void {
   input.addEventListener('input', () => {
     if (isComposing) return;
     scheduleSearch();
+  });
+
+  input.addEventListener('keydown', e => {
+    const links = getResultLinks();
+    if (links.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveResult((activeIndex + 1) % links.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveResult(activeIndex <= 0 ? links.length - 1 : activeIndex - 1);
+    } else if (e.key === 'Enter' && activeIndex >= 0 && links[activeIndex]) {
+      e.preventDefault();
+      const targetLink = links[activeIndex];
+      closeDialog();
+      targetLink.click();
+    }
   });
 
   document.addEventListener('keydown', e => {

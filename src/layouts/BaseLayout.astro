@@ -4,11 +4,12 @@ import { getImage } from 'astro:assets';
 import defaultOgImage from '../assets/images/hero-campus.jpg';
 import '../styles/base.css';
 import '../styles/layout.css';
+import '../styles/print.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import type { BreadcrumbItem } from '../components/PageBanner.astro';
 import { getHtmlLang, localePath, withBase, type Locale, type PageSlug } from '../i18n/config';
 import { getUi } from '../i18n/ui';
-import { getOptimizedBanner } from '../lib/banner';
 
 interface Props {
   locale: Locale;
@@ -16,7 +17,6 @@ interface Props {
   title: string;
   description: string;
   ogImage?: ImageMetadata | string;
-  preloadImage?: ImageMetadata | string;
   noIndex?: boolean;
   zhPathOverride?: string;
   enPathOverride?: string;
@@ -26,6 +26,7 @@ interface Props {
   articleSection?: string;
   prevUrl?: string;
   nextUrl?: string;
+  breadcrumbs?: BreadcrumbItem[];
   customJsonLd?: Record<string, unknown>;
 }
 
@@ -35,7 +36,6 @@ const {
   title,
   description,
   ogImage = defaultOgImage,
-  preloadImage,
   noIndex = false,
   zhPathOverride,
   enPathOverride,
@@ -45,6 +45,7 @@ const {
   articleSection,
   prevUrl,
   nextUrl,
+  breadcrumbs,
   customJsonLd,
 } = Astro.props;
 
@@ -82,14 +83,6 @@ if (typeof ogImage === 'string') {
     : optimizedOg.src;
 }
 
-let resolvedPreloadImageUrl: string | undefined;
-if (typeof preloadImage === 'string') {
-  resolvedPreloadImageUrl = preloadImage;
-} else if (preloadImage) {
-  const optimizedBanner = await getOptimizedBanner(preloadImage);
-  resolvedPreloadImageUrl = optimizedBanner.src;
-}
-
 const headerSwitchHref =
   locale === 'zh'
     ? hasAlternate
@@ -107,10 +100,12 @@ const siteRootUrl = Astro.site ? new URL(withBase(''), Astro.site).toString() : 
 const siteLogoUrl = Astro.site
   ? new URL(withBase('apple-touch-icon.png'), Astro.site).toString()
   : withBase('apple-touch-icon.png');
+const orgId = `${siteRootUrl}#organization`;
+const websiteId = `${siteRootUrl}#website`;
 
-const orgJsonLd = {
-  '@context': 'https://schema.org',
+const orgNode = {
   '@type': 'CollegeOrUniversity',
+  '@id': orgId,
   name: t.brand.name,
   alternateName: locale === 'zh' ? 'Gewu Institute of Technology' : '格物科技学院',
   url: siteRootUrl,
@@ -125,7 +120,52 @@ const orgJsonLd = {
   },
 };
 
-const jsonLd = customJsonLd ?? orgJsonLd;
+const websiteNode = {
+  '@type': 'WebSite',
+  '@id': websiteId,
+  name: t.brand.name,
+  url: siteRootUrl,
+  inLanguage: htmlLang,
+  publisher: {
+    '@id': orgId,
+  },
+};
+
+const breadcrumbNode =
+  breadcrumbs && breadcrumbs.length > 0
+    ? {
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, index) => {
+          const itemPath = crumb.href ?? canonicalUrl;
+          const itemUrl =
+            itemPath.startsWith('http://') || itemPath.startsWith('https://')
+              ? itemPath
+              : Astro.site
+                ? new URL(itemPath, Astro.site).toString()
+                : itemPath;
+          return {
+            '@type': 'ListItem',
+            position: index + 1,
+            name: crumb.label,
+            item: itemUrl,
+          };
+        }),
+      }
+    : null;
+
+const graphNodes: Record<string, unknown>[] = [orgNode, websiteNode];
+if (breadcrumbNode) {
+  graphNodes.push(breadcrumbNode);
+}
+if (customJsonLd) {
+  const { '@context': _ignoredContext, ...customNode } = customJsonLd;
+  graphNodes.push(customNode);
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': graphNodes,
+};
 ---
 
 <!DOCTYPE html>
@@ -133,6 +173,7 @@ const jsonLd = customJsonLd ?? orgJsonLd;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#002A5C" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <script is:inline>
@@ -153,6 +194,14 @@ const jsonLd = customJsonLd ?? orgJsonLd;
             : 'light';
         }
 
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute(
+            'content',
+            root.dataset.theme === 'dark' ? '#0F172A' : '#002A5C'
+          );
+        }
+
         if (
           'IntersectionObserver' in window &&
           !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -169,17 +218,7 @@ const jsonLd = customJsonLd ?? orgJsonLd;
     <link rel="icon" href={withBase('favicon.ico')} sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('apple-touch-icon.png')} />
-    {
-      resolvedPreloadImageUrl && (
-        <link
-          rel="preload"
-          as="image"
-          href={resolvedPreloadImageUrl}
-          type={resolvedPreloadImageUrl.endsWith('.webp') ? 'image/webp' : undefined}
-          fetchpriority="high"
-        />
-      )
-    }
+    <link rel="manifest" href={withBase('site.webmanifest')} />
     {
       noIndex ? (
         <meta name="robots" content="noindex, follow" />

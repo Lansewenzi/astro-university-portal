@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import PageBanner from '../PageBanner.astro';
+import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
 import bannerResearchImg from '../../assets/images/banner-research.jpg';
 import { localePath, type Locale, type PageSlug } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
@@ -15,6 +15,10 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale);
 const labs = keyLabs[locale];
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t.nav.home, href: localePath(locale, '') },
+  { label: t.research.breadcrumbCurrent },
+];
 ---
 
 <BaseLayout
@@ -23,16 +27,13 @@ const labs = keyLabs[locale];
   title={t.research.title}
   description={t.research.description}
   ogImage={bannerResearchImg}
-  preloadImage={bannerResearchImg}
+  breadcrumbs={breadcrumbs}
 >
   <PageBanner
     title={t.research.bannerTitle}
     bannerImage={bannerResearchImg}
     breadcrumbAria={t.nav.breadcrumbAria}
-    breadcrumbs={[
-      { label: t.nav.home, href: localePath(locale, '') },
-      { label: t.research.breadcrumbCurrent },
-    ]}
+    breadcrumbs={breadcrumbs}
   />
 
   <section class="section generic-page-content">

@@ -1,12 +1,13 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import PageBanner from '../PageBanner.astro';
+import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
 import bannerNewsImg from '../../assets/images/banner-news.jpg';
 import { getHtmlLang, localePath, withBase, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
+import { PICTURE_FALLBACK_FORMAT, PICTURE_FORMATS } from '../../lib/banner';
 import {
   formatNewsDate,
   getCategoryLabel,
@@ -54,8 +55,13 @@ const publisherLogoUrl = Astro.site
   ? new URL(withBase('apple-touch-icon.png'), Astro.site).toString()
   : withBase('apple-touch-icon.png');
 
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t.nav.home, href: localePath(locale, '') },
+  { label: t.news.breadcrumbCurrent, href: localePath(locale, 'news') },
+  { label: entry.data.title },
+];
+
 const articleJsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'NewsArticle',
   headline: entry.data.title,
   description: entry.data.excerpt,
@@ -86,13 +92,13 @@ const articleJsonLd = {
   title={`${entry.data.title} - ${t.news.bannerTitle} - ${t.brand.name}`}
   description={entry.data.excerpt}
   ogImage={schemaImageUrl}
-  preloadImage={bannerNewsImg}
   ogType="article"
   publishedTime={entry.data.publishedAt.toISOString()}
   articleSection={categoryLabel}
   zhPathOverride={zhPath}
   enPathOverride={enPath}
   hasAlternate={hasAlternate}
+  breadcrumbs={breadcrumbs}
   customJsonLd={articleJsonLd}
 >
   <PageBanner
@@ -100,11 +106,7 @@ const articleJsonLd = {
     headingTag="p"
     bannerImage={bannerNewsImg}
     breadcrumbAria={t.nav.breadcrumbAria}
-    breadcrumbs={[
-      { label: t.nav.home, href: localePath(locale, '') },
-      { label: t.news.breadcrumbCurrent, href: localePath(locale, 'news') },
-      { label: entry.data.title },
-    ]}
+    breadcrumbs={breadcrumbs}
   />
 
   <section class="section generic-page-content">
@@ -127,12 +129,15 @@ const articleJsonLd = {
             {
               entry.data.image && (
                 <figure class="article-cover">
-                  <Image
+                  <Picture
                     src={entry.data.image}
-                    width={960}
-                    format="webp"
-                    quality={82}
+                    widths={[480, 760, 960]}
+                    sizes="(max-width: 1024px) 92vw, 800px"
+                    formats={PICTURE_FORMATS}
+                    fallbackFormat={PICTURE_FALLBACK_FORMAT}
+                    quality={80}
                     alt={entry.data.imageAlt || entry.data.title}
+                    loading="lazy"
                   />
                 </figure>
               )

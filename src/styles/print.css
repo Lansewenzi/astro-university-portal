@@ -1,0 +1,172 @@
+/* =========================================
+   打印与 PDF 导出样式 (Print Stylesheet)
+   ========================================= */
+
+@media print {
+    html,
+    html[data-theme="dark"] {
+        color-scheme: light;
+        --bg-page: #ffffff;
+        --bg-surface: #ffffff;
+        --bg-subtle: #ffffff;
+        --light-bg: #ffffff;
+        --text-color-dark: #111111;
+        --text-color-light: #222222;
+        --muted-text: #444444;
+        --heading-accent: #002A5C;
+        --link-color: #002A5C;
+        --border-color: #cccccc;
+        --table-stripe: #f5f7fa;
+    }
+
+    .skip-link,
+    .top-bar,
+    header,
+    .page-sidebar,
+    footer,
+    .search-dialog,
+    .breadcrumb-section,
+    .pagination,
+    .article-nav,
+    .article-back-wrap,
+    .hero-btns,
+    .btn-full,
+    .btn-submit,
+    .btn-return-home,
+    .not-found-actions,
+    .banner-bg-picture,
+    .hero-overlay,
+    .page-banner-overlay,
+    .stats-section::after {
+        display: none !important;
+    }
+
+    body {
+        font-size: 11pt;
+        line-height: 1.55;
+        background: #ffffff !important;
+        color: #111111 !important;
+    }
+
+    .container,
+    .container-narrow {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .section {
+        padding: 12pt 0;
+    }
+
+    .page-banner,
+    .hero {
+        height: auto;
+        padding: 12pt 0;
+        background: none !important;
+        color: #002A5C !important;
+        border-bottom: 1.5pt solid #002A5C;
+        text-align: left;
+        justify-content: flex-start;
+    }
+
+    .hero-content {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .banner-content h1,
+    .banner-content .banner-heading,
+    .hero-content h1 {
+        color: #002A5C !important;
+        text-shadow: none;
+        font-size: 20pt;
+        margin-bottom: 6pt;
+    }
+
+    .banner-subtitle,
+    .hero-content p {
+        color: #333333 !important;
+        font-size: 11pt;
+        margin-bottom: 0;
+    }
+
+    .content-layout-sidebar-right,
+    .grid-2,
+    .faculty-grid,
+    .news-grid {
+        display: block;
+    }
+
+    .animate-on-scroll,
+    .animate-fade-in-left,
+    .animate-fade-in-right,
+    html.js-reveal .animate-on-scroll,
+    html.js-reveal .animate-fade-in-left,
+    html.js-reveal .animate-fade-in-right {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    figure,
+    table,
+    tr,
+    .faculty-card,
+    .research-item,
+    .news-card,
+    .form-section,
+    .success-message,
+    .faculty-profile-header,
+    .stats-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .faculty-card,
+    .news-card,
+    .research-item {
+        margin-bottom: 12pt;
+        box-shadow: none;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    .data-table th {
+        background: #eef2f7 !important;
+        color: #002A5C !important;
+    }
+
+    .stats-section {
+        background: #ffffff !important;
+        color: #111111 !important;
+        border-top: 1pt solid #cccccc;
+        border-bottom: 1pt solid #cccccc;
+        padding: 12pt 0;
+    }
+
+    .stats-grid {
+        gap: 12pt;
+    }
+
+    .stat-item .stat-value {
+        color: #002A5C !important;
+        font-size: 22pt;
+    }
+
+    .welcome-img-box {
+        margin-top: 12pt;
+    }
+
+    .welcome-img-box::before {
+        display: none;
+    }
+}

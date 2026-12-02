@@ -1,12 +1,13 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import PageBanner from '../PageBanner.astro';
+import PageBanner, { type BreadcrumbItem } from '../PageBanner.astro';
 import bannerFacultyImg from '../../assets/images/banner-faculty.jpg';
 import { getHtmlLang, localePath, type Locale } from '../../i18n/config';
 import { getUi } from '../../i18n/ui';
+import { PICTURE_FALLBACK_FORMAT, PICTURE_FORMATS } from '../../lib/banner';
 import {
   getFacultyCategoryLabel,
   getFacultySlug,
@@ -44,8 +45,13 @@ const portraitUrl = Astro.site
 
 const categoryLabel = getFacultyCategoryLabel(entry.data.category, locale);
 
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: t.nav.home, href: localePath(locale, '') },
+  { label: t.faculty.breadcrumbCurrent, href: localePath(locale, 'faculty') },
+  { label: entry.data.name },
+];
+
 const personJsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'Person',
   name: entry.data.name,
   jobTitle: entry.data.title,
@@ -68,10 +74,10 @@ const personJsonLd = {
   title={`${entry.data.name} - ${t.faculty.bannerTitle} - ${t.brand.name}`}
   description={entry.data.shortDesc}
   ogImage={portraitUrl}
-  preloadImage={bannerFacultyImg}
   zhPathOverride={zhPath}
   enPathOverride={enPath}
   hasAlternate={hasAlternate}
+  breadcrumbs={breadcrumbs}
   customJsonLd={personJsonLd}
 >
   <PageBanner
@@ -79,11 +85,7 @@ const personJsonLd = {
     headingTag="p"
     bannerImage={bannerFacultyImg}
     breadcrumbAria={t.nav.breadcrumbAria}
-    breadcrumbs={[
-      { label: t.nav.home, href: localePath(locale, '') },
-      { label: t.faculty.breadcrumbCurrent, href: localePath(locale, 'faculty') },
-      { label: entry.data.name },
-    ]}
+    breadcrumbs={breadcrumbs}
   />
 
   <section class="section generic-page-content">
@@ -92,11 +94,13 @@ const personJsonLd = {
         <main id="main-content" class="page-content-body" data-pagefind-body>
           <div class="faculty-profile-header">
             <div class="faculty-profile-avatar">
-              <Image
+              <Picture
                 src={entry.data.image}
-                width={320}
-                format="webp"
-                quality={85}
+                widths={[240, 360]}
+                sizes="(max-width: 768px) 140px, 180px"
+                formats={PICTURE_FORMATS}
+                fallbackFormat={PICTURE_FALLBACK_FORMAT}
+                quality={82}
                 alt={entry.data.name}
               />
             </div>

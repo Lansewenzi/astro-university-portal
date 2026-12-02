@@ -20,6 +20,7 @@ const REQUIRED_DIST_FILES = [
   'sitemap-0.xml',
   'pagefind/pagefind.js',
   'pagefind/pagefind-entry.json',
+  'site.webmanifest',
   'favicon.ico',
   'favicon.svg',
   'apple-touch-icon.png',
@@ -137,9 +138,9 @@ async function main() {
     }
   }
 
-  // 2. HTML structural, SEO, accessibility, preload, and internal link checks
+  // 2. HTML structural, SEO, accessibility, responsive banner, and internal link checks
   let fourOhFourCount = 0;
-  let preloadedCount = 0;
+  let bannerPictureCount = 0;
 
   for (const { relPath, html } of parsedHtml) {
     const h1Count = Array.from(html.matchAll(/<h1\b/g)).length;
@@ -157,21 +158,54 @@ async function main() {
       );
     }
 
-    for (const jsonLdMatch of html.matchAll(
-      /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi
-    )) {
+    const jsonLdBlocks = Array.from(
+      html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)
+    );
+    const parsedSchemas = jsonLdBlocks.map(match => {
       try {
-        JSON.parse(jsonLdMatch[1]);
+        return JSON.parse(match[1]);
       } catch (err) {
         throw new Error(
           `${relPath} has invalid JSON-LD: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    });
+
+    if (!is404Route(relPath)) {
+      assert(
+        html.includes('<meta name="theme-color"'),
+        `${relPath} is missing <meta name="theme-color">.`
+      );
+      assert(
+        html.includes(`href="${basePrefix}/site.webmanifest"`),
+        `${relPath} is missing manifest link ${basePrefix}/site.webmanifest.`
+      );
+
+      assert(parsedSchemas.length === 1, `${relPath} expected 1 JSON-LD @graph script.`);
+      const rawGraph = parsedSchemas[0]?.['@graph'];
+      assert(Array.isArray(rawGraph), `${relPath} JSON-LD must use @graph array.`);
+      /** @type {Array<Record<string, unknown>>} */
+      const graph = rawGraph;
+      assert(
+        graph.some(node => node?.['@type'] === 'CollegeOrUniversity'),
+        `${relPath} JSON-LD @graph is missing CollegeOrUniversity node.`
+      );
+      assert(
+        graph.some(node => node?.['@type'] === 'WebSite'),
+        `${relPath} JSON-LD @graph is missing WebSite node.`
+      );
+      if (relPath !== '/index.html' && relPath !== '/en/index.html') {
+        const breadcrumb = graph.find(node => node?.['@type'] === 'BreadcrumbList');
+        assert(
+          breadcrumb && Array.isArray(breadcrumb.itemListElement) && breadcrumb.itemListElement.length > 0,
+          `${relPath} JSON-LD @graph is missing populated BreadcrumbList node.`
         );
       }
     }
 
     for (const imgMatch of html.matchAll(/<img\b[^>]*>/gi)) {
       const tag = imgMatch[0];
-      assert(/\balt=/.test(tag), `${relPath} has <img> without alt attribute: ${tag}`);
+      assert(/\balt\b/.test(tag), `${relPath} has <img> without alt attribute: ${tag}`);
       assert(
         /\bwidth=/.test(tag) && /\bheight=/.test(tag),
         `${relPath} has <img> without width/height attributes: ${tag}`
@@ -182,35 +216,36 @@ async function main() {
       match => match[0]
     );
     const imagePreloads = preloadTags.filter(tag => /\bas="image"/.test(tag));
+    assert(
+      imagePreloads.length === 0,
+      `${relPath} should not emit manual image preload links (found ${imagePreloads.length}).`
+    );
+
+    const bannerPictures = Array.from(
+      html.matchAll(/<picture\b[^>]*\bclass="[^"]*\bbanner-bg-picture\b[^"]*"[^>]*>[\s\S]*?<\/picture>/gi)
+    ).map(match => match[0]);
 
     if (is404Route(relPath)) {
       fourOhFourCount += 1;
       assert(
-        imagePreloads.length === 0,
-        `${relPath} should not emit image preload links (found ${imagePreloads.length}).`
+        bannerPictures.length === 0,
+        `${relPath} should not emit banner background pictures (found ${bannerPictures.length}).`
       );
     } else {
       assert(
-        imagePreloads.length === 1,
-        `${relPath} has ${imagePreloads.length} image preload links (expected 1).`
+        bannerPictures.length === 1,
+        `${relPath} has ${bannerPictures.length} responsive banner <picture> elements (expected 1).`
       );
-      const preloadTag = imagePreloads[0];
-      assert(/\bfetchpriority="high"/.test(preloadTag), `${relPath} preload is missing fetchpriority="high".`);
-      const hrefMatch = preloadTag.match(/\bhref="([^"]+)"/);
-      if (!hrefMatch) {
-        throw new Error(`${relPath} preload is missing href attribute.`);
-      }
-
-      const bgMatch = html.match(/background-image:\s*url\('([^']+)'\)/);
-      if (!bgMatch) {
-        throw new Error(`${relPath} is missing hero/banner CSS background-image url().`);
-      }
-
+      const bannerPicture = bannerPictures[0];
       assert(
-        hrefMatch[1] === bgMatch[1],
-        `${relPath} preload href (${hrefMatch[1]}) does not match background-image (${bgMatch[1]}).`
+        bannerPicture.includes('type="image/avif"'),
+        `${relPath} banner <picture> is missing AVIF <source>.`
       );
-      preloadedCount += 1;
+      assert(
+        bannerPicture.includes('fetchpriority="high"') && bannerPicture.includes('srcset="'),
+        `${relPath} banner <picture> must include fetchpriority="high" and srcset.`
+      );
+      bannerPictureCount += 1;
     }
 
     // Internal link & #anchor checks
@@ -248,6 +283,7 @@ async function main() {
           distPath === '/favicon.ico' ||
           distPath === '/favicon.svg' ||
           distPath === '/apple-touch-icon.png' ||
+          distPath === '/site.webmanifest' ||
           distPath === '/rss.xml' ||
           distPath === '/en/rss.xml'
         ) {
@@ -367,8 +403,24 @@ async function main() {
     );
   }
 
+  const manifestRaw = await readFile(path.join(distDir, 'site.webmanifest'), 'utf8');
+  const manifest = JSON.parse(manifestRaw);
+  const expectedStartUrl = `${basePrefix}/`;
+  assert(
+    manifest.start_url === expectedStartUrl && manifest.scope === expectedStartUrl,
+    `dist/site.webmanifest start_url/scope mismatch: expected ${expectedStartUrl}, got ${manifest.start_url} / ${manifest.scope}`
+  );
+  assert(
+    Array.isArray(manifest.icons) &&
+      manifest.icons.length > 0 &&
+      /** @type {Array<{ src?: unknown }>} */ (manifest.icons).every(
+        icon => typeof icon?.src === 'string' && icon.src.startsWith(`${basePrefix}/`)
+      ),
+    'dist/site.webmanifest has invalid icon src paths.'
+  );
+
   console.log(
-    `[verify:dist] PASS — ${parsedHtml.length} HTML pages, ${sitemapLocCount} sitemap URLs, ${preloadedCount} hero/banner preloads, ${cssFiles.length} modular CSS files, Pagefind (${indexedLangs['zh-cn'].page_count} zh / ${indexedLangs.en.page_count} en), 0 broken links/anchors, 0 unused images.`
+    `[verify:dist] PASS — ${parsedHtml.length} HTML pages, ${sitemapLocCount} sitemap URLs, ${bannerPictureCount} responsive AVIF/WebP banners, ${cssFiles.length} modular CSS files, Pagefind (${indexedLangs['zh-cn'].page_count} zh / ${indexedLangs.en.page_count} en), 0 broken links/anchors, 0 unused images.`
   );
 }
 
