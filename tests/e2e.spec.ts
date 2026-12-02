@@ -15,6 +15,23 @@ test.describe('GIT University Portal E2E', () => {
     await expect(page.locator('h1')).toContainText('科技引领未来');
     await expect(page.locator('#nav-menu a.active')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.news-grid .news-card')).toHaveCount(6);
+    await expect(page.locator('.news-grid .news-card a.news-img-wrapper')).toHaveCount(6);
+    await expect(page.locator('.news-grid .news-featured-badge')).toHaveCount(3);
+    await expect(page.locator('.news-grid .news-featured-badge').first()).toContainText('置顶');
+
+    await page.setViewportSize({ width: 900, height: 900 });
+    const thirdCoverBox = await page
+      .locator('.news-grid .news-card a.news-img-wrapper')
+      .nth(2)
+      .boundingBox();
+    const fourthCoverBox = await page
+      .locator('.news-grid .news-card a.news-img-wrapper')
+      .nth(3)
+      .boundingBox();
+    expect(thirdCoverBox?.height).toBeCloseTo(220, 0);
+    expect(fourthCoverBox?.height).toBeCloseTo(220, 0);
+    await page.setViewportSize({ width: 1280, height: 720 });
+
     const heroImg = page.locator('.hero .banner-bg-img');
     await expect(heroImg).toBeVisible();
     expect(await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
@@ -25,6 +42,8 @@ test.describe('GIT University Portal E2E', () => {
     await expect(page.locator('#nav-menu a.active')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('h1')).toContainText('Leading with Technology');
     await expect(page.locator('.news-grid .news-card')).toHaveCount(6);
+    await expect(page.locator('.news-grid .news-featured-badge')).toHaveCount(3);
+    await expect(page.locator('.news-grid .news-featured-badge').first()).toContainText('Featured');
 
     const firstImgLink = page.locator('.news-grid .news-card a.news-img-wrapper').first();
     const firstTitleLink = page.locator('.news-grid .news-card h3 a').first();
@@ -125,6 +144,7 @@ test.describe('GIT University Portal E2E', () => {
     await expect(successMsg).toBeVisible({ timeout: 5000 });
     await expect(successMsg).toBeFocused();
     await expect(page.locator('#applicationId')).toHaveText(/^GIT-\d{4}-\d{4}$/);
+    await expect(page.locator('.success-icon')).toHaveCSS('color', 'rgb(21, 128, 61)');
     await expect(page.locator('.btn-return-home')).toHaveCSS(
       'background-color',
       'rgb(203, 161, 53)'

@@ -14,16 +14,26 @@ import {
 } from '../../lib/banner';
 import {
   formatNewsDate,
+  getCategoryLabel,
   getFeaturedNews,
   getNewsSlug,
   getNewsUrl,
   HOME_NEWS_LIMIT,
+  type NewsCategory,
 } from '../../lib/news';
+import type { IconName } from '../../types/icon';
 import '../../styles/pages/home.css';
 
 interface Props {
   locale: Locale;
 }
+
+const CATEGORY_ICONS: Record<NewsCategory, IconName> = {
+  research: 'microchip',
+  campus: 'graduation-cap',
+  notice: 'info-circle',
+  media: 'newspaper',
+};
 
 const { locale } = Astro.props;
 const t = getUi(locale);
@@ -125,9 +135,11 @@ const featuredNews = await getFeaturedNews(locale, HOME_NEWS_LIMIT);
               const slug = getNewsSlug(entry.id);
               const url = getNewsUrl(locale, slug);
               const dateInfo = formatNewsDate(entry.data.publishedAt, locale);
+              const categoryLabel = getCategoryLabel(entry.data.category, locale);
+              const categoryIcon = CATEGORY_ICONS[entry.data.category];
               return (
                 <div class="news-card">
-                  {entry.data.image && (
+                  {entry.data.image ? (
                     <a href={url} class="news-img-wrapper">
                       <ResponsivePicture
                         src={entry.data.image}
@@ -140,9 +152,22 @@ const featuredNews = await getFeaturedNews(locale, HOME_NEWS_LIMIT);
                         loading="lazy"
                       />
                     </a>
+                  ) : (
+                    <a href={url} class="news-img-wrapper news-cover-fallback" aria-label={entry.data.title}>
+                      <span class="news-cover-fallback-inner" aria-hidden="true">
+                        <Icon name={categoryIcon} class="news-cover-fallback-icon" />
+                        <span class="news-cover-fallback-cat">{categoryLabel}</span>
+                        <span class="news-cover-fallback-brand">{t.brand.enName}</span>
+                      </span>
+                    </a>
                   )}
                   <div class="news-content">
-                    <span class="news-date">{dateInfo.formatted}</span>
+                    <div class="news-card-meta">
+                      <span class="news-date">{dateInfo.formatted}</span>
+                      {entry.data.featured && (
+                        <span class="news-featured-badge">{t.home.featuredBadge}</span>
+                      )}
+                    </div>
                     <h3>
                       <a href={url}>{entry.data.title}</a>
                     </h3>

@@ -92,6 +92,7 @@ export const zh: UiMessages = {
     newsHeading: '科研与学术动态',
     viewMore: '查看更多',
     readMore: '阅读详情',
+    featuredBadge: '置顶',
   },
   about: {
     title: '学院概况 - 格物科技学院',

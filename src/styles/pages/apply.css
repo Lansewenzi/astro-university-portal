@@ -172,7 +172,7 @@
 
 .success-icon {
     font-size: 5rem;
-    color: #2ecc71;
+    color: var(--success-color);
     margin-bottom: 20px;
     line-height: 1;
 }

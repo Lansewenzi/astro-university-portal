@@ -95,6 +95,7 @@ export const en: UiMessages = {
     newsHeading: 'Research & Academic News',
     viewMore: 'View All News',
     readMore: 'Read More',
+    featuredBadge: 'Featured',
   },
   about: {
     title: 'About GIT - Gewu Institute of Technology',

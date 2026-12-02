@@ -105,6 +105,7 @@ export interface UiMessages {
     newsHeading: string;
     viewMore: string;
     readMore: string;
+    featuredBadge: string;
   };
   about: {
     title: string;

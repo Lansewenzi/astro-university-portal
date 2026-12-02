@@ -34,6 +34,7 @@
     --input-border: #cccccc;
     --input-text: #333333;
     --danger-color: #dc2626;
+    --success-color: #15803d;
     --table-stripe: #f9f9f9;
     --btn-primary-bg: #002a5c;
     --btn-primary-hover: #00509e;
@@ -74,6 +75,7 @@ html[data-theme="dark"] {
     --input-border: #334155;
     --input-text: #f1f5f9;
     --danger-color: #f87171;
+    --success-color: #4ade80;
     --table-stripe: #0f172a;
     --header-bg: #0f172a;
     --header-shadow: 0 2px 15px rgba(0, 0, 0, 0.45);
